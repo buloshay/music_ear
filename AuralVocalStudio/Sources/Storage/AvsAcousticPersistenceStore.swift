@@ -1,7 +1,7 @@
 import Foundation
 
 // MARK: - Ear-Voice Discrepancy Record Model
-public struct AvsItemDiscrepancyRecord: Codable {
+public struct AvsItemDiscrepancyRecord: Codable, Equatable {
     public let itemTitle: String
     public var earAttempts: Int
     public var earCorrect: Int
@@ -38,30 +38,75 @@ public struct AvsItemDiscrepancyRecord: Codable {
 public final class AvsAcousticPersistenceStore {
     public static let shared = AvsAcousticPersistenceStore()
     
-    private let fileManager = FileManager.default
+    // Testing override hook for .shared
+    private static var sharedDirectoryOverride: URL?
+    private static let overrideLock = NSLock()
     
-    private var appSupportDirectory: URL {
-        let url = fileManager.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!
-        if !fileManager.fileExists(atPath: url.path) {
-            try? fileManager.createDirectory(at: url, withIntermediateDirectories: true)
+    public static func setSharedDirectoryURLForTesting(_ url: URL?) {
+        overrideLock.lock()
+        defer { overrideLock.unlock() }
+        sharedDirectoryOverride = url
+    }
+    
+    public static func resetSharedForTesting() {
+        overrideLock.lock()
+        defer { overrideLock.unlock() }
+        sharedDirectoryOverride = nil
+    }
+    
+    private let fileManager: FileManager
+    private let customDirectoryURL: URL?
+    private let isolationLock = NSLock()
+    
+    public init(directoryURL: URL? = nil, fileManager: FileManager = .default) {
+        self.customDirectoryURL = directoryURL
+        self.fileManager = fileManager
+    }
+    
+    public var activeDirectoryURL: URL {
+        if let custom = customDirectoryURL {
+            createDirectoryIfNeeded(at: custom)
+            return custom
         }
+        
+        AvsAcousticPersistenceStore.overrideLock.lock()
+        let sharedOverride = AvsAcousticPersistenceStore.sharedDirectoryOverride
+        AvsAcousticPersistenceStore.overrideLock.unlock()
+        
+        if let override = sharedOverride {
+            createDirectoryIfNeeded(at: override)
+            return override
+        }
+        
+        let url = fileManager.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!
+        createDirectoryIfNeeded(at: url)
         return url
     }
     
-    private var profileFileURL: URL {
-        return appSupportDirectory.appendingPathComponent("avs_vocal_profile_archive.json")
+    private func createDirectoryIfNeeded(at url: URL) {
+        if !fileManager.fileExists(atPath: url.path) {
+            try? fileManager.createDirectory(at: url, withIntermediateDirectories: true)
+        }
     }
     
-    private var telemetryFileURL: URL {
-        return appSupportDirectory.appendingPathComponent("avs_ear_voice_telemetry.json")
+    public var profileFileURL: URL {
+        return activeDirectoryURL.appendingPathComponent("avs_vocal_profile_archive.json")
+    }
+    
+    public var telemetryFileURL: URL {
+        return activeDirectoryURL.appendingPathComponent("avs_ear_voice_telemetry.json")
     }
     
     public var hasCompletedOnboarding: Bool {
+        isolationLock.lock()
+        defer { isolationLock.unlock() }
         return fileManager.fileExists(atPath: profileFileURL.path)
     }
     
     public var currentProfile: UserAcousticProfile {
         get {
+            isolationLock.lock()
+            defer { isolationLock.unlock() }
             guard let data = try? Data(contentsOf: profileFileURL),
                   let profile = try? JSONDecoder().decode(UserAcousticProfile.self, from: data) else {
                 return .default
@@ -69,19 +114,16 @@ public final class AvsAcousticPersistenceStore {
             return profile
         }
         set {
+            isolationLock.lock()
+            defer { isolationLock.unlock() }
+            createDirectoryIfNeeded(at: activeDirectoryURL)
             if let data = try? JSONEncoder().encode(newValue) {
                 try? data.write(to: profileFileURL, options: .atomic)
             }
         }
     }
     
-    public func loadDiscrepancyRecords() -> [AvsItemDiscrepancyRecord] {
-        if let data = try? Data(contentsOf: telemetryFileURL),
-           let list = try? JSONDecoder().decode([AvsItemDiscrepancyRecord].self, from: data),
-           !list.isEmpty {
-            return list
-        }
-        // English Default Seed Telemetry
+    public static var defaultBaselineTelemetry: [AvsItemDiscrepancyRecord] {
         return [
             AvsItemDiscrepancyRecord(itemTitle: "Major 3rd", earAttempts: 24, earCorrect: 23, vocalAttempts: 24, vocalFirstTryHit: 21, averageCentsError: 6.2),
             AvsItemDiscrepancyRecord(itemTitle: "Perfect 4th", earAttempts: 19, earCorrect: 17, vocalAttempts: 19, vocalFirstTryHit: 12, averageCentsError: 17.5),
@@ -91,8 +133,31 @@ public final class AvsAcousticPersistenceStore {
         ]
     }
     
+    public func loadDiscrepancyRecords() -> [AvsItemDiscrepancyRecord] {
+        isolationLock.lock()
+        defer { isolationLock.unlock() }
+        
+        if let data = try? Data(contentsOf: telemetryFileURL),
+           let list = try? JSONDecoder().decode([AvsItemDiscrepancyRecord].self, from: data),
+           !list.isEmpty {
+            return list
+        }
+        return Self.defaultBaselineTelemetry
+    }
+    
     public func recordCompletedDrill(title: String, earFirstTrySuccess: Bool, vocalFirstTrySuccess: Bool, centsError: Float) {
-        var records = loadDiscrepancyRecords()
+        isolationLock.lock()
+        defer { isolationLock.unlock() }
+        
+        var records: [AvsItemDiscrepancyRecord]
+        if let data = try? Data(contentsOf: telemetryFileURL),
+           let list = try? JSONDecoder().decode([AvsItemDiscrepancyRecord].self, from: data),
+           !list.isEmpty {
+            records = list
+        } else {
+            records = Self.defaultBaselineTelemetry
+        }
+        
         if let idx = records.firstIndex(where: { $0.itemTitle == title }) {
             records[idx].earAttempts += 1
             if earFirstTrySuccess { records[idx].earCorrect += 1 }
@@ -109,8 +174,16 @@ public final class AvsAcousticPersistenceStore {
                 averageCentsError: abs(centsError)
             ))
         }
+        createDirectoryIfNeeded(at: activeDirectoryURL)
         if let data = try? JSONEncoder().encode(records) {
             try? data.write(to: telemetryFileURL, options: .atomic)
         }
+    }
+    
+    public func resetAllData() {
+        isolationLock.lock()
+        defer { isolationLock.unlock() }
+        try? fileManager.removeItem(at: profileFileURL)
+        try? fileManager.removeItem(at: telemetryFileURL)
     }
 }
