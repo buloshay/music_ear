@@ -337,6 +337,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
+				DEPLOYMENT_POSTPROCESSING = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = AuralVocalStudio/Resources/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -345,6 +346,10 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.auralvocal.studio;
 				SDKROOT = iphoneos;
+				STRIP_INSTALLED_PRODUCT = YES;
+				STRIP_STYLE = all;
+				STRIP_SWIFT_SYMBOLS = YES;
+				SWIFT_REFLECTION_METADATA_LEVEL = none;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Release;
@@ -354,6 +359,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
+				DEPLOYMENT_POSTPROCESSING = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = AuralVocalStudio/Resources/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -362,6 +368,10 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.auralvocal.studio;
 				SDKROOT = iphoneos;
+				STRIP_INSTALLED_PRODUCT = YES;
+				STRIP_STYLE = all;
+				STRIP_SWIFT_SYMBOLS = YES;
+				SWIFT_REFLECTION_METADATA_LEVEL = none;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Debug;

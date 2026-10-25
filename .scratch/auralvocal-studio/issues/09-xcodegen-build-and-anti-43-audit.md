@@ -4,9 +4,9 @@
 
 **Blocked by:** 08: Vocal Pitch Sandbox and Discrepancy Analytics Tabs
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] `project.yml` is defined and `xcodegen generate` creates `AuralVocalStudio.xcodeproj` without warnings.
-- [ ] `audit_4_3_symbols.py` runs over the codebase and reports zero SwiftUI or legacy class symbol hits.
-- [ ] `xcodebuild -project AuralVocalStudio.xcodeproj -scheme AuralVocalStudio -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO clean build` builds successfully with zero errors.
-- [ ] All build settings adhere to deployment symbol stripping and reflection metadata level removal guidelines.
+- [x] `project.yml` is defined and `xcodegen generate` creates `AuralVocalStudio.xcodeproj` without warnings.
+- [x] `audit_4_3_symbols.py` runs over the codebase and reports zero SwiftUI or legacy class symbol hits.
+- [x] `xcodebuild -project AuralVocalStudio.xcodeproj -scheme AuralVocalStudio -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO clean build` builds successfully with zero errors.
+- [x] All build settings adhere to deployment symbol stripping and reflection metadata level removal guidelines.
