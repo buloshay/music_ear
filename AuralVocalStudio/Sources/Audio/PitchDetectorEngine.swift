@@ -236,6 +236,11 @@ public final class PitchDetectorEngine {
         tonePlayerNode.play()
     }
     
+    public func stopReferencePlayback() {
+        tonePlayerNode.stop()
+        isAntiFeedbackMuted = false
+    }
+    
     // MARK: - Cello Tonic Drone (Continuous Tonal Anchor)
     public func generateCelloDroneBuffer(rootMidi: Int) -> AVAudioPCMBuffer? {
         let droneMidi = max(36, rootMidi - 12) // Low octave cello support
@@ -322,15 +327,14 @@ public final class PitchDetectorEngine {
         
         let inputNode = audioEngine.inputNode
         let hwFormat = inputNode.inputFormat(forBus: 0)
-        guard hwFormat.sampleRate > 0 else { return }
-        
-        inputNode.removeTap(onBus: 0)
-        inputNode.installTap(onBus: 0, bufferSize: 2048, format: hwFormat) { [weak self] buffer, _ in
-            self?.processMicrophoneBuffer(buffer)
-        }
-        
-        if !audioEngine.isRunning {
-            try? audioEngine.start()
+        if hwFormat.sampleRate > 0 {
+            inputNode.removeTap(onBus: 0)
+            inputNode.installTap(onBus: 0, bufferSize: 2048, format: hwFormat) { [weak self] buffer, _ in
+                self?.processMicrophoneBuffer(buffer)
+            }
+            if !audioEngine.isRunning {
+                try? audioEngine.start()
+            }
         }
         isCapturingMicrophone = true
     }
