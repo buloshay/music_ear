@@ -62,7 +62,7 @@ public class AvsMainTabBarController: UITabBarController {
         )
         
         // Tab 2: Skill Matrix & Modulator
-        let matrixVC = ListenSingMatrixVC()
+        let matrixVC = ListenSingMatrixVC(persistenceStore: persistenceStore)
         let tab2 = createNavController(
             for: matrixVC,
             title: "Matrix",
@@ -71,7 +71,7 @@ public class AvsMainTabBarController: UITabBarController {
         )
         
         // Tab 3: Vocal Gym & Pitch Sandbox
-        let gymVC = VocalPitchSandboxVC()
+        let gymVC = VocalPitchSandboxVC(persistenceStore: persistenceStore)
         let tab3 = createNavController(
             for: gymVC,
             title: "Vocal Gym",
@@ -80,7 +80,7 @@ public class AvsMainTabBarController: UITabBarController {
         )
         
         // Tab 4: Acoustic Profile & Weakness Analytics
-        let analyticsVC = AcousticProfileAnalyticsVC()
+        let analyticsVC = AcousticProfileAnalyticsVC(persistenceStore: persistenceStore)
         let tab4 = createNavController(
             for: analyticsVC,
             title: "Analytics",
