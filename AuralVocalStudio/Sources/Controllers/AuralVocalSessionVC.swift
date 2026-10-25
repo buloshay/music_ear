@@ -67,6 +67,13 @@ public final class AuralVocalSessionVC: UIViewController, PitchDetectorEngineDel
     public internal(set) var earFirstTrySuccess: Bool = true
     public internal(set) var vocalFirstTrySuccess: Bool = true
     public internal(set) var inputtedMelodyDegrees: [Int] = []
+    public private(set) var isDroneUserMuted: Bool = false
+    
+    // MARK: - Visual Metronome Properties (Melody Echo Mode)
+    public let metronomeReadoutLabel = UILabel()
+    public private(set) var metronomeTimer: Timer?
+    public private(set) var currentMetronomeBeat: Int = 0
+    public var metronomeBPM: Int = 72
     
     public var stageTransitionDelay: TimeInterval = 0.8
     public var drillCompletionDelay: TimeInterval = 1.2
@@ -126,6 +133,13 @@ public final class AuralVocalSessionVC: UIViewController, PitchDetectorEngineDel
         super.viewWillDisappear(animated)
         pitchEngine.stopVocalPitchCapture()
         pitchEngine.toggleTonicDrone(rootMidi: currentDrill?.rootMidi ?? 48, enable: false)
+        stopVisualMetronome()
+    }
+    
+    deinit {
+        pitchEngine.stopVocalPitchCapture()
+        pitchEngine.toggleTonicDrone(rootMidi: currentDrill?.rootMidi ?? 48, enable: false)
+        stopVisualMetronome()
     }
     
     // MARK: - UI Layout Hierarchy
@@ -251,6 +265,17 @@ public final class AuralVocalSessionVC: UIViewController, PitchDetectorEngineDel
         melodySlotsLabel.layer.borderColor = AvsTheme.bezelBorderStroke.cgColor
         melodySlotsLabel.clipsToBounds = true
         
+        metronomeReadoutLabel.font = UIFont.monospacedSystemFont(ofSize: 13, weight: .bold)
+        metronomeReadoutLabel.textColor = AvsTheme.vocalCoral
+        metronomeReadoutLabel.textAlignment = .center
+        metronomeReadoutLabel.backgroundColor = AvsTheme.oscilloscopeWellBg
+        metronomeReadoutLabel.layer.cornerRadius = 8
+        metronomeReadoutLabel.layer.borderWidth = 1.0
+        metronomeReadoutLabel.layer.borderColor = AvsTheme.vocalCoral.withAlphaComponent(0.4).cgColor
+        metronomeReadoutLabel.clipsToBounds = true
+        metronomeReadoutLabel.isHidden = true
+        metronomeReadoutLabel.text = "TEMPO: 72 BPM · BEAT ● ○ ○ ○"
+        
         pianoKeysStack.axis = .horizontal
         pianoKeysStack.spacing = 6
         pianoKeysStack.distribution = .fillEqually
@@ -289,26 +314,27 @@ public final class AuralVocalSessionVC: UIViewController, PitchDetectorEngineDel
             solfegeKeyButtons.append(keyBtn)
         }
         
-        [melodySlotsLabel, pianoKeysStack].forEach {
-            $0.translatesAutoresizingMaskIntoConstraints = false
-            melodyPanelContainer.addSubview($0)
-        }
+        let melodyStack = UIStackView(arrangedSubviews: [melodySlotsLabel, metronomeReadoutLabel, pianoKeysStack])
+        melodyStack.translatesAutoresizingMaskIntoConstraints = false
+        melodyStack.axis = .vertical
+        melodyStack.spacing = 8
+        melodyStack.distribution = .fill
+        melodyPanelContainer.addSubview(melodyStack)
         
         NSLayoutConstraint.activate([
-            melodySlotsLabel.topAnchor.constraint(equalTo: melodyPanelContainer.topAnchor),
-            melodySlotsLabel.leadingAnchor.constraint(equalTo: melodyPanelContainer.leadingAnchor),
-            melodySlotsLabel.trailingAnchor.constraint(equalTo: melodyPanelContainer.trailingAnchor),
-            melodySlotsLabel.heightAnchor.constraint(equalToConstant: 38),
+            melodyStack.topAnchor.constraint(equalTo: melodyPanelContainer.topAnchor),
+            melodyStack.leadingAnchor.constraint(equalTo: melodyPanelContainer.leadingAnchor),
+            melodyStack.trailingAnchor.constraint(equalTo: melodyPanelContainer.trailingAnchor),
+            melodyStack.bottomAnchor.constraint(equalTo: melodyPanelContainer.bottomAnchor),
             
-            pianoKeysStack.topAnchor.constraint(equalTo: melodySlotsLabel.bottomAnchor, constant: 10),
-            pianoKeysStack.leadingAnchor.constraint(equalTo: melodyPanelContainer.leadingAnchor),
-            pianoKeysStack.trailingAnchor.constraint(equalTo: melodyPanelContainer.trailingAnchor),
-            pianoKeysStack.bottomAnchor.constraint(equalTo: melodyPanelContainer.bottomAnchor)
+            melodySlotsLabel.heightAnchor.constraint(equalToConstant: 38),
+            metronomeReadoutLabel.heightAnchor.constraint(equalToConstant: 30)
         ])
     }
     
     // MARK: - Dynamic Adaptive Drill Generator
     public func loadNextIntegratedDrill() {
+        stopVisualMetronome()
         pitchEngine.stopVocalPitchCapture()
         pitchCanvasView.resetTrace()
         centsGaugeView.updateCents(nil, isMatched: false)
@@ -451,6 +477,8 @@ public final class AuralVocalSessionVC: UIViewController, PitchDetectorEngineDel
             melodyPanelContainer.isHidden = false
             updateMelodySlotsDisplay()
             solfegeKeyButtons.forEach { $0.isUserInteractionEnabled = true }
+            pianoKeysStack.alpha = 1.0
+            metronomeReadoutLabel.isHidden = true
         } else {
             matrixContainerStack.isHidden = false
             melodyPanelContainer.isHidden = true
@@ -464,8 +492,14 @@ public final class AuralVocalSessionVC: UIViewController, PitchDetectorEngineDel
             }
         }
         
-        if pitchEngine.isPlayingDrone {
+        if activeCategory == .notes {
+            if !isDroneUserMuted {
+                pitchEngine.toggleTonicDrone(rootMidi: currentDrill.rootMidi, enable: true)
+                droneToggleButton.setTitle("🎻 Cello Drone: ON ●", for: .normal)
+            }
+        } else if pitchEngine.isPlayingDrone {
             pitchEngine.toggleTonicDrone(rootMidi: currentDrill.rootMidi, enable: true)
+            droneToggleButton.setTitle("🎻 Cello Drone: ON ●", for: .normal)
         }
         
         replayCurrentDrillAudio()
@@ -572,8 +606,19 @@ public final class AuralVocalSessionVC: UIViewController, PitchDetectorEngineDel
         } else {
             earFirstTrySuccess = false
             UINotificationFeedbackGenerator().notificationOccurred(.error)
-            statusReadoutLabel.text = "Degree \(degree) does not match. Replay melody to check pitch direction."
+            statusReadoutLabel.text = "Degree \(degree) does not match. Tap Replay Target Audio to listen again."
             statusReadoutLabel.textColor = AvsTheme.crimsonError
+            
+            // Pulse replay button to guide ear recovery
+            UIView.animate(withDuration: 0.15, animations: {
+                self.replayAudioButton.layer.borderColor = AvsTheme.crimsonError.cgColor
+                self.replayAudioButton.transform = CGAffineTransform(scaleX: 1.04, y: 1.04)
+            }) { _ in
+                UIView.animate(withDuration: 0.25) {
+                    self.replayAudioButton.layer.borderColor = AvsTheme.bezelBorderStroke.cgColor
+                    self.replayAudioButton.transform = .identity
+                }
+            }
         }
     }
     
@@ -609,13 +654,43 @@ public final class AuralVocalSessionVC: UIViewController, PitchDetectorEngineDel
         pitchCanvasView.configureTargets(midiSequence: currentDrill.targetMidiSequence, currentStepIndex: 0)
         
         let firstNote = currentDrill.targetMidiSequence[0]
-        statusReadoutLabel.text = "Playing pitch cue... Sing target: \(AcousticMath.noteName(forMidi: firstNote))"
-        statusReadoutLabel.textColor = AvsTheme.auralCyan
+        let targetName = AcousticMath.noteName(forMidi: firstNote)
         
-        pitchEngine.playReferenceSequence(midiNotes: [firstNote], noteDuration: 0.45) { [weak self] in
-            guard let self = self else { return }
-            self.pitchEngine.startVocalPitchCapture()
-            self.statusReadoutLabel.text = "Listening... Sing active target: \(AcousticMath.noteName(forMidi: firstNote))"
+        if activeCategory == .notes {
+            // Notes Mode: Bypass prompt pitch cue tone!
+            // Ensure any previous tone playback is stopped and anti-feedback is disengaged
+            pitchEngine.stopReferencePlayback()
+            
+            // Ensure continuous cello tonic drone sounds pedal root
+            if !isDroneUserMuted && !pitchEngine.isPlayingDrone {
+                pitchEngine.toggleTonicDrone(rootMidi: currentDrill.rootMidi, enable: true)
+                droneToggleButton.setTitle("🎻 Cello Drone: ON ●", for: .normal)
+            }
+            statusReadoutLabel.text = "Drone Active · Audiate and sing target: \(targetName)"
+            statusReadoutLabel.textColor = AvsTheme.auralCyan
+            pitchEngine.startVocalPitchCapture()
+        } else if activeCategory == .melody {
+            // Melody Mode: Echo Mode with visual metronome guidance
+            startVisualMetronome(bpm: metronomeBPM)
+            pianoKeysStack.alpha = 0.4
+            
+            statusReadoutLabel.text = "Playing pitch cue... Sing target: \(targetName)"
+            statusReadoutLabel.textColor = AvsTheme.auralCyan
+            
+            pitchEngine.playReferenceSequence(midiNotes: [firstNote], noteDuration: 0.45) { [weak self] in
+                guard let self = self else { return }
+                self.pitchEngine.startVocalPitchCapture()
+                self.statusReadoutLabel.text = "Listening... Sing active target: \(targetName)"
+            }
+        } else {
+            statusReadoutLabel.text = "Playing pitch cue... Sing target: \(targetName)"
+            statusReadoutLabel.textColor = AvsTheme.auralCyan
+            
+            pitchEngine.playReferenceSequence(midiNotes: [firstNote], noteDuration: 0.45) { [weak self] in
+                guard let self = self else { return }
+                self.pitchEngine.startVocalPitchCapture()
+                self.statusReadoutLabel.text = "Listening... Sing active target: \(targetName)"
+            }
         }
     }
     
@@ -682,6 +757,7 @@ public final class AuralVocalSessionVC: UIViewController, PitchDetectorEngineDel
     // MARK: - Stage C: Closed-Loop Complete
     public func completeIntegratedDrill() {
         currentStage = .stageC_CompletedItem
+        stopVisualMetronome()
         pitchEngine.stopVocalPitchCapture()
         
         stageBannerBadge.update(
@@ -729,7 +805,50 @@ public final class AuralVocalSessionVC: UIViewController, PitchDetectorEngineDel
     
     public func toggleDrone() {
         let nextState = !pitchEngine.isPlayingDrone
+        isDroneUserMuted = !nextState
         pitchEngine.toggleTonicDrone(rootMidi: currentDrill.rootMidi, enable: nextState)
         droneToggleButton.setTitle(nextState ? "🎻 Cello Drone: ON ●" : "🎻 Cello Drone: OFF", for: .normal)
+    }
+    
+    // MARK: - Visual Metronome Guidance (Melody Echo Mode)
+    public func startVisualMetronome(bpm: Int = 72) {
+        stopVisualMetronome()
+        metronomeBPM = bpm
+        currentMetronomeBeat = 0
+        updateMetronomeDisplay()
+        metronomeReadoutLabel.isHidden = false
+        
+        let interval = 60.0 / Double(max(30, bpm))
+        metronomeTimer = Timer.scheduledTimer(withTimeInterval: interval, repeats: true) { [weak self] _ in
+            guard let self = self else { return }
+            self.advanceMetronomeBeat()
+        }
+    }
+    
+    public func advanceMetronomeBeat() {
+        currentMetronomeBeat = (currentMetronomeBeat + 1) % 4
+        updateMetronomeDisplay()
+        pulseMetronomeIndicator()
+    }
+    
+    public func pulseMetronomeIndicator() {
+        UIView.animate(withDuration: 0.08, animations: {
+            self.metronomeReadoutLabel.transform = CGAffineTransform(scaleX: 1.03, y: 1.03)
+        }) { _ in
+            UIView.animate(withDuration: 0.12) {
+                self.metronomeReadoutLabel.transform = .identity
+            }
+        }
+    }
+    
+    public func stopVisualMetronome() {
+        metronomeTimer?.invalidate()
+        metronomeTimer = nil
+        metronomeReadoutLabel.isHidden = true
+    }
+    
+    public func updateMetronomeDisplay() {
+        let dots = (0..<4).map { $0 == currentMetronomeBeat ? "●" : "○" }.joined(separator: " ")
+        metronomeReadoutLabel.text = "TEMPO: \(metronomeBPM) BPM · BEAT \(dots)"
     }
 }
