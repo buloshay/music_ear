@@ -86,7 +86,7 @@ public enum AcousticMath {
         let low = noteName(forMidi: lowMidi)
         let high = noteName(forMidi: highMidi)
         if lowMidi <= 43 { return "Bass (\(low)–\(high))" }
-        if lowMidi <= 47 { return "Baritone (\(low)–\(high))" }
+        if lowMidi <= 48 { return "Baritone (\(low)–\(high))" }
         if lowMidi <= 52 { return "Tenor / Alto (\(low)–\(high))" }
         return "Soprano / High Range (\(low)–\(high))"
     }
@@ -109,9 +109,17 @@ public final class PitchDetectorEngine {
     public private(set) var isPlayingDrone = false
     public var activeTimbre: AvsSynthTimbre = .warmElectricPiano
     
+    public static let antiFeedbackDecayDelay: TimeInterval = 0.08
+    public private(set) var isAntiFeedbackMuted = false
+    public var isMutedForAntiFeedback: Bool { isAntiFeedbackMuted }
+    
     private let sampleRate: Double = 44100.0
-    private var recentFrequencies: [Float] = []
-    private let medianWindowSize = 5
+    public private(set) var recentFrequencies: [Float] = []
+    public let medianWindowSize = 5
+    
+    public func resetSmoothingFilter() {
+        recentFrequencies.removeAll()
+    }
     
     public init() {
         configureAudioSession()
@@ -152,6 +160,7 @@ public final class PitchDetectorEngine {
         
         // Anti-Feedback Muting: Mute mic analysis during reference tone playback
         let wasCapturingMic = isCapturingMicrophone
+        isAntiFeedbackMuted = true
         if wasCapturingMic {
             stopVocalPitchCapture()
         }
@@ -167,11 +176,13 @@ public final class PitchDetectorEngine {
             : AVAudioFrameCount(sampleRate * noteDuration * Double(midiNotes.count))
         
         guard let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: totalSamples) else {
+            isAntiFeedbackMuted = false
             completion?()
             return
         }
         buffer.frameLength = totalSamples
         guard let channelData = buffer.floatChannelData?[0] else {
+            isAntiFeedbackMuted = false
             completion?()
             return
         }
@@ -197,7 +208,8 @@ public final class PitchDetectorEngine {
         
         tonePlayerNode.scheduleBuffer(buffer, at: nil, options: .interrupts) { [weak self] in
             // Allow 80ms room reverberation to settle before restoring microphone
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.08) {
+            DispatchQueue.main.asyncAfter(deadline: .now() + PitchDetectorEngine.antiFeedbackDecayDelay) {
+                self?.isAntiFeedbackMuted = false
                 if wasCapturingMic {
                     self?.startVocalPitchCapture()
                 }
@@ -208,6 +220,34 @@ public final class PitchDetectorEngine {
     }
     
     // MARK: - Cello Tonic Drone (Continuous Tonal Anchor)
+    public func generateCelloDroneBuffer(rootMidi: Int) -> AVAudioPCMBuffer? {
+        let droneMidi = max(36, rootMidi - 12) // Low octave cello support
+        let freq = AcousticMath.frequency(forMidi: droneMidi)
+        let format = AVAudioFormat(standardFormatWithSampleRate: sampleRate, channels: 1)!
+        
+        // Target ~1.0 second buffer for seamless looping
+        let targetDuration = 1.0
+        let cycles = max(1, Int(round(targetDuration * Double(freq))))
+        let exactDuration = Double(cycles) / Double(freq)
+        let periodFrames = AVAudioFrameCount(round(exactDuration * sampleRate))
+        
+        guard let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: periodFrames),
+              let channelData = buffer.floatChannelData?[0] else { return nil }
+        buffer.frameLength = periodFrames
+        
+        // Exact frequency that fits perfectly into periodFrames to guarantee glitchless loop
+        let loopFreq = Float(Double(cycles) / (Double(periodFrames) / sampleRate))
+        
+        for i in 0..<Int(periodFrames) {
+            let t = Float(i) / Float(sampleRate)
+            let w1 = sin(2.0 * .pi * loopFreq * t)
+            let w2 = 0.45 * sin(2.0 * .pi * (loopFreq * 2.0) * t)
+            let w3 = 0.20 * sin(2.0 * .pi * (loopFreq * 3.0) * t)
+            channelData[i] = (w1 + w2 + w3) * 0.12 // Gentle pad level
+        }
+        return buffer
+    }
+
     public func toggleTonicDrone(rootMidi: Int, enable: Bool) {
         if !enable {
             dronePlayerNode.stop()
@@ -219,22 +259,7 @@ public final class PitchDetectorEngine {
         }
         dronePlayerNode.stop()
         
-        let droneMidi = max(36, rootMidi - 12) // Low octave cello support
-        let freq = AcousticMath.frequency(forMidi: droneMidi)
-        let format = AVAudioFormat(standardFormatWithSampleRate: sampleRate, channels: 1)!
-        let periodFrames = AVAudioFrameCount(sampleRate / Double(freq))
-        guard let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: periodFrames),
-              let channelData = buffer.floatChannelData?[0] else { return }
-        buffer.frameLength = periodFrames
-        
-        for i in 0..<Int(periodFrames) {
-            let t = Float(i) / Float(sampleRate)
-            let w1 = sin(2.0 * .pi * freq * t)
-            let w2 = 0.45 * sin(2.0 * .pi * (freq * 2.0) * t)
-            let w3 = 0.20 * sin(2.0 * .pi * (freq * 3.0) * t)
-            channelData[i] = (w1 + w2 + w3) * 0.12 // Gentle pad level
-        }
-        
+        guard let buffer = generateCelloDroneBuffer(rootMidi: rootMidi) else { return }
         dronePlayerNode.scheduleBuffer(buffer, at: nil, options: .loops, completionHandler: nil)
         dronePlayerNode.play()
         isPlayingDrone = true
@@ -301,7 +326,8 @@ public final class PitchDetectorEngine {
     }
     
     // MARK: - NSDF Pitch Detection & 5-Frame Median Smoothing
-    private func processMicrophoneBuffer(_ buffer: AVAudioPCMBuffer) {
+    public func processMicrophoneBuffer(_ buffer: AVAudioPCMBuffer) {
+        guard !isAntiFeedbackMuted else { return }
         guard let floatData = buffer.floatChannelData?[0] else { return }
         let frameCount = Int(buffer.frameLength)
         guard frameCount > 256 else { return }
@@ -326,8 +352,7 @@ public final class PitchDetectorEngine {
         let maxLag = min(frameCount / 2, Int(actualRate / 70.0)) // ~C#2 lower limit
         guard minLag < maxLag else { return }
         
-        var bestLag = 0
-        var maxNormCorr: Float = -1.0
+        var correlations = [Float](repeating: 0.0, count: maxLag)
         
         for lag in minLag..<maxLag {
             let overlap = vDSP_Length(frameCount - lag)
@@ -340,16 +365,52 @@ public final class PitchDetectorEngine {
             vDSP_dotpr(floatData.advanced(by: lag), 1, floatData.advanced(by: lag), 1, &e2, overlap)
             
             let denom = sqrt(e1 * e2)
-            let normCorr = denom > 1e-6 ? (corr / denom) : 0.0
-            if normCorr > maxNormCorr {
-                maxNormCorr = normCorr
-                bestLag = lag
+            correlations[lag] = denom > 1e-6 ? (corr / denom) : 0.0
+        }
+        
+        // Find local maxima and the global maximum correlation
+        var globalMax: Float = -1.0
+        var peaks: [(lag: Int, value: Float)] = []
+        
+        for lag in (minLag + 1)..<(maxLag - 1) {
+            let val = correlations[lag]
+            if val > correlations[lag - 1] && val >= correlations[lag + 1] {
+                peaks.append((lag, val))
+                if val > globalMax {
+                    globalMax = val
+                }
             }
         }
         
         // Gating noisy or unvoiced frames
-        guard bestLag > 0 && maxNormCorr >= 0.62 else { return }
-        let rawFreq = actualRate / Float(bestLag)
+        guard globalMax >= 0.62 else {
+            DispatchQueue.main.async { [weak self] in
+                guard let self = self else { return }
+                self.delegate?.pitchEngine(self, didDetectSnapshot: nil)
+            }
+            return
+        }
+        
+        // McLeod Pitch Method: Select the first key peak that is at least 85% of the global maximum
+        let peakThreshold = max(0.62, globalMax * 0.85)
+        guard let chosenPeak = peaks.first(where: { $0.value >= peakThreshold }) else {
+            DispatchQueue.main.async { [weak self] in
+                guard let self = self else { return }
+                self.delegate?.pitchEngine(self, didDetectSnapshot: nil)
+            }
+            return
+        }
+        
+        // Parabolic interpolation for sub-sample lag accuracy
+        let lag = chosenPeak.lag
+        let alpha = correlations[lag - 1]
+        let beta = correlations[lag]
+        let gamma = correlations[lag + 1]
+        let denom = 2.0 * (2.0 * beta - alpha - gamma)
+        let delta = denom != 0.0 ? (gamma - alpha) / denom : 0.0
+        let refinedLag = Float(lag) + delta
+        guard refinedLag > 0.0 else { return }
+        let rawFreq = actualRate / refinedLag
         
         // 3. 5-Frame Running Median Filter
         recentFrequencies.append(rawFreq)
