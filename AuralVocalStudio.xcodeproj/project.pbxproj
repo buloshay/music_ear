@@ -14,6 +14,7 @@
 		B79C9862C7DCF88C0EFB125D /* PitchDetectorEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0FBFCC18BCB842675AC8501 /* PitchDetectorEngine.swift */; };
 		C7F76855C55CC1EAF0966D44 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 85351BA8A138D584CAE3AEE1 /* AppDelegate.swift */; };
 		D2E0F3DA395739DD7118029E /* AvsAcousticCanvasViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD95D4DEEAB287156427F627 /* AvsAcousticCanvasViews.swift */; };
+		D759D25D515B2D66C972EF0F /* Ticket01AcousticEngineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAF8467BC6586640A24F6CAC /* Ticket01AcousticEngineTests.swift */; };
 		F59D4C5BE87A6A50E7599EAE /* AvsAcousticPersistenceStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 46CE6F375505E853AB7EEE04 /* AvsAcousticPersistenceStore.swift */; };
 /* End PBXBuildFile section */
 
@@ -38,6 +39,7 @@
 		B178524AD060FC1970867B09 /* SmokeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SmokeTests.swift; sourceTree = "<group>"; };
 		B98CB1AE2E95850F6A968B3D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		FA0262A5B9A123595351E0F7 /* AvsDesignTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AvsDesignTheme.swift; sourceTree = "<group>"; };
+		FAF8467BC6586640A24F6CAC /* Ticket01AcousticEngineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Ticket01AcousticEngineTests.swift; sourceTree = "<group>"; };
 		FD95D4DEEAB287156427F627 /* AvsAcousticCanvasViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AvsAcousticCanvasViews.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -94,6 +96,7 @@
 			isa = PBXGroup;
 			children = (
 				B178524AD060FC1970867B09 /* SmokeTests.swift */,
+				FAF8467BC6586640A24F6CAC /* Ticket01AcousticEngineTests.swift */,
 			);
 			name = AuralVocalStudioTests;
 			path = Tests/AuralVocalStudioTests;
@@ -234,6 +237,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				4DB9A57C6195C41FEC7C7C2C /* SmokeTests.swift in Sources */,
+				D759D25D515B2D66C972EF0F /* Ticket01AcousticEngineTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
