@@ -1,0 +1,1418 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AuralVocal Studio PRO — Flagship Acoustic Workstation Reference</title>
+  <style>
+    :root {
+      --bg-obsidian: #07080C;
+      --chassis-metal: linear-gradient(165deg, #1A1E2B 0%, #10131C 55%, #0B0D14 100%);
+      --card-surface: linear-gradient(180deg, #181C28 0%, #11141E 100%);
+      --keycap-surface: linear-gradient(180deg, #252B3D 0%, #191E2B 100%);
+      --keycap-active: linear-gradient(180deg, #00F2FE 0%, #00A8B5 100%);
+      --oled-screen: radial-gradient(circle at 50% 35%, #0D1926 0%, #05080E 75%, #030408 100%);
+      --cyan-neon: #00F2FE;
+      --cyan-glow: rgba(0, 242, 254, 0.45);
+      --coral-neon: #FF4B55;
+      --coral-glow: rgba(255, 75, 85, 0.5);
+      --emerald-neon: #00E676;
+      --emerald-glow: rgba(0, 230, 118, 0.45);
+      --amber-neon: #FFB300;
+      --text-white: #F7F9FC;
+      --text-silver: #9AA4B8;
+      --text-dim: #525B70;
+      --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", sans-serif;
+      --font-mono: "SF Mono", "JetBrains Mono", ui-monospace, Menlo, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      background: radial-gradient(circle at 50% 0%, #171C29 0%, #050609 70%);
+      color: var(--text-white);
+      font-family: var(--font-ui);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 18px;
+    }
+
+    /* Top Switcher Dock */
+    .dock-bar {
+      background: rgba(18, 22, 33, 0.88);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      padding: 8px 10px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      max-width: 1020px;
+      justify-content: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+    }
+
+    .dock-bar button {
+      background: #171B26;
+      color: var(--text-silver);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-bottom: 2px solid #080A0F;
+      border-radius: 9px;
+      padding: 7px 12px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .dock-bar button:hover {
+      color: #FFF;
+      border-color: rgba(0, 242, 254, 0.4);
+    }
+
+    .dock-bar button.active {
+      background: var(--keycap-active);
+      color: #03060A;
+      border-color: #80F9FF;
+      box-shadow: 0 0 18px var(--cyan-glow);
+    }
+
+    /* iPhone 16 Pro Titanium Bezel */
+    .device-shell {
+      width: 393px;
+      height: 852px;
+      background: var(--bg-obsidian);
+      border-radius: 52px;
+      padding: 11px;
+      background-image: linear-gradient(145deg, #383F52 0%, #1B1F2B 40%, #2C3242 100%);
+      box-shadow: 0 35px 90px rgba(0, 0, 0, 0.9), inset 0 1px 2px rgba(255, 255, 255, 0.3);
+      position: relative;
+    }
+
+    .device-viewport {
+      width: 100%;
+      height: 100%;
+      background: var(--chassis-metal);
+      border-radius: 42px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      border: 1px solid #000;
+    }
+
+    /* Subtle Brushed Metal Micro-Grid Overlay */
+    .device-viewport::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 0);
+      background-size: 16px 16px;
+      pointer-events: none;
+    }
+
+    /* iOS Status Bar */
+    .status-bar {
+      height: 48px;
+      padding: 12px 26px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      z-index: 5;
+      flex-shrink: 0;
+    }
+
+    .island {
+      width: 110px;
+      height: 28px;
+      background: #000;
+      border-radius: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 10px;
+    }
+
+    .island-wave {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--coral-neon);
+      box-shadow: 0 0 8px var(--coral-neon);
+      animation: pulseGlow 1.4s infinite alternate;
+    }
+
+    @keyframes pulseGlow {
+      0% {
+        opacity: 0.4;
+        transform: scale(0.85);
+      }
+
+      100% {
+        opacity: 1;
+        transform: scale(1.15);
+      }
+    }
+
+    .screen {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      padding: 8px 15px 14px;
+      z-index: 2;
+      overflow-y: auto;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    /* ==========================================
+     PRO HARDWARE RACK & OLED DISPLAY SYSTEM
+     ========================================== */
+    .hw-module {
+      background: var(--card-surface);
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-top: 1px solid rgba(255, 255, 255, 0.2);
+      border-bottom: 2px solid #06080D;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      padding: 13px;
+      position: relative;
+    }
+
+    .hw-module.active-cyan {
+      border-color: rgba(0, 242, 254, 0.45);
+      border-top-color: #7AF8FF;
+      box-shadow: 0 10px 28px rgba(0, 242, 254, 0.12), inset 0 0 24px rgba(0, 242, 254, 0.05);
+    }
+
+    /* Corner Hex Screws */
+    .screw-tl,
+    .screw-tr {
+      position: absolute;
+      top: 8px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #0B0D13 35%, #2D3548 40%, #1A1F2C 100%);
+      border: 1px solid rgba(0, 0, 0, 0.8);
+    }
+
+    .screw-tl {
+      left: 8px;
+    }
+
+    .screw-tr {
+      right: 8px;
+    }
+
+    /* Recessed Glass OLED Display */
+    .oled-display {
+      background: var(--oled-screen);
+      border-radius: 12px;
+      border: 1px solid rgba(0, 242, 254, 0.22);
+      border-top: 2px solid #020305;
+      border-left: 2px solid #020305;
+      box-shadow: inset 0 6px 18px rgba(0, 0, 0, 0.95), 0 1px 0 rgba(255, 255, 255, 0.1);
+      padding: 12px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Scanline Glass Effect */
+    .oled-display::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(0deg,
+          rgba(0, 0, 0, 0.18) 0px,
+          rgba(0, 0, 0, 0.18) 1px,
+          transparent 1px,
+          transparent 3px);
+      pointer-events: none;
+    }
+
+    /* Glowing Status Pill */
+    .telemetry-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: rgba(0, 242, 254, 0.08);
+      border: 1px solid rgba(0, 242, 254, 0.35);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      color: var(--cyan-neon);
+      text-shadow: 0 0 8px rgba(0, 242, 254, 0.5);
+    }
+
+    .telemetry-pill.coral {
+      background: rgba(255, 75, 85, 0.1);
+      border-color: rgba(255, 75, 85, 0.45);
+      color: var(--coral-neon);
+      text-shadow: 0 0 8px rgba(255, 75, 85, 0.5);
+    }
+
+    .telemetry-pill.emerald {
+      background: rgba(0, 230, 118, 0.1);
+      border-color: rgba(0, 230, 118, 0.45);
+      color: var(--emerald-neon);
+      text-shadow: 0 0 8px rgba(0, 230, 118, 0.5);
+    }
+
+    .led-lamp {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+      box-shadow: 0 0 8px currentColor;
+    }
+
+    /* 3D Tactile Synthesizer Keycap Button */
+    .tactile-pad {
+      background: var(--keycap-surface);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-top: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 12px;
+      box-shadow: 0 4px 0 #07090F, 0 6px 12px rgba(0, 0, 0, 0.5);
+      padding: 11px 10px;
+      position: relative;
+      cursor: pointer;
+      transition: transform 0.06s ease, box-shadow 0.06s ease;
+      text-align: left;
+    }
+
+    .tactile-pad:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #07090F, 0 2px 4px rgba(0, 0, 0, 0.4);
+    }
+
+    /* Top LED Bar on Keycap */
+    .pad-led-strip {
+      width: 24px;
+      height: 3px;
+      border-radius: 2px;
+      background: #3A435E;
+      margin-bottom: 7px;
+    }
+
+    .tactile-pad.locked {
+      background: linear-gradient(180deg, rgba(0, 230, 118, 0.24) 0%, rgba(16, 32, 26, 0.95) 100%);
+      border-color: var(--emerald-neon);
+      box-shadow: 0 4px 0 #042112, 0 0 18px rgba(0, 230, 118, 0.28);
+    }
+
+    .tactile-pad.locked .pad-led-strip {
+      background: var(--emerald-neon);
+      box-shadow: 0 0 8px var(--emerald-neon);
+    }
+
+    /* Primary Hardware Trigger CTA */
+    .cta-trigger {
+      width: 100%;
+      height: 48px;
+      background: linear-gradient(180deg, #1FF4FF 0%, #00B8C4 100%);
+      color: #03070B;
+      border: 1px solid #99FCFF;
+      border-radius: 12px;
+      box-shadow: 0 4px 0 #005861, 0 8px 22px rgba(0, 242, 254, 0.35);
+      font-family: var(--font-ui);
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      cursor: pointer;
+      transition: all 0.08s ease;
+    }
+
+    .cta-trigger:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #005861, 0 4px 10px rgba(0, 242, 254, 0.25);
+    }
+
+    .cta-trigger.coral {
+      background: linear-gradient(180deg, #FF6B73 0%, #D92B36 100%);
+      color: #FFF;
+      border-color: #FFA3A8;
+      box-shadow: 0 4px 0 #5E0C12, 0 8px 22px rgba(255, 75, 85, 0.4);
+    }
+
+    .aux-trigger {
+      width: 100%;
+      height: 40px;
+      background: var(--keycap-surface);
+      color: var(--cyan-neon);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-top-color: rgba(255, 255, 255, 0.25);
+      border-radius: 10px;
+      box-shadow: 0 3px 0 #07090F;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Rotary Synth Knob Component */
+    .knob-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .synth-knob {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: conic-gradient(from 210deg, #2C344A, #141824, #39435E, #141824);
+      border: 2px solid #090B10;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.7), inset 0 1px 1px rgba(255, 255, 255, 0.25);
+      position: relative;
+    }
+
+    .synth-knob::after {
+      content: "";
+      position: absolute;
+      top: 4px;
+      left: 50%;
+      width: 2px;
+      height: 10px;
+      background: var(--cyan-neon);
+      box-shadow: 0 0 5px var(--cyan-neon);
+      transform: translateX(-50%);
+      border-radius: 2px;
+    }
+
+    /* Strobe Cents Tuner Strip */
+    .strobe-tuner {
+      background: #07090F;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      padding: 7px 12px;
+      margin-top: 8px;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.9);
+    }
+
+    .strobe-ruler {
+      height: 12px;
+      position: relative;
+      background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.12) 0px, rgba(255, 255, 255, 0.12) 1px, transparent 1px, transparent 12px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .strobe-sweetspot {
+      width: 38%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(0, 230, 118, 0.28), transparent);
+      border-left: 1px solid rgba(0, 230, 118, 0.5);
+      border-right: 1px solid rgba(0, 230, 118, 0.5);
+    }
+
+    .strobe-cursor {
+      position: absolute;
+      left: 51%;
+      width: 4px;
+      height: 16px;
+      background: var(--emerald-neon);
+      border-radius: 2px;
+      box-shadow: 0 0 10px var(--emerald-neon);
+    }
+
+    /* 7-Key Illuminated Continuum Solfege Strip */
+    .solfege-rack {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+      height: 108px;
+      margin-top: auto;
+    }
+
+    .solfege-keycap {
+      background: linear-gradient(180deg, #272E42 0%, #151926 85%, #0F121C 100%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-top: 1px solid rgba(255, 255, 255, 0.32);
+      border-radius: 9px;
+      box-shadow: 0 5px 0 #06080D, 0 6px 14px rgba(0, 0, 0, 0.6);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 2px 10px;
+      cursor: pointer;
+      transition: transform 0.06s;
+    }
+
+    .solfege-keycap:active {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 #06080D;
+      background: linear-gradient(180deg, rgba(0, 242, 254, 0.35), #151926);
+    }
+
+    .key-glow-bar {
+      width: 16px;
+      height: 3px;
+      border-radius: 2px;
+      background: var(--cyan-neon);
+      box-shadow: 0 0 6px var(--cyan-neon);
+    }
+
+    /* Hardware Tab Bar */
+    .rack-tabbar {
+      height: 66px;
+      background: linear-gradient(180deg, #131722 0%, #090B10 100%);
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 6px 8px 12px;
+      z-index: 5;
+      flex-shrink: 0;
+    }
+
+    .rack-tab {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      color: var(--text-dim);
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 700;
+      cursor: pointer;
+      border-radius: 10px;
+    }
+
+    .rack-tab.active {
+      color: var(--cyan-neon);
+      background: rgba(0, 242, 254, 0.07);
+      box-shadow: inset 0 1px 0 rgba(0, 242, 254, 0.25);
+    }
+
+    @keyframes waveDash {
+      to {
+        stroke-dashoffset: -40;
+      }
+    }
+
+    .live-trace-anim {
+      stroke-dasharray: 6 0;
+      filter: drop-shadow(0 0 6px rgba(255, 75, 85, 0.8));
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="dock-bar">
+    <button class="active" onclick="switchTab('s1', this)">01. Noise Floor</button>
+    <button onclick="switchTab('s2', this)">02. Pitch Calibration</button>
+    <button onclick="switchTab('s3', this)">03. Range Model</button>
+    <button onclick="switchTab('s4', this)">04. Tab 1: Studio Deck</button>
+    <button onclick="switchTab('s5', this)">05. Tab 2: Synth Matrix</button>
+    <button onclick="switchTab('s6a', this)">06A. Drill: Intervals/Chords</button>
+    <button onclick="switchTab('s6b', this)">06B. Drill: Melody 7-Key</button>
+    <button onclick="switchTab('s7', this)">07. Tab 3: Vocal Gym</button>
+    <button onclick="switchTab('s8', this)">08. Tab 4: Discrepancy Radar</button>
+  </div>
+
+  <div class="device-shell">
+    <div class="device-viewport">
+      <div class="status-bar">
+        <span>9:41</span>
+        <div class="island">
+          <span style="font-size:9px; color:#00F2FE;">AVS</span>
+          <div class="island-wave"></div>
+        </div>
+        <span>48kHz · DSP</span>
+      </div>
+
+      <!-- =======================================================
+         01. ONBOARDING STEP 1: AMBIENT SPECTRUM & DB ANALYZER
+         ======================================================= -->
+      <div id="s1" class="screen active">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <div class="telemetry-pill"><span class="led-lamp"></span>CAL 01/03 · ACOUSTIC FLOOR</div>
+          <button class="aux-trigger" style="width:auto; height:28px; padding:0 10px; color:var(--text-silver);"
+            onclick="switchTab('s4', document.querySelectorAll('.dock-bar button')[3])">Skip -></button>
+        </div>
+
+        <h1 style="font-size:20px; font-weight:800; margin-top:10px; letter-spacing:-0.4px;">Room Noise & Mic Analyzer
+        </h1>
+        <p style="font-size:12px; color:var(--text-silver); line-height:1.4; margin-top:4px;">Hold quiet for 2.0s.
+          Measuring ambient noise floor to calibrate real-time autocorrelation sensitivity.</p>
+
+        <div class="hw-module active-cyan" style="margin-top:14px;">
+          <div class="screw-tl"></div>
+          <div class="screw-tr"></div>
+          <div
+            style="display:flex; justify-content:space-between; font-family:var(--font-mono); font-size:10px; color:var(--text-silver); margin-bottom:8px;">
+            <span>INPUT GAIN: 0.0 dB</span>
+            <span style="color:var(--emerald-neon);">GATE THRESHOLD: -40.0 dB</span>
+          </div>
+
+          <div class="oled-display" style="padding:14px 12px;">
+            <!-- 24-Segment Illuminated VU Bar -->
+            <div style="display:grid; grid-template-columns:repeat(24,1fr); gap:3px; height:26px;">
+              <div style="background:#00E676; border-radius:2px; box-shadow:0 0 6px #00E676;"></div>
+              <div style="background:#00E676; border-radius:2px; box-shadow:0 0 6px #00E676;"></div>
+              <div style="background:#00E676; border-radius:2px; box-shadow:0 0 6px #00E676;"></div>
+              <div style="background:#00E676; border-radius:2px; box-shadow:0 0 6px #00E676;"></div>
+              <div style="background:#00E676; border-radius:2px; box-shadow:0 0 6px #00E676;"></div>
+              <div style="background:#00E676; border-radius:2px; box-shadow:0 0 6px #00E676;"></div>
+              <div style="background:#00E676; border-radius:2px; box-shadow:0 0 8px #00E676;"></div>
+              <div style="background:#00F2FE; border-radius:2px; box-shadow:0 0 8px #00F2FE;"></div>
+              <div style="background:#142230; border-radius:2px;"></div>
+              <div style="background:#142230; border-radius:2px;"></div>
+              <div style="background:#142230; border-radius:2px; border-right:2px solid var(--amber-neon);"></div>
+              <div style="background:#142230; border-radius:2px;"></div>
+              <div style="background:#142230; border-radius:2px;"></div>
+              <div style="background:#142230; border-radius:2px;"></div>
+              <div style="background:#142230; border-radius:2px;"></div>
+              <div style="background:#142230; border-radius:2px;"></div>
+              <div style="background:#142230; border-radius:2px;"></div>
+              <div style="background:#142230; border-radius:2px;"></div>
+              <div style="background:#142230; border-radius:2px;"></div>
+              <div style="background:#142230; border-radius:2px;"></div>
+              <div style="background:#142230; border-radius:2px;"></div>
+              <div style="background:#142230; border-radius:2px;"></div>
+              <div style="background:#261319; border-radius:2px;"></div>
+              <div style="background:#261319; border-radius:2px;"></div>
+            </div>
+            <div
+              style="display:flex; justify-content:space-between; font-family:var(--font-mono); font-size:9px; color:var(--text-dim); margin-top:5px;">
+              <span>-60dB</span><span>-48dB</span><span style="color:var(--amber-neon);">-40dB
+                MAX</span><span>-18dB</span><span>CLIP</span>
+            </div>
+
+            <!-- Real-Time FFT Spectrum Visualizer -->
+            <svg width="100%" height="95" viewBox="0 0 320 95" style="margin-top:12px;">
+              <defs>
+                <linearGradient id="fftGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#00F2FE" stop-opacity="0.55" />
+                  <stop offset="100%" stop-color="#00F2FE" stop-opacity="0.0" />
+                </linearGradient>
+              </defs>
+              <path d="M0 85 Q 25 80, 45 68 T 95 74 T 145 58 T 195 72 T 250 64 T 320 82 L 320 95 L 0 95 Z"
+                fill="url(#fftGrad)" />
+              <path d="M0 85 Q 25 80, 45 68 T 95 74 T 145 58 T 195 72 T 250 64 T 320 82" fill="none" stroke="#00F2FE"
+                stroke-width="2" />
+              <text x="160" y="42" text-anchor="middle" fill="#00E676" font-family="monospace" font-size="34"
+                font-weight="900">-48.2 dB</text>
+              <text x="160" y="60" text-anchor="middle" fill="#9AA4B8" font-family="monospace" font-size="10">✓ STUDIO
+                QUIET · READY FOR VOCAL LOCK</text>
+            </svg>
+          </div>
+
+          <div
+            style="display:flex; justify-content:space-between; align-items:center; margin-top:12px; padding-top:10px; border-top:1px solid rgba(255,255,255,0.07);">
+            <div style="font-size:11px; color:var(--text-silver);">🎧 <b>Anti-Bleed DSP:</b> Auto-mutes mic during
+              reference playback</div>
+            <span class="telemetry-pill emerald">ACTIVE</span>
+          </div>
+        </div>
+
+        <div style="margin-top:auto; display:flex; flex-direction:column; gap:9px;">
+          <button class="aux-trigger">↻ Re-Sample Ambient Floor (2.0s)</button>
+          <button class="cta-trigger"
+            onclick="switchTab('s2', document.querySelectorAll('.dock-bar button')[1])">Environment Optimal · Calibrate
+            Low Pitch -></button>
+        </div>
+      </div>
+
+      <!-- =======================================================
+         02. ONBOARDING STEP 2: PRECISION RADIAL PITCH LOCK
+         ======================================================= -->
+      <div id="s2" class="screen">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <div class="telemetry-pill coral"><span class="led-lamp"></span>CAL 02/03 · CHEST REGISTER</div>
+          <button class="aux-trigger" style="width:auto; height:28px; padding:0 10px; color:var(--text-silver);">Skip
+            -></button>
+        </div>
+
+        <h1 style="font-size:20px; font-weight:800; margin-top:10px;">Lowest Comfort Pitch</h1>
+        <p style="font-size:12px; color:var(--text-silver); margin-top:4px;">Sing a relaxed low "Ah—". Hold steady for
+          1.5s until the radial strobe ring locks green.</p>
+
+        <div class="hw-module" style="margin-top:12px;">
+          <div class="screw-tl"></div>
+          <div class="screw-tr"></div>
+          <div class="oled-display" style="text-align:center; padding:16px 10px;">
+            <!-- Precision Radial Strobe Gauge -->
+            <svg width="250" height="190" viewBox="0 0 250 190" style="margin:0 auto; display:block;">
+              <defs>
+                <filter id="neonGlow">
+                  <feGaussianBlur stdDeviation="3.5" result="coloredBlur" />
+                  <feMerge>
+                    <feMergeNode in="coloredBlur" />
+                    <feMergeNode in="SourceGraphic" />
+                  </feMerge>
+                </filter>
+              </defs>
+              <!-- Outer Tick Ring -->
+              <path d="M 30 155 A 98 98 0 1 1 220 155" fill="none" stroke="#1B2638" stroke-width="12"
+                stroke-dasharray="3 6" />
+              <!-- Active Hold Progress Arc -->
+              <path d="M 30 155 A 98 98 0 0 1 195 62" fill="none" stroke="#00F2FE" stroke-width="6"
+                stroke-linecap="round" filter="url(#neonGlow)" />
+              <!-- Sweetspot Top Arc -->
+              <path d="M 92 32 A 98 98 0 0 1 158 32" fill="none" stroke="#00E676" stroke-width="10"
+                stroke-linecap="round" opacity="0.45" />
+              <!-- Needle Indicator -->
+              <circle cx="122" cy="27" r="7" fill="#00E676" filter="url(#neonGlow)" />
+              <!-- Center Note Readout -->
+              <text x="125" y="108" text-anchor="middle" fill="#FFFFFF" font-family="monospace" font-size="56"
+                font-weight="900" filter="url(#neonGlow)">A2</text>
+              <text x="125" y="132" text-anchor="middle" fill="#00F2FE" font-family="monospace" font-size="12"
+                font-weight="bold">110.0 Hz · -2 CENTS</text>
+              <text x="125" y="154" text-anchor="middle" fill="#00E676" font-family="monospace" font-size="10">●
+                STABILITY LOCK: 82% (1.2s / 1.5s)</text>
+            </svg>
+
+            <!-- Bottom Live Harmonic Oscilloscope -->
+            <div style="border-top:1px solid rgba(0,242,254,0.18); padding-top:8px; margin-top:4px;">
+              <svg width="100%" height="36" viewBox="0 0 300 36">
+                <path
+                  d="M 0 18 Q 15 2, 30 18 T 60 18 T 90 18 T 120 18 T 150 18 T 180 18 T 210 18 T 240 18 T 270 18 T 300 18"
+                  fill="none" stroke="#FF4B55" stroke-width="2.5" class="live-trace-anim" />
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top:auto; display:flex; flex-direction:column; gap:9px;">
+          <button class="aux-trigger">🔊 Play Reference C3 Guide Tone (130.8 Hz)</button>
+          <button class="cta-trigger" onclick="switchTab('s3', document.querySelectorAll('.dock-bar button')[2])">Lock
+            Lowest Pitch (A2) & Continue -></button>
+        </div>
+      </div>
+
+      <!-- =======================================================
+         03. ONBOARDING STEP 3: VOCAL RANGE MODEL & KEYBOARD MAP
+         ======================================================= -->
+      <div id="s3" class="screen">
+        <div class="telemetry-pill emerald" style="align-self:flex-start;"><span class="led-lamp"></span>MODEL GENERATED
+          · BARITONE</div>
+        <h1 style="font-size:20px; font-weight:800; margin-top:10px;">Physiological Range Anchored</h1>
+        <p style="font-size:12px; color:var(--text-silver); margin-top:4px;">Every interval, chord arpeggio, and melody
+          drill will now dynamically generate inside your vocal sweet spot.</p>
+
+        <div class="hw-module active-cyan" style="margin-top:14px;">
+          <div class="screw-tl"></div>
+          <div class="screw-tr"></div>
+          <div class="oled-display">
+            <div style="display:flex; justify-content:space-between; align-items:baseline;">
+              <span style="font-family:var(--font-mono); font-size:10px; color:var(--cyan-neon);"> LYRIC BARITONE
+                PROFILE</span>
+              <span style="font-family:var(--font-mono); font-size:11px; color:var(--emerald-neon);">19 SEMITONES</span>
+            </div>
+            <div
+              style="font-family:var(--font-mono); font-size:38px; font-weight:900; margin:8px 0; letter-spacing:-1px;">
+              A2 <span style="color:var(--cyan-neon); font-size:20px;">━━━►</span> E4
+            </div>
+            <div style="font-family:var(--font-mono); font-size:11px; color:var(--text-silver);">
+              110.0 Hz (MIDI 45) — 329.6 Hz (MIDI 64)
+            </div>
+
+            <!-- Illuminated Mini Piano Range Bar -->
+            <div style="margin-top:14px; background:#04060A; padding:8px; border-radius:8px; border:1px solid #1C2638;">
+              <div style="display:grid; grid-template-columns:repeat(28,1fr); gap:2px; height:28px;">
+                <div style="background:#181E2C; border-radius:2px;"></div>
+                <div style="background:#181E2C; border-radius:2px;"></div>
+                <div style="background:#181E2C; border-radius:2px;"></div>
+                <div style="background:#181E2C; border-radius:2px;"></div>
+                <div style="background:#181E2C; border-radius:2px;"></div>
+                <div style="background:#181E2C; border-radius:2px;"></div>
+                <div style="background:#181E2C; border-radius:2px;"></div>
+                <!-- Active Vocal Zone A2 - E4 -->
+                <div style="background:var(--cyan-neon); border-radius:2px; box-shadow:0 0 6px var(--cyan-neon);"></div>
+                <div style="background:var(--cyan-neon); border-radius:2px;"></div>
+                <div style="background:var(--cyan-neon); border-radius:2px;"></div>
+                <div style="background:var(--cyan-neon); border-radius:2px;"></div>
+                <div style="background:var(--cyan-neon); border-radius:2px;"></div>
+                <div style="background:var(--emerald-neon); border-radius:2px;"></div>
+                <div style="background:var(--emerald-neon); border-radius:2px;"></div>
+                <div style="background:var(--emerald-neon); border-radius:2px;"></div>
+                <div style="background:var(--emerald-neon); border-radius:2px;"></div>
+                <div style="background:var(--emerald-neon); border-radius:2px; box-shadow:0 0 6px var(--emerald-neon);">
+                </div>
+                <div style="background:#181E2C; border-radius:2px;"></div>
+                <div style="background:#181E2C; border-radius:2px;"></div>
+                <div style="background:#181E2C; border-radius:2px;"></div>
+                <div style="background:#181E2C; border-radius:2px;"></div>
+                <div style="background:#181E2C; border-radius:2px;"></div>
+                <div style="background:#181E2C; border-radius:2px;"></div>
+                <div style="background:#181E2C; border-radius:2px;"></div>
+                <div style="background:#181E2C; border-radius:2px;"></div>
+                <div style="background:#181E2C; border-radius:2px;"></div>
+                <div style="background:#181E2C; border-radius:2px;"></div>
+                <div style="background:#181E2C; border-radius:2px;"></div>
+              </div>
+              <div
+                style="display:flex; justify-content:space-between; font-family:var(--font-mono); font-size:9px; color:var(--text-silver); margin-top:5px;">
+                <span>C1</span><span style="color:var(--cyan-neon);">A2 LOW</span><span
+                  style="color:var(--emerald-neon);">E4 HIGH</span><span>C6</span>
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-top:12px; display:grid; gap:7px; font-size:11px; color:var(--text-silver);">
+            <div><b style="color:var(--emerald-neon);">[LOCKED]</b> <b>Intervals & Notes:</b> Root pitch constrained to
+              A2–A3</div>
+            <div><b style="color:var(--emerald-neon);">[LOCKED]</b> <b>Chords Arpeggio:</b> Auto-inverts triads
+              exceeding E4</div>
+            <div><b style="color:var(--emerald-neon);">[LOCKED]</b> <b>Melody Solfège:</b> Matched with C3 Cello Tonic
+              Drone</div>
+          </div>
+        </div>
+
+        <div style="margin-top:auto;">
+          <button class="cta-trigger" onclick="switchTab('s4', document.querySelectorAll('.dock-bar button')[3])">Launch
+            AuralVocal Workstation -></button>
+        </div>
+      </div>
+
+      <!-- =======================================================
+         04. TAB 1: DAILY STUDIO DECK (DailyStudioDashboardVC)
+         ======================================================= -->
+      <div id="s4" class="screen">
+        <!-- Top Telemetry Header -->
+        <div class="oled-display"
+          style="padding:10px 12px; display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <span class="led-lamp" style="color:var(--emerald-neon);"></span>
+              <span
+                style="font-family:var(--font-mono); font-size:11px; font-weight:800; color:var(--cyan-neon);">RANGE:
+                A2–E4 · BARITONE</span>
+            </div>
+            <div style="font-family:var(--font-mono); font-size:10px; color:var(--text-silver); margin-top:3px;">
+              EAR-VOICE SYNC: <b style="color:#FFF;">88.4%</b> (+2.1%) · STREAK: <b
+                style="color:var(--emerald-neon);">12D</b>
+            </div>
+          </div>
+          <button class="aux-trigger" style="width:auto; height:30px; padding:0 10px;"
+            onclick="switchTab('s1', document.querySelectorAll('.dock-bar button')[0])">Recalibrate</button>
+        </div>
+
+        <!-- Daily 10-Min Closed-Loop Sequencer Rack -->
+        <div class="hw-module active-cyan" style="margin-top:10px; padding:12px;">
+          <div class="screw-tl"></div>
+          <div class="screw-tr"></div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <span
+              style="font-family:var(--font-mono); font-size:10px; font-weight:800; color:var(--cyan-neon); letter-spacing:0.8px;">DAILY
+              10-MIN CLOSED-LOOP SEQUENCER</span>
+            <span class="telemetry-pill" style="padding:2px 7px; font-size:9px;">PHASE 02/03</span>
+          </div>
+
+          <div style="display:grid; gap:6px; font-size:12px;">
+            <div
+              style="background:#0C0F17; border:1px solid rgba(0,230,118,0.3); border-radius:8px; padding:7px 10px; display:flex; justify-content:space-between; color:var(--text-silver);">
+              <span><b style="color:var(--emerald-neon); font-family:var(--font-mono);">01 ✓</b> Vocal Warm-Up: 5-Tone
+                Siren</span>
+              <span style="font-family:var(--font-mono); font-size:10px; color:var(--emerald-neon);">DONE</span>
+            </div>
+            <div
+              style="background:rgba(0,242,254,0.12); border:1px solid var(--cyan-neon); border-radius:8px; padding:8px 10px; display:flex; justify-content:space-between; font-weight:700; box-shadow:0 0 12px rgba(0,242,254,0.15);">
+              <span><b style="color:var(--cyan-neon); font-family:var(--font-mono);">02 ●</b> Intervals: M3 & P5 Listen
+                + Sing</span>
+              <span style="font-family:var(--font-mono); font-size:10px; color:var(--cyan-neon);">ACTIVE</span>
+            </div>
+            <div
+              style="background:#0C0F17; border:1px solid rgba(255,255,255,0.05); border-radius:8px; padding:7px 10px; display:flex; justify-content:space-between; color:var(--text-dim);">
+              <span><b style="font-family:var(--font-mono);">03 ○</b> Melody: 4-Note Solfège Dictation</span>
+              <span style="font-family:var(--font-mono); font-size:10px;">4 MIN</span>
+            </div>
+          </div>
+
+          <button class="cta-trigger" style="height:40px; font-size:13px; margin-top:10px;"
+            onclick="switchTab('s6a', document.querySelectorAll('.dock-bar button')[5])">▶ Resume Closed-Loop
+            Session</button>
+        </div>
+
+        <!-- 2x2 Hardware Module Pads -->
+        <div
+          style="font-family:var(--font-mono); font-size:10px; font-weight:700; color:var(--text-silver); margin:10px 0 6px; letter-spacing:0.8px;">
+          DIRECT DUAL-MODE WORKBENCHES
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:9px; flex:1;">
+          <div class="tactile-pad" onclick="switchTab('s6a', document.querySelectorAll('.dock-bar button')[5])">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <div class="pad-led-strip"
+                style="background:var(--cyan-neon); box-shadow:0 0 6px var(--cyan-neon); margin:0;"></div>
+              <span style="font-family:var(--font-mono); font-size:9px; color:var(--text-dim);">CH 01</span>
+            </div>
+            <div style="font-size:15px; font-weight:800; margin-top:8px;">INTERVALS</div>
+            <div style="font-size:11px; color:var(--text-silver); margin-top:2px;">Distance + Root→Peak</div>
+            <div style="font-family:var(--font-mono); font-size:10px; color:var(--emerald-neon); margin-top:10px;">Ear
+              91% · ±8c</div>
+          </div>
+
+          <div class="tactile-pad" onclick="switchTab('s6a', document.querySelectorAll('.dock-bar button')[5])">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <div class="pad-led-strip"
+                style="background:var(--coral-neon); box-shadow:0 0 6px var(--coral-neon); margin:0;"></div>
+              <span style="font-family:var(--font-mono); font-size:9px; color:var(--text-dim);">CH 02</span>
+            </div>
+            <div style="font-size:15px; font-weight:800; margin-top:8px;">CHORDS</div>
+            <div style="font-size:11px; color:var(--text-silver); margin-top:2px;">Quality + 1-3-5 Sing</div>
+            <div style="font-family:var(--font-mono); font-size:10px; color:var(--amber-neon); margin-top:10px;">Ear 84%
+              · ±14c</div>
+          </div>
+
+          <div class="tactile-pad" onclick="switchTab('s6b', document.querySelectorAll('.dock-bar button')[6])">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <div class="pad-led-strip"
+                style="background:var(--emerald-neon); box-shadow:0 0 6px var(--emerald-neon); margin:0;"></div>
+              <span style="font-family:var(--font-mono); font-size:9px; color:var(--text-dim);">CH 03</span>
+            </div>
+            <div style="font-size:15px; font-weight:800; margin-top:8px;">MELODY</div>
+            <div style="font-size:11px; color:var(--text-silver); margin-top:2px;">7-Key Strip + Echo</div>
+            <div style="font-family:var(--font-mono); font-size:10px; color:var(--amber-neon); margin-top:10px;">Ear 79%
+              · ±16c</div>
+          </div>
+
+          <div class="tactile-pad" onclick="switchTab('s6a', document.querySelectorAll('.dock-bar button')[5])">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <div class="pad-led-strip"
+                style="background:var(--cyan-neon); box-shadow:0 0 6px var(--cyan-neon); margin:0;"></div>
+              <span style="font-family:var(--font-mono); font-size:9px; color:var(--text-dim);">CH 04</span>
+            </div>
+            <div style="font-size:15px; font-weight:800; margin-top:8px;">NOTES</div>
+            <div style="font-size:11px; color:var(--text-silver); margin-top:2px;">Cello Drone + Degree</div>
+            <div style="font-family:var(--font-mono); font-size:10px; color:var(--emerald-neon); margin-top:10px;">Ear
+              95% · ±6c</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- =======================================================
+         05. TAB 2: SYNTH MODULATOR & SKILL MATRIX
+         ======================================================= -->
+      <div id="s5" class="screen">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <span style="font-family:var(--font-mono); font-size:13px; font-weight:800;">SYNTH & SKILL MATRIX</span>
+          <span class="telemetry-pill">A2 – E4</span>
+        </div>
+
+        <!-- Hardware Synth Modulator Strip with Rotary Knobs -->
+        <div class="hw-module" style="padding:12px;">
+          <div class="screw-tl"></div>
+          <div class="screw-tr"></div>
+          <div style="display:grid; grid-template-columns:1.4fr 1fr 1fr; align-items:center; gap:8px;">
+            <div>
+              <div style="font-family:var(--font-mono); font-size:9px; color:var(--text-silver);">SYNTH ENGINE TIMBRE
+              </div>
+              <div style="display:flex; flex-direction:column; gap:4px; margin-top:6px;">
+                <div
+                  style="background:var(--cyan-neon); color:#000; font-family:var(--font-mono); font-size:10px; font-weight:800; padding:4px 8px; border-radius:5px;">
+                  ● Warm Electric Piano</div>
+                <div
+                  style="background:#0B0E16; color:var(--text-silver); font-family:var(--font-mono); font-size:10px; padding:4px 8px; border-radius:5px;">
+                  ○ Acoustic Guitar</div>
+                <div
+                  style="background:#0B0E16; color:var(--text-silver); font-family:var(--font-mono); font-size:10px; padding:4px 8px; border-radius:5px;">
+                  ○ Analog Warm Pad</div>
+              </div>
+            </div>
+            <div class="knob-wrap">
+              <div class="synth-knob" style="transform:rotate(-25deg);"></div>
+              <span style="font-family:var(--font-mono); font-size:9px; color:var(--text-silver);">TOLERANCE</span>
+              <span style="font-family:var(--font-mono); font-size:10px; color:var(--cyan-neon);">±35c</span>
+            </div>
+            <div class="knob-wrap">
+              <div class="synth-knob" style="transform:rotate(35deg);"></div>
+              <span style="font-family:var(--font-mono); font-size:9px; color:var(--text-silver);">CELLO DRONE</span>
+              <span style="font-family:var(--font-mono); font-size:10px; color:var(--emerald-neon);">ON · -12dB</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Module Selector -->
+        <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:5px; margin-top:10px;">
+          <button class="aux-trigger" style="height:32px; background:var(--keycap-active); color:#000;">01.INT</button>
+          <button class="aux-trigger" style="height:32px; color:var(--text-silver);">02.CHD</button>
+          <button class="aux-trigger" style="height:32px; color:var(--text-silver);">03.MEL</button>
+          <button class="aux-trigger" style="height:32px; color:var(--text-silver);">04.NOT</button>
+        </div>
+
+        <!-- Topology Nodes -->
+        <div style="margin-top:10px; display:flex; flex-direction:column; gap:8px; flex:1;">
+          <div class="tactile-pad locked">
+            <div
+              style="display:flex; justify-content:space-between; font-family:var(--font-mono); font-size:10px; color:var(--emerald-neon);">
+              <span>★ NODE 01 · MASTERED</span><span>EAR 98% · ±5c</span>
+            </div>
+            <div style="font-size:14px; font-weight:800; margin-top:3px;">P5 & Octave Harmonic Pillars</div>
+          </div>
+
+          <div class="tactile-pad locked">
+            <div
+              style="display:flex; justify-content:space-between; font-family:var(--font-mono); font-size:10px; color:var(--emerald-neon);">
+              <span>★ NODE 02 · MASTERED</span><span>EAR 92% · ±9c</span>
+            </div>
+            <div style="font-size:14px; font-weight:800; margin-top:3px;">Major 3rd vs Minor 3rd Polarity</div>
+          </div>
+
+          <div class="hw-module active-cyan" style="cursor:pointer;"
+            onclick="switchTab('s6a', document.querySelectorAll('.dock-bar button')[5])">
+            <div
+              style="display:flex; justify-content:space-between; font-family:var(--font-mono); font-size:10px; color:var(--cyan-neon);">
+              <span>● NODE 03 · CURRENT TARGET</span><span>SYNC GOAL: 85%</span>
+            </div>
+            <div style="font-size:15px; font-weight:800; margin-top:4px;">Perfect 4th & Tritone Resolution</div>
+            <button class="cta-trigger" style="height:36px; font-size:12px; margin-top:8px;">🎯 Start Node 03 Listen &
+              Sing -></button>
+          </div>
+
+          <div class="tactile-pad" style="opacity:0.42;">
+            <div
+              style="display:flex; justify-content:space-between; font-family:var(--font-mono); font-size:10px; color:var(--text-dim);">
+              <span>🔒 NODE 04 · LOCKED</span><span>REQ 85% SYNC</span>
+            </div>
+            <div style="font-size:13px; font-weight:700; margin-top:3px;">Major 6th & Minor 7th Wide Leaps</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- =======================================================
+         06A. CORE WORKBENCH: INTERVALS / CHORDS (AuralVocalSessionVC)
+         ======================================================= -->
+      <div id="s6a" class="screen">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <button class="aux-trigger" style="width:auto; height:28px; padding:0 10px;"
+            onclick="switchTab('s4', document.querySelectorAll('.dock-bar button')[3])">‹ STUDIO</button>
+          <div class="telemetry-pill coral"><span class="led-lamp"></span>STAGE B · SING TARGET</div>
+          <span style="font-family:var(--font-mono); font-size:11px; color:var(--emerald-neon);">04 / 10</span>
+        </div>
+
+        <div style="text-align:center; margin:8px 0 6px;">
+          <div style="font-size:14px; font-weight:800;">Sing Interval: Root (C3) ──► Peak (E3)</div>
+          <div style="font-family:var(--font-mono); font-size:10px; color:var(--text-silver);">Major 3rd (4 Semitones) ·
+            Hold E3 within ±35c for 0.6s</div>
+        </div>
+
+        <!-- 60FPS Recessed OLED Pitch Canvas -->
+        <div class="oled-display" style="height:190px; padding:8px;">
+          <svg width="100%" height="100%" viewBox="0 0 335 170">
+            <defs>
+              <linearGradient id="activeBlockGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#00F2FE" stop-opacity="0.32" />
+                <stop offset="100%" stop-color="#00F2FE" stop-opacity="0.08" />
+              </linearGradient>
+            </defs>
+            <!-- Semitone Grid Lines -->
+            <line x1="36" y1="24" x2="330" y2="24" stroke="rgba(255,255,255,0.06)" />
+            <line x1="36" y1="62" x2="330" y2="62" stroke="rgba(0,242,254,0.2)" stroke-dasharray="3 3" />
+            <line x1="36" y1="100" x2="330" y2="100" stroke="rgba(255,255,255,0.06)" />
+            <line x1="36" y1="138" x2="330" y2="138" stroke="rgba(0,230,118,0.2)" stroke-dasharray="3 3" />
+
+            <!-- Left Piano Roll Axis -->
+            <rect x="0" y="0" width="34" height="170" fill="rgba(5,8,14,0.85)" />
+            <text x="6" y="28" fill="#525B70" font-family="monospace" font-size="10" font-weight="bold">F3</text>
+            <text x="6" y="66" fill="#00F2FE" font-family="monospace" font-size="11" font-weight="bold">E3</text>
+            <text x="6" y="104" fill="#525B70" font-family="monospace" font-size="10" font-weight="bold">D3</text>
+            <text x="6" y="142" fill="#00E676" font-family="monospace" font-size="11" font-weight="bold">C3</text>
+
+            <!-- Target 1: Locked Emerald Block (C3) -->
+            <rect x="44" y="123" width="128" height="30" rx="6" fill="rgba(0,230,118,0.25)" stroke="#00E676"
+              stroke-width="2" />
+            <text x="108" y="142" text-anchor="middle" fill="#FFF" font-family="monospace" font-size="11"
+              font-weight="bold">✓ C3 LOCKED</text>
+
+            <!-- Target 2: Active Cyan Target Block (E3) -->
+            <rect x="186" y="47" width="138" height="30" rx="6" fill="url(#activeBlockGrad)" stroke="#00F2FE"
+              stroke-width="2.2" />
+            <text x="255" y="66" text-anchor="middle" fill="#00F2FE" font-family="monospace" font-size="11"
+              font-weight="bold">SING E3 (84%)</text>
+
+            <!-- 60FPS Glowing Vocal F0 Trace -->
+            <path d="M 46 140 Q 85 137, 125 138 T 168 134 Q 182 95, 202 63 T 298 61" fill="none" stroke="#FF4B55"
+              stroke-width="3.5" stroke-linecap="round" class="live-trace-anim" />
+            <circle cx="298" cy="61" r="6" fill="#FF4B55" />
+            <circle cx="298" cy="61" r="11" fill="none" stroke="#FF4B55" stroke-width="1.5" opacity="0.6" />
+          </svg>
+        </div>
+
+        <!-- Precision Strobe Cents Gauge -->
+        <div class="strobe-tuner">
+          <div class="strobe-ruler">
+            <div class="strobe-sweetspot"></div>
+            <div class="strobe-cursor"></div>
+          </div>
+          <div
+            style="display:flex; justify-content:space-between; font-family:var(--font-mono); font-size:10px; margin-top:5px;">
+            <span style="color:var(--text-dim);">-50c FLAT</span>
+            <span style="color:var(--emerald-neon); font-weight:800;">● +2c IN TUNE (164.8 Hz)</span>
+            <span style="color:var(--text-dim);">+50c SHARP</span>
+          </div>
+        </div>
+
+        <!-- Dual Hardware Transport Controls -->
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px;">
+          <button class="aux-trigger" style="height:36px; color:#FFF;">🔊 Replay Audio</button>
+          <button class="aux-trigger" style="height:36px;">🎻 Cello Drone: ON</button>
+        </div>
+
+        <!-- 2x2 Tactile Hardware Pads -->
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:9px; margin-top:auto;">
+          <div class="tactile-pad">
+            <div class="pad-led-strip"></div>
+            <div style="font-size:14px; font-weight:800;">Minor 3rd (m3)</div>
+            <div style="font-family:var(--font-mono); font-size:10px; color:var(--text-silver);">3 Semitones</div>
+          </div>
+          <div class="tactile-pad locked">
+            <div class="pad-led-strip"></div>
+            <div style="font-size:14px; font-weight:800; color:var(--emerald-neon);">Major 3rd (M3) ✓</div>
+            <div style="font-family:var(--font-mono); font-size:10px; color:#FFF;">4 Semitones · Stage A</div>
+          </div>
+          <div class="tactile-pad">
+            <div class="pad-led-strip"></div>
+            <div style="font-size:14px; font-weight:800;">Perfect 4th (P4)</div>
+            <div style="font-family:var(--font-mono); font-size:10px; color:var(--text-silver);">5 Semitones</div>
+          </div>
+          <div class="tactile-pad">
+            <div class="pad-led-strip"></div>
+            <div style="font-size:14px; font-weight:800;">Perfect 5th (P5)</div>
+            <div style="font-family:var(--font-mono); font-size:10px; color:var(--text-silver);">7 Semitones</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- =======================================================
+         06B. CORE WORKBENCH: MELODY 7-KEY SOLFEGE DICTATION
+         ======================================================= -->
+      <div id="s6b" class="screen">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <button class="aux-trigger" style="width:auto; height:28px; padding:0 10px;"
+            onclick="switchTab('s4', document.querySelectorAll('.dock-bar button')[3])">‹ STUDIO</button>
+          <div class="telemetry-pill"><span class="led-lamp"></span>STAGE A · SOLFÈGE DICTATION</div>
+          <span style="font-family:var(--font-mono); font-size:11px; color:var(--cyan-neon);">KEY: C3</span>
+        </div>
+
+        <div style="text-align:center; margin:8px 0 6px;">
+          <div style="font-size:14px; font-weight:800;">Play the 4-Note Phrase on the Solfège Keys</div>
+          <div style="font-family:var(--font-mono); font-size:10px; color:var(--text-silver);">After transcription,
+            Stage B unlocks full-phrase vocal echo</div>
+        </div>
+
+        <div class="oled-display" style="height:170px; padding:8px;">
+          <svg width="100%" height="100%" viewBox="0 0 335 150">
+            <rect x="0" y="0" width="38" height="150" fill="rgba(5,8,14,0.85)" />
+            <text x="5" y="28" fill="#525B70" font-family="monospace" font-size="10">G3(5)</text>
+            <text x="5" y="64" fill="#00F2FE" font-family="monospace" font-size="10">E3(3)</text>
+            <text x="5" y="98" fill="#525B70" font-family="monospace" font-size="10">D3(2)</text>
+            <text x="5" y="132" fill="#00E676" font-family="monospace" font-size="10">C3(1)</text>
+
+            <rect x="48" y="116" width="64" height="26" rx="5" fill="rgba(0,230,118,0.28)" stroke="#00E676"
+              stroke-width="2" />
+            <text x="80" y="133" text-anchor="middle" fill="#FFF" font-family="monospace" font-size="11"
+              font-weight="bold">1 Do ✓</text>
+
+            <rect x="120" y="48" width="64" height="26" rx="5" fill="rgba(0,230,118,0.28)" stroke="#00E676"
+              stroke-width="2" />
+            <text x="152" y="65" text-anchor="middle" fill="#FFF" font-family="monospace" font-size="11"
+              font-weight="bold">3 Mi ✓</text>
+
+            <rect x="192" y="82" width="64" height="26" rx="5" fill="rgba(0,242,254,0.18)" stroke="#00F2FE"
+              stroke-dasharray="4 3" stroke-width="2" />
+            <text x="224" y="99" text-anchor="middle" fill="#00F2FE" font-family="monospace" font-size="11"
+              font-weight="bold">? SLOT 3</text>
+
+            <rect x="264" y="116" width="64" height="26" rx="5" fill="rgba(255,255,255,0.04)" stroke="#2E364F"
+              stroke-width="1.5" />
+            <text x="296" y="133" text-anchor="middle" fill="#525B70" font-family="monospace" font-size="11">? SLOT
+              4</text>
+          </svg>
+        </div>
+
+        <!-- Sequence Slot Bar -->
+        <div class="hw-module"
+          style="margin-top:8px; padding:9px 12px; display:flex; justify-content:space-between; align-items:center; font-family:var(--font-mono); font-size:11px;">
+          <span style="color:var(--text-silver);">SLOTS:</span>
+          <div>
+            <span style="color:var(--emerald-neon); font-weight:800;">[1 Do]</span> →
+            <span style="color:var(--emerald-neon); font-weight:800;">[3 Mi]</span> →
+            <span style="color:var(--cyan-neon); font-weight:800;">[ ? ]</span> →
+            <span style="color:var(--text-dim);">[ ? ]</span>
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px;">
+          <button class="aux-trigger" style="height:36px; color:#FFF;">🔊 Replay Phrase</button>
+          <button class="aux-trigger" style="height:36px;">⌫ Clear Slots</button>
+        </div>
+
+        <!-- 7-Key Illuminated Solfege Strip -->
+        <div class="solfege-rack">
+          <div class="solfege-keycap">
+            <div class="key-glow-bar"></div><span
+              style="font-family:var(--font-mono); font-size:17px; font-weight:900;">1</span><span
+              style="font-family:var(--font-mono); font-size:10px; color:var(--cyan-neon);">Do</span>
+          </div>
+          <div class="solfege-keycap">
+            <div class="key-glow-bar"></div><span
+              style="font-family:var(--font-mono); font-size:17px; font-weight:900;">2</span><span
+              style="font-family:var(--font-mono); font-size:10px; color:var(--cyan-neon);">Re</span>
+          </div>
+          <div class="solfege-keycap">
+            <div class="key-glow-bar"></div><span
+              style="font-family:var(--font-mono); font-size:17px; font-weight:900;">3</span><span
+              style="font-family:var(--font-mono); font-size:10px; color:var(--cyan-neon);">Mi</span>
+          </div>
+          <div class="solfege-keycap">
+            <div class="key-glow-bar"></div><span
+              style="font-family:var(--font-mono); font-size:17px; font-weight:900;">4</span><span
+              style="font-family:var(--font-mono); font-size:10px; color:var(--cyan-neon);">Fa</span>
+          </div>
+          <div class="solfege-keycap">
+            <div class="key-glow-bar"></div><span
+              style="font-family:var(--font-mono); font-size:17px; font-weight:900;">5</span><span
+              style="font-family:var(--font-mono); font-size:10px; color:var(--cyan-neon);">Sol</span>
+          </div>
+          <div class="solfege-keycap">
+            <div class="key-glow-bar"></div><span
+              style="font-family:var(--font-mono); font-size:17px; font-weight:900;">6</span><span
+              style="font-family:var(--font-mono); font-size:10px; color:var(--cyan-neon);">La</span>
+          </div>
+          <div class="solfege-keycap">
+            <div class="key-glow-bar"></div><span
+              style="font-family:var(--font-mono); font-size:17px; font-weight:900;">7</span><span
+              style="font-family:var(--font-mono); font-size:10px; color:var(--cyan-neon);">Ti</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- =======================================================
+         07. TAB 3: VOCAL GYM & PITCH SANDBOX
+         ======================================================= -->
+      <div id="s7" class="screen">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span style="font-family:var(--font-mono); font-size:13px; font-weight:800;">VOCAL GYM SANDBOX</span>
+          <div class="telemetry-pill coral"><span class="led-lamp"></span>LIVE F0 TRACKER</div>
+        </div>
+
+        <div class="hw-module" style="margin-top:8px; padding:10px;">
+          <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:5px;">
+            <button class="aux-trigger" style="height:30px; background:var(--keycap-active); color:#000;">5-Tone
+              Scale</button>
+            <button class="aux-trigger" style="height:30px; color:var(--text-silver);">Octave Arpeggio</button>
+            <button class="aux-trigger" style="height:30px; color:var(--text-silver);">Sustain Vibrato</button>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1.2fr 1fr; gap:8px; align-items:center; margin-top:8px;">
+            <button class="aux-trigger" style="height:32px; color:#FFF;">◀ Semitone (b)</button>
+            <div
+              style="text-align:center; font-family:var(--font-mono); font-size:13px; font-weight:900; color:var(--cyan-neon);">
+              ROOT: C3</div>
+            <button class="aux-trigger" style="height:32px; color:#FFF;">Semitone (#) ▶</button>
+          </div>
+        </div>
+
+        <!-- 5-Tone Staircase OLED -->
+        <div class="oled-display" style="height:210px; margin-top:10px; padding:8px;">
+          <svg width="100%" height="100%" viewBox="0 0 335 190">
+            <text x="4" y="28" fill="#525B70" font-family="monospace" font-size="10">G3(5)</text>
+            <text x="4" y="64" fill="#525B70" font-family="monospace" font-size="10">F3(4)</text>
+            <text x="4" y="100" fill="#00F2FE" font-family="monospace" font-size="10">E3(3)</text>
+            <text x="4" y="136" fill="#00E676" font-family="monospace" font-size="10">D3(2)</text>
+            <text x="4" y="172" fill="#00E676" font-family="monospace" font-size="10">C3(1)</text>
+
+            <rect x="40" y="156" width="28" height="22" rx="4" fill="rgba(0,230,118,0.32)" stroke="#00E676" />
+            <rect x="72" y="120" width="28" height="22" rx="4" fill="rgba(0,230,118,0.32)" stroke="#00E676" />
+            <rect x="104" y="84" width="28" height="22" rx="4" fill="rgba(0,242,254,0.32)" stroke="#00F2FE"
+              stroke-width="2" />
+            <rect x="136" y="48" width="28" height="22" rx="4" fill="rgba(255,255,255,0.06)" stroke="#2E364F" />
+            <rect x="168" y="14" width="28" height="22" rx="4" fill="rgba(255,255,255,0.06)" stroke="#2E364F" />
+            <rect x="200" y="48" width="28" height="22" rx="4" fill="rgba(255,255,255,0.06)" stroke="#2E364F" />
+            <rect x="232" y="84" width="28" height="22" rx="4" fill="rgba(255,255,255,0.06)" stroke="#2E364F" />
+            <rect x="264" y="120" width="28" height="22" rx="4" fill="rgba(255,255,255,0.06)" stroke="#2E364F" />
+            <rect x="296" y="156" width="28" height="22" rx="4" fill="rgba(255,255,255,0.06)" stroke="#2E364F" />
+
+            <path d="M 44 166 L 68 165 L 86 131 L 120 94" fill="none" stroke="#FF4B55" stroke-width="3.2"
+              stroke-linecap="round" class="live-trace-anim" />
+            <circle cx="120" cy="94" r="5" fill="#FF4B55" />
+          </svg>
+        </div>
+
+        <div class="strobe-tuner">
+          <div class="strobe-ruler">
+            <div class="strobe-sweetspot"></div>
+            <div class="strobe-cursor"></div>
+          </div>
+          <div
+            style="display:flex; justify-content:space-between; font-family:var(--font-mono); font-size:10px; margin-top:5px;">
+            <span>F0: 164.8 Hz (E3)</span>
+            <span style="color:var(--emerald-neon);">VIBRATO: ±11c · 5.8 Hz</span>
+            <span>STABILITY: 94%</span>
+          </div>
+        </div>
+
+        <div style="margin-top:auto; display:flex; flex-direction:column; gap:8px;">
+          <button class="aux-trigger">🎹 Play Piano Guide Track</button>
+          <button class="cta-trigger coral">🎙️ Toggle Live Vocal Pitch Monitor</button>
+        </div>
+      </div>
+
+      <!-- =======================================================
+         08. TAB 4: EAR VS. VOICE DISCREPANCY ANALYTICS
+         ======================================================= -->
+      <div id="s8" class="screen">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <span style="font-family:var(--font-mono); font-size:13px; font-weight:800;">ACOUSTIC TELEMETRY</span>
+          <span class="telemetry-pill emerald">SYNC 88.4%</span>
+        </div>
+
+        <!-- Dual OLED KPI Readouts -->
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:9px;">
+          <div class="oled-display" style="text-align:center; padding:10px;">
+            <div style="font-family:var(--font-mono); font-size:9px; color:var(--text-silver);">EAR RECOGNITION</div>
+            <div
+              style="font-family:var(--font-mono); font-size:28px; font-weight:900; color:var(--cyan-neon); margin-top:2px;">
+              91.4%</div>
+            <div style="font-family:var(--font-mono); font-size:9px; color:var(--emerald-neon);">1st-Try Hit Rate</div>
+          </div>
+          <div class="oled-display" style="text-align:center; padding:10px;">
+            <div style="font-family:var(--font-mono); font-size:9px; color:var(--text-silver);">VOCAL 1ST-TRY HIT</div>
+            <div
+              style="font-family:var(--font-mono); font-size:28px; font-weight:900; color:var(--coral-neon); margin-top:2px;">
+              78.2%</div>
+            <div style="font-family:var(--font-mono); font-size:9px; color:var(--amber-neon);">Avg Error: ±11.4c</div>
+          </div>
+        </div>
+
+        <div
+          style="font-family:var(--font-mono); font-size:10px; font-weight:700; color:var(--cyan-neon); margin:10px 0 6px;">
+          EAR VS. VOICE DISCREPANCY MATRIX
+        </div>
+
+        <!-- Dual-Bar Telemetry Comparison Rows -->
+        <div style="display:flex; flex-direction:column; gap:8px; flex:1;">
+          <div class="hw-module" style="padding:10px 12px;">
+            <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:800;">
+              <span>Major 3rd (M3)</span>
+              <span style="font-family:var(--font-mono); font-size:10px; color:var(--emerald-neon);">✓ BALANCED
+                (±6c)</span>
+            </div>
+            <div style="margin-top:6px; display:grid; gap:4px;">
+              <div
+                style="display:flex; align-items:center; gap:6px; font-family:var(--font-mono); font-size:9px; color:var(--cyan-neon);">
+                <span style="width:38px;">EAR 95%</span>
+                <div style="flex:1; height:5px; background:#090C14; border-radius:3px;">
+                  <div style="width:95%; height:100%; background:var(--cyan-neon); border-radius:3px;"></div>
+                </div>
+              </div>
+              <div
+                style="display:flex; align-items:center; gap:6px; font-family:var(--font-mono); font-size:9px; color:var(--emerald-neon);">
+                <span style="width:38px;">VOC 88%</span>
+                <div style="flex:1; height:5px; background:#090C14; border-radius:3px;">
+                  <div style="width:88%; height:100%; background:var(--emerald-neon); border-radius:3px;"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="hw-module" style="padding:10px 12px; border-color:rgba(255,179,0,0.45);">
+            <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:800;">
+              <span>Perfect 4th (P4)</span>
+              <span style="font-family:var(--font-mono); font-size:10px; color:var(--amber-neon);">⚠ SINGING DRIFT
+                (±18c)</span>
+            </div>
+            <div style="margin-top:6px; display:grid; gap:4px;">
+              <div
+                style="display:flex; align-items:center; gap:6px; font-family:var(--font-mono); font-size:9px; color:var(--cyan-neon);">
+                <span style="width:38px;">EAR 92%</span>
+                <div style="flex:1; height:5px; background:#090C14; border-radius:3px;">
+                  <div style="width:92%; height:100%; background:var(--cyan-neon); border-radius:3px;"></div>
+                </div>
+              </div>
+              <div
+                style="display:flex; align-items:center; gap:6px; font-family:var(--font-mono); font-size:9px; color:var(--coral-neon);">
+                <span style="width:38px;">VOC 61%</span>
+                <div style="flex:1; height:5px; background:#090C14; border-radius:3px;">
+                  <div style="width:61%; height:100%; background:var(--coral-neon); border-radius:3px;"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="hw-module" style="padding:10px 12px; border-color:rgba(255,75,85,0.5);">
+            <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:800;">
+              <span>Diminished Triad (dim)</span>
+              <span style="font-family:var(--font-mono); font-size:10px; color:var(--coral-neon);">🚨 NEEDS DRILL
+                (±22c)</span>
+            </div>
+            <div style="margin-top:6px; display:grid; gap:4px;">
+              <div
+                style="display:flex; align-items:center; gap:6px; font-family:var(--font-mono); font-size:9px; color:var(--cyan-neon);">
+                <span style="width:38px;">EAR 83%</span>
+                <div style="flex:1; height:5px; background:#090C14; border-radius:3px;">
+                  <div style="width:83%; height:100%; background:var(--cyan-neon); border-radius:3px;"></div>
+                </div>
+              </div>
+              <div
+                style="display:flex; align-items:center; gap:6px; font-family:var(--font-mono); font-size:9px; color:var(--coral-neon);">
+                <span style="width:38px;">VOC 58%</span>
+                <div style="flex:1; height:5px; background:#090C14; border-radius:3px;">
+                  <div style="width:58%; height:100%; background:var(--coral-neon); border-radius:3px;"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <button class="cta-trigger" style="margin-top:8px;"
+          onclick="switchTab('s6a', document.querySelectorAll('.dock-bar button')[5])">🎯 Launch 5-Min P4 & Dim
+          Remediation -></button>
+      </div>
+
+      <!-- Bottom Hardware Rack TabBar -->
+      <div class="rack-tabbar">
+        <div class="rack-tab active" onclick="switchTab('s4', document.querySelectorAll('.dock-bar button')[3])">
+          <span style="font-size:14px;">∿</span><span>STUDIO</span>
+        </div>
+        <div class="rack-tab" onclick="switchTab('s5', document.querySelectorAll('.dock-bar button')[4])">
+          <span style="font-size:14px;">◈</span><span>MATRIX</span>
+        </div>
+        <div class="rack-tab" onclick="switchTab('s7', document.querySelectorAll('.dock-bar button')[7])">
+          <span style="font-size:14px;">🎙</span><span>VOCAL GYM</span>
+        </div>
+        <div class="rack-tab" onclick="switchTab('s8', document.querySelectorAll('.dock-bar button')[8])">
+          <span style="font-size:14px;">▤</span><span>ANALYTICS</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function switchTab(id, btn) {
+      document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      if (btn) {
+        document.querySelectorAll('.dock-bar button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      }
+    }
+  </script>
+</body>
+
+</html>
