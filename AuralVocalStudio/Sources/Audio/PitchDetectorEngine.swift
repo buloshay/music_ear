@@ -126,6 +126,14 @@ public final class PitchDetectorEngine {
         setupSynthGraph()
     }
     
+    deinit {
+        tonePlayerNode.stop()
+        dronePlayerNode.stop()
+        if audioEngine.isRunning {
+            audioEngine.stop()
+        }
+    }
+    
     private func configureAudioSession() {
         let session = AVAudioSession.sharedInstance()
         do {
