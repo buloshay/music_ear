@@ -1,0 +1,34 @@
+name: AuralVocalStudio
+options:
+  bundleIdPrefix: com.auralvocal
+  deploymentTarget:
+    iOS: "16.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    IPHONEOS_DEPLOYMENT_TARGET: "16.0"
+    TARGETED_DEVICE_FAMILY: "1"
+    CODE_SIGNING_ALLOWED: NO
+    CODE_SIGNING_REQUIRED: NO
+targets:
+  AuralVocalStudio:
+    type: application
+    platform: iOS
+    sources:
+      - path: AuralVocalStudio/Sources
+      - path: AuralVocalStudio/Resources
+    settings:
+      base:
+        INFOPLIST_FILE: AuralVocalStudio/Resources/Info.plist
+        PRODUCT_BUNDLE_IDENTIFIER: com.auralvocal.studio
+        GENERATE_INFOPLIST_FILE: NO
+  AuralVocalStudioTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: Tests/AuralVocalStudioTests
+    dependencies:
+      - target: AuralVocalStudio
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.auralvocal.studio.tests
