@@ -4,24 +4,24 @@ import UIKit
 public enum AvsTheme {
     
     // MARK: - Color Palette (Dark Studio Hardware Tokens)
-    public static let studioVoidBg       = UIColor(red: 0.043, green: 0.051, blue: 0.078, alpha: 1.0) // #0B0D14
-    public static let rackChassisSurface = UIColor(red: 0.075, green: 0.090, blue: 0.133, alpha: 1.0) // #131722
-    public static let oscilloscopeWellBg = UIColor(red: 0.031, green: 0.039, blue: 0.059, alpha: 1.0) // #080A0F
-    public static let rackElevatedControl = UIColor(red: 0.110, green: 0.133, blue: 0.188, alpha: 1.0) // #1C2230
-    public static let bezelBorderStroke  = UIColor(red: 0.165, green: 0.192, blue: 0.259, alpha: 1.0) // #2A3142
-    public static let bezelTopHighlight  = UIColor(red: 0.227, green: 0.263, blue: 0.349, alpha: 1.0) // #3A4359
+    public static let studioVoidBg       = UIColor(red: 11.0 / 255.0, green: 13.0 / 255.0, blue: 20.0 / 255.0, alpha: 1.0) // #0B0D14
+    public static let rackChassisSurface = UIColor(red: 19.0 / 255.0, green: 23.0 / 255.0, blue: 34.0 / 255.0, alpha: 1.0) // #131722
+    public static let oscilloscopeWellBg = UIColor(red: 8.0 / 255.0, green: 10.0 / 255.0, blue: 15.0 / 255.0, alpha: 1.0) // #080A0F
+    public static let rackElevatedControl = UIColor(red: 28.0 / 255.0, green: 34.0 / 255.0, blue: 48.0 / 255.0, alpha: 1.0) // #1C2230
+    public static let bezelBorderStroke  = UIColor(red: 42.0 / 255.0, green: 49.0 / 255.0, blue: 66.0 / 255.0, alpha: 1.0) // #2A3142
+    public static let bezelTopHighlight  = UIColor(red: 58.0 / 255.0, green: 67.0 / 255.0, blue: 89.0 / 255.0, alpha: 1.0) // #3A4359
     
     // Accents & Signals
-    public static let auralCyan          = UIColor(red: 0.000, green: 0.949, blue: 0.996, alpha: 1.0) // #00F2FE
-    public static let vocalCoral         = UIColor(red: 1.000, green: 0.369, blue: 0.384, alpha: 1.0) // #FF5E62
-    public static let pitchLockedEmerald = UIColor(red: 0.000, green: 0.902, blue: 0.463, alpha: 1.0) // #00E676
-    public static let amberWarning       = UIColor(red: 1.000, green: 0.702, blue: 0.000, alpha: 1.0) // #FFB300
-    public static let crimsonError       = UIColor(red: 1.000, green: 0.231, blue: 0.188, alpha: 1.0) // #FF3B30
+    public static let auralCyan          = UIColor(red: 0.0 / 255.0, green: 242.0 / 255.0, blue: 254.0 / 255.0, alpha: 1.0) // #00F2FE
+    public static let vocalCoral         = UIColor(red: 255.0 / 255.0, green: 94.0 / 255.0, blue: 98.0 / 255.0, alpha: 1.0) // #FF5E62
+    public static let pitchLockedEmerald = UIColor(red: 0.0 / 255.0, green: 230.0 / 255.0, blue: 118.0 / 255.0, alpha: 1.0) // #00E676
+    public static let amberWarning       = UIColor(red: 255.0 / 255.0, green: 179.0 / 255.0, blue: 0.0 / 255.0, alpha: 1.0) // #FFB300
+    public static let crimsonError       = UIColor(red: 255.0 / 255.0, green: 59.0 / 255.0, blue: 48.0 / 255.0, alpha: 1.0) // #FF3B30
     
     // Typography Colors
-    public static let textPrimary        = UIColor(red: 0.961, green: 0.969, blue: 0.980, alpha: 1.0) // #F5F7FA
-    public static let textSecondary      = UIColor(red: 0.608, green: 0.639, blue: 0.710, alpha: 1.0) // #9BA3B5
-    public static let textMuted          = UIColor(red: 0.361, green: 0.392, blue: 0.471, alpha: 1.0) // #5C6478
+    public static let textPrimary        = UIColor(red: 245.0 / 255.0, green: 247.0 / 255.0, blue: 250.0 / 255.0, alpha: 1.0) // #F5F7FA
+    public static let textSecondary      = UIColor(red: 155.0 / 255.0, green: 163.0 / 255.0, blue: 181.0 / 255.0, alpha: 1.0) // #9BA3B5
+    public static let textMuted          = UIColor(red: 92.0 / 255.0, green: 100.0 / 255.0, blue: 120.0 / 255.0, alpha: 1.0) // #5C6478
     
     // MARK: - Typography & Anti-Jitter Fonts
     public static let heroPitchFont       = UIFont.monospacedSystemFont(ofSize: 56, weight: .heavy)
@@ -38,7 +38,7 @@ public enum AvsTheme {
 public class AvsRackPanelView: UIView {
     
     private let cornerScrewInset: CGFloat = 8.0
-    private let screwLayers: [CAShapeLayer] = [CAShapeLayer(), CAShapeLayer(), CAShapeLayer(), CAShapeLayer()]
+    public private(set) var screwLayers: [CAShapeLayer] = [CAShapeLayer(), CAShapeLayer(), CAShapeLayer(), CAShapeLayer()]
     
     public var showsCornerScrews: Bool = false {
         didSet {
@@ -92,8 +92,16 @@ public class AvsRackPanelView: UIView {
 // MARK: - Hardware LED Status Badge
 public class AvsLedBadgeView: UIView {
     
-    private let ledDotView = UIView()
-    private let titleLabel = UILabel()
+    public private(set) var ledDotView = UIView()
+    public private(set) var titleLabel = UILabel()
+    
+    public var currentTitle: String? {
+        return titleLabel.text
+    }
+    
+    public var currentLedColor: UIColor? {
+        return ledDotView.backgroundColor
+    }
     
     public init(title: String, ledColor: UIColor = AvsTheme.auralCyan) {
         super.init(frame: .zero)
