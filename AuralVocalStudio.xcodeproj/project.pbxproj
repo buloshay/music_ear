@@ -11,8 +11,10 @@
 		4DB9A57C6195C41FEC7C7C2C /* SmokeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B178524AD060FC1970867B09 /* SmokeTests.swift */; };
 		52BC2892A69034D9B5FE1536 /* Ticket02PersistenceStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 64A9BDD2B69E0C76B9CE3DCA /* Ticket02PersistenceStoreTests.swift */; };
 		91C9EECD486BC1E8B4AC5BB0 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48FA3BAEE2527A0DC04DC6D9 /* SceneDelegate.swift */; };
+		942DAF01634AA2B8ADC9D77F /* Ticket04OnboardingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F744BEAB7FB3BF69282AE3B /* Ticket04OnboardingTests.swift */; };
 		99B456F4236E7C8567557361 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 9ECB70D24D015E75D65DE1E6 /* Assets.xcassets */; };
 		B79C9862C7DCF88C0EFB125D /* PitchDetectorEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0FBFCC18BCB842675AC8501 /* PitchDetectorEngine.swift */; };
+		C1985B6031758F91BE5ECDF8 /* VocalRangeOnboardingVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0635BFF66ADB8F563BBFEC2 /* VocalRangeOnboardingVC.swift */; };
 		C7F76855C55CC1EAF0966D44 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 85351BA8A138D584CAE3AEE1 /* AppDelegate.swift */; };
 		D2E0F3DA395739DD7118029E /* AvsAcousticCanvasViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD95D4DEEAB287156427F627 /* AvsAcousticCanvasViews.swift */; };
 		D759D25D515B2D66C972EF0F /* Ticket01AcousticEngineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAF8467BC6586640A24F6CAC /* Ticket01AcousticEngineTests.swift */; };
@@ -32,6 +34,7 @@
 
 /* Begin PBXFileReference section */
 		0FD386D6C82EE64C5F840505 /* AuralVocalStudio.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = AuralVocalStudio.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		1F744BEAB7FB3BF69282AE3B /* Ticket04OnboardingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Ticket04OnboardingTests.swift; sourceTree = "<group>"; };
 		20652A1901E62765913136D2 /* Ticket03DesignTokensAndCanvasTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Ticket03DesignTokensAndCanvasTests.swift; sourceTree = "<group>"; };
 		46CE6F375505E853AB7EEE04 /* AvsAcousticPersistenceStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AvsAcousticPersistenceStore.swift; sourceTree = "<group>"; };
 		48FA3BAEE2527A0DC04DC6D9 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
@@ -39,6 +42,7 @@
 		85351BA8A138D584CAE3AEE1 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		9D30E0ED6C4FC4E67E099C8A /* AuralVocalStudioTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = AuralVocalStudioTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		9ECB70D24D015E75D65DE1E6 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		A0635BFF66ADB8F563BBFEC2 /* VocalRangeOnboardingVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocalRangeOnboardingVC.swift; sourceTree = "<group>"; };
 		A0FBFCC18BCB842675AC8501 /* PitchDetectorEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PitchDetectorEngine.swift; sourceTree = "<group>"; };
 		B178524AD060FC1970867B09 /* SmokeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SmokeTests.swift; sourceTree = "<group>"; };
 		B98CB1AE2E95850F6A968B3D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
@@ -79,6 +83,7 @@
 			children = (
 				A59F3D20EC75CC692D6AB0BA /* App */,
 				DB637772BF5A0AB323444628 /* Audio */,
+				B4DB185A8D17F64133889947 /* Controllers */,
 				061619C15DD31679C3410B60 /* Storage */,
 				9A62B4DDC057009476696F18 /* Theme */,
 				397A3BBE07AFCAD107A76FC1 /* Views */,
@@ -103,6 +108,7 @@
 				FAF8467BC6586640A24F6CAC /* Ticket01AcousticEngineTests.swift */,
 				64A9BDD2B69E0C76B9CE3DCA /* Ticket02PersistenceStoreTests.swift */,
 				20652A1901E62765913136D2 /* Ticket03DesignTokensAndCanvasTests.swift */,
+				1F744BEAB7FB3BF69282AE3B /* Ticket04OnboardingTests.swift */,
 			);
 			name = AuralVocalStudioTests;
 			path = Tests/AuralVocalStudioTests;
@@ -133,6 +139,14 @@
 				48FA3BAEE2527A0DC04DC6D9 /* SceneDelegate.swift */,
 			);
 			path = App;
+			sourceTree = "<group>";
+		};
+		B4DB185A8D17F64133889947 /* Controllers */ = {
+			isa = PBXGroup;
+			children = (
+				A0635BFF66ADB8F563BBFEC2 /* VocalRangeOnboardingVC.swift */,
+			);
+			path = Controllers;
 			sourceTree = "<group>";
 		};
 		DB637772BF5A0AB323444628 /* Audio */ = {
@@ -235,6 +249,7 @@
 				343E97E8C3BDBEBF020F33DD /* AvsDesignTheme.swift in Sources */,
 				B79C9862C7DCF88C0EFB125D /* PitchDetectorEngine.swift in Sources */,
 				91C9EECD486BC1E8B4AC5BB0 /* SceneDelegate.swift in Sources */,
+				C1985B6031758F91BE5ECDF8 /* VocalRangeOnboardingVC.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -246,6 +261,7 @@
 				D759D25D515B2D66C972EF0F /* Ticket01AcousticEngineTests.swift in Sources */,
 				52BC2892A69034D9B5FE1536 /* Ticket02PersistenceStoreTests.swift in Sources */,
 				E2DC88F25CFC18381A3B44AF /* Ticket03DesignTokensAndCanvasTests.swift in Sources */,
+				942DAF01634AA2B8ADC9D77F /* Ticket04OnboardingTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
