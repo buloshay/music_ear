@@ -3,7 +3,7 @@ import AVFoundation
 import Accelerate
 
 // MARK: - User Acoustic Profile & Range Model
-public struct UserAcousticProfile: Codable {
+public struct UserAcousticProfile: Codable, Equatable {
     public var lowestMidi: Int      // e.g. 45 (A2)
     public var highestMidi: Int     // e.g. 64 (E4)
     public var vocalClassifyName: String
