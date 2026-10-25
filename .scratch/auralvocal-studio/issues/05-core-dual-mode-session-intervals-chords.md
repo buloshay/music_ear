@@ -4,11 +4,11 @@
 
 **Blocked by:** 04: Three-Step Physiological Range Onboarding Flow
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] All generated drill root notes and upper intervals/chords are strictly clamped within the user's calibrated physiological range.
-- [ ] Stage A plays reference audio, presents a 2x2 hardware button matrix, and highlights correct (green) or incorrect (red) choices with haptic feedback.
-- [ ] Selecting the correct option triggers a 0.8s smooth transition to Stage B with cyan-to-coral visual state changes.
-- [ ] Stage B plays a brief starting pitch cue with microphone muting, then captures user singing.
-- [ ] When the sung pitch stays within ±35 cents of the active target note for 12 frames, the target rail locks to emerald green and advances to the next tone.
-- [ ] Completing all target notes records ear/vocal hits to telemetry and smoothly loads the next drill after 1.2s.
+- [x] All generated drill root notes and upper intervals/chords are strictly clamped within the user's calibrated physiological range.
+- [x] Stage A plays reference audio, presents a 2x2 hardware button matrix, and highlights correct (green) or incorrect (red) choices with haptic feedback.
+- [x] Selecting the correct option triggers a 0.8s smooth transition to Stage B with cyan-to-coral visual state changes.
+- [x] Stage B plays a brief starting pitch cue with microphone muting, then captures user singing.
+- [x] When the sung pitch stays within ±35 cents of the active target note for 12 frames, the target rail locks to emerald green and advances to the next tone.
+- [x] Completing all target notes records ear/vocal hits to telemetry and smoothly loads the next drill after 1.2s.

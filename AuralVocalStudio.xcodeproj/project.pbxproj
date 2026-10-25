@@ -19,7 +19,9 @@
 		D2E0F3DA395739DD7118029E /* AvsAcousticCanvasViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD95D4DEEAB287156427F627 /* AvsAcousticCanvasViews.swift */; };
 		D759D25D515B2D66C972EF0F /* Ticket01AcousticEngineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAF8467BC6586640A24F6CAC /* Ticket01AcousticEngineTests.swift */; };
 		E2DC88F25CFC18381A3B44AF /* Ticket03DesignTokensAndCanvasTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20652A1901E62765913136D2 /* Ticket03DesignTokensAndCanvasTests.swift */; };
+		EE07EAFB5C3CEC37D2DBD81C /* Ticket05SessionWorkbenchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3C33159EFBF4BEDAD5767B0 /* Ticket05SessionWorkbenchTests.swift */; };
 		F59D4C5BE87A6A50E7599EAE /* AvsAcousticPersistenceStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 46CE6F375505E853AB7EEE04 /* AvsAcousticPersistenceStore.swift */; };
+		FF1F926F4A99FAABBD2BA723 /* AuralVocalSessionVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = C351615AB404466494AFD99F /* AuralVocalSessionVC.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -46,6 +48,8 @@
 		A0FBFCC18BCB842675AC8501 /* PitchDetectorEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PitchDetectorEngine.swift; sourceTree = "<group>"; };
 		B178524AD060FC1970867B09 /* SmokeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SmokeTests.swift; sourceTree = "<group>"; };
 		B98CB1AE2E95850F6A968B3D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		C351615AB404466494AFD99F /* AuralVocalSessionVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuralVocalSessionVC.swift; sourceTree = "<group>"; };
+		D3C33159EFBF4BEDAD5767B0 /* Ticket05SessionWorkbenchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Ticket05SessionWorkbenchTests.swift; sourceTree = "<group>"; };
 		FA0262A5B9A123595351E0F7 /* AvsDesignTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AvsDesignTheme.swift; sourceTree = "<group>"; };
 		FAF8467BC6586640A24F6CAC /* Ticket01AcousticEngineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Ticket01AcousticEngineTests.swift; sourceTree = "<group>"; };
 		FD95D4DEEAB287156427F627 /* AvsAcousticCanvasViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AvsAcousticCanvasViews.swift; sourceTree = "<group>"; };
@@ -109,6 +113,7 @@
 				64A9BDD2B69E0C76B9CE3DCA /* Ticket02PersistenceStoreTests.swift */,
 				20652A1901E62765913136D2 /* Ticket03DesignTokensAndCanvasTests.swift */,
 				1F744BEAB7FB3BF69282AE3B /* Ticket04OnboardingTests.swift */,
+				D3C33159EFBF4BEDAD5767B0 /* Ticket05SessionWorkbenchTests.swift */,
 			);
 			name = AuralVocalStudioTests;
 			path = Tests/AuralVocalStudioTests;
@@ -144,6 +149,7 @@
 		B4DB185A8D17F64133889947 /* Controllers */ = {
 			isa = PBXGroup;
 			children = (
+				C351615AB404466494AFD99F /* AuralVocalSessionVC.swift */,
 				A0635BFF66ADB8F563BBFEC2 /* VocalRangeOnboardingVC.swift */,
 			);
 			path = Controllers;
@@ -244,6 +250,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				C7F76855C55CC1EAF0966D44 /* AppDelegate.swift in Sources */,
+				FF1F926F4A99FAABBD2BA723 /* AuralVocalSessionVC.swift in Sources */,
 				D2E0F3DA395739DD7118029E /* AvsAcousticCanvasViews.swift in Sources */,
 				F59D4C5BE87A6A50E7599EAE /* AvsAcousticPersistenceStore.swift in Sources */,
 				343E97E8C3BDBEBF020F33DD /* AvsDesignTheme.swift in Sources */,
@@ -262,6 +269,7 @@
 				52BC2892A69034D9B5FE1536 /* Ticket02PersistenceStoreTests.swift in Sources */,
 				E2DC88F25CFC18381A3B44AF /* Ticket03DesignTokensAndCanvasTests.swift in Sources */,
 				942DAF01634AA2B8ADC9D77F /* Ticket04OnboardingTests.swift in Sources */,
+				EE07EAFB5C3CEC37D2DBD81C /* Ticket05SessionWorkbenchTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
