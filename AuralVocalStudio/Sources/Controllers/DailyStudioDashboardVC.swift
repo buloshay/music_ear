@@ -469,7 +469,19 @@ public final class DailyStudioDashboardVC: UIViewController {
         let lowNote = AcousticMath.noteName(forMidi: profile.lowestMidi)
         let highNote = AcousticMath.noteName(forMidi: profile.highestMidi)
         rangeTagLabel.text = "VOCAL RANGE: \(lowNote) – \(highNote)"
-        metricTagLabel.text = "EAR-VOICE SYNC: 88.4% (+2.1%)  ·  STREAK: 12 DAYS"
+        
+        let records = persistenceStore.loadDiscrepancyRecords()
+        let syncPct: Double
+        if !records.isEmpty {
+            let totalEar = records.reduce(0.0) { $0 + Double($1.earAccuracy) }
+            let totalVocal = records.reduce(0.0) { $0 + Double($1.vocalAccuracy) }
+            let avgEar = totalEar / Double(records.count)
+            let avgVocal = totalVocal / Double(records.count)
+            syncPct = (avgEar + avgVocal) / 2.0 * 100.0
+        } else {
+            syncPct = 88.4
+        }
+        metricTagLabel.text = String(format: "EAR-VOICE SYNC: %.1f%% (+2.1%%)  ·  STREAK: 12 DAYS", syncPct)
     }
     
     // MARK: - Actions

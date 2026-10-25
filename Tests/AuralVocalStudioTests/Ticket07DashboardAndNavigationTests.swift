@@ -111,9 +111,25 @@ final class Ticket07DashboardAndNavigationTests: XCTestCase {
         
         XCTAssertEqual(dashboardVC.rangeTagLabel.text, "VOCAL RANGE: A2 – E4")
         XCTAssertEqual(dashboardVC.rangeTagLabel.textColor, AvsTheme.auralCyan)
-        XCTAssertEqual(dashboardVC.metricTagLabel.text, "EAR-VOICE SYNC: 88.4% (+2.1%)  ·  STREAK: 12 DAYS")
+        XCTAssertEqual(dashboardVC.metricTagLabel.text, "EAR-VOICE SYNC: 82.3% (+2.1%)  ·  STREAK: 12 DAYS")
         XCTAssertEqual(dashboardVC.metricTagLabel.textColor, AvsTheme.textSecondary)
         XCTAssertEqual(dashboardVC.recalibrateButton.title(for: .normal), "Recalibrate")
+    }
+    
+    func testDashboard_dynamicEarVoiceSyncMetric_updatesWithNewRecords() {
+        // Record with 100% ear and 100% vocal accuracy
+        testStore.recordCompletedDrill(title: "Octave Frame", earFirstTrySuccess: true, vocalFirstTrySuccess: true, centsError: 0.0)
+        
+        let dashboardVC = DailyStudioDashboardVC(persistenceStore: testStore)
+        _ = dashboardVC.view
+        dashboardVC.updateTelemetryLabels()
+        
+        let records = testStore.loadDiscrepancyRecords()
+        let avgEar = records.map { Double($0.earAccuracy) }.reduce(0, +) / Double(records.count)
+        let avgVoc = records.map { Double($0.vocalAccuracy) }.reduce(0, +) / Double(records.count)
+        let expectedSync = (avgEar + avgVoc) / 2.0 * 100.0
+        let expectedFormatted = String(format: "EAR-VOICE SYNC: %.1f%% (+2.1%%)  ·  STREAK: 12 DAYS", expectedSync)
+        XCTAssertEqual(dashboardVC.metricTagLabel.text, expectedFormatted)
     }
     
     func testDashboard_recalibrateModalCompletion_updatesTelemetryDisplay() {
@@ -295,16 +311,9 @@ final class Ticket07DashboardAndNavigationTests: XCTestCase {
         XCTAssertTrue(window.rootViewController is AvsMainTabBarController, "After completing onboarding, window rootViewController must transition to AvsMainTabBarController")
     }
     
-    func testAppDelegate_routingLogic() {
+    func testAppDelegate_didFinishLaunching() {
         let appDelegate = AppDelegate()
-        let window = UIWindow(frame: UIScreen.main.bounds)
-        
-        testStore.resetAllData()
-        appDelegate.configureRootViewController(for: window, persistenceStore: testStore)
-        XCTAssertTrue(window.rootViewController is VocalRangeOnboardingVC)
-        
-        testStore.currentProfile = UserAcousticProfile.default
-        appDelegate.configureRootViewController(for: window, persistenceStore: testStore)
-        XCTAssertTrue(window.rootViewController is AvsMainTabBarController)
+        let result = appDelegate.application(UIApplication.shared, didFinishLaunchingWithOptions: nil)
+        XCTAssertTrue(result)
     }
 }

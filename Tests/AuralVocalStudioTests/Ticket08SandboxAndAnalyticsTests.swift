@@ -306,14 +306,14 @@ final class Ticket08SandboxAndAnalyticsTests: XCTestCase {
         XCTAssertEqual(row1.earAccuracy, 0.95, accuracy: 0.01)
         XCTAssertEqual(row1.vocalAccuracy, 0.90, accuracy: 0.01)
         
-        // Second record: Gap >= 18%
+        // Second record: Significant Discrepancy (>= 18%)
         let row2 = analyticsVC.discrepancyRowViews[1]
-        XCTAssertTrue(row2.statusTagLabel.text?.contains("Gap") == true ||
-                      row2.statusTagLabel.text?.contains("DRIFT") == true ||
-                      row2.statusTagLabel.text?.contains("⚠") == true)
+        XCTAssertEqual(row2.statusTagLabel.text, "⚠ SINGING DRIFT")
         XCTAssertEqual(row2.statusTagLabel.textColor, AvsTheme.amberWarning)
         XCTAssertEqual(row2.earAccuracy, 0.95, accuracy: 0.01)
         XCTAssertEqual(row2.vocalAccuracy, 0.60, accuracy: 0.01)
+        XCTAssertTrue(records[1].isDiscrepancySignificant)
+        XCTAssertEqual(records[1].discrepancyGap, 0.35, accuracy: 0.01)
     }
     
     func testAnalytics_miniProgressBar_containsDualBars() {
@@ -338,7 +338,29 @@ final class Ticket08SandboxAndAnalyticsTests: XCTestCase {
         
         analyticsVC.remediationButton.sendActions(for: .touchUpInside)
         
-        XCTAssertTrue(nav.topViewController is AuralVocalSessionVC)
+        guard let sessionVC = nav.topViewController as? AuralVocalSessionVC else {
+            XCTFail("Expected AuralVocalSessionVC to be pushed")
+            return
+        }
+        XCTAssertEqual(sessionVC.targetItemTitle, "Diminished Triad (dim)")
+        _ = sessionVC.view // Trigger viewDidLoad and drill loading
+        // Baseline weakest record is Diminished Triad (dim) with gap 12/14 - 8/14 = 0.2857
+        XCTAssertEqual(sessionVC.currentDrill.itemTitle, "Diminished Triad (dim)")
+        XCTAssertEqual(sessionVC.activeCategory, .chords)
+    }
+    
+    func testMatrix_playbackSegment_changesPreference() {
+        let matrixVC = ListenSingMatrixVC(persistenceStore: testStore)
+        _ = matrixVC.view
+        
+        XCTAssertEqual(matrixVC.selectedPlaybackMode, .melodic)
+        matrixVC.playbackSegment.selectedSegmentIndex = 1
+        matrixVC.playbackSegment.sendActions(for: .valueChanged)
+        XCTAssertEqual(matrixVC.selectedPlaybackMode, .harmonic)
+        
+        matrixVC.playbackSegment.selectedSegmentIndex = 0
+        matrixVC.playbackSegment.sendActions(for: .valueChanged)
+        XCTAssertEqual(matrixVC.selectedPlaybackMode, .melodic)
     }
     
     func testAnalytics_viewWillAppear_reloadsData() {

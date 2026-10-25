@@ -3,6 +3,7 @@ import Foundation
 // MARK: - Ear-Voice Discrepancy Record Model
 public struct AvsItemDiscrepancyRecord: Codable, Equatable {
     public let itemTitle: String
+    public var category: DrillCategory?
     public var earAttempts: Int
     public var earCorrect: Int
     public var vocalAttempts: Int
@@ -11,6 +12,7 @@ public struct AvsItemDiscrepancyRecord: Codable, Equatable {
     
     public init(
         itemTitle: String,
+        category: DrillCategory? = nil,
         earAttempts: Int,
         earCorrect: Int,
         vocalAttempts: Int,
@@ -18,6 +20,7 @@ public struct AvsItemDiscrepancyRecord: Codable, Equatable {
         averageCentsError: Float
     ) {
         self.itemTitle = itemTitle
+        self.category = category
         self.earAttempts = earAttempts
         self.earCorrect = earCorrect
         self.vocalAttempts = vocalAttempts
@@ -31,6 +34,27 @@ public struct AvsItemDiscrepancyRecord: Codable, Equatable {
     
     public var vocalAccuracy: Float {
         return vocalAttempts > 0 ? Float(vocalFirstTryHit) / Float(vocalAttempts) : 0.72
+    }
+    
+    public var isDiscrepancySignificant: Bool {
+        return (earAccuracy - vocalAccuracy) >= 0.18
+    }
+    
+    public var discrepancyGap: Double {
+        return Double(earAccuracy - vocalAccuracy)
+    }
+    
+    public var resolvedCategory: DrillCategory {
+        if let category = category { return category }
+        if itemTitle.contains("Triad") || itemTitle.contains("Chord") || itemTitle.contains("dim") {
+            return .chords
+        } else if itemTitle.contains("Note") || itemTitle.contains("Degree") {
+            return .notes
+        } else if itemTitle.contains("Melody") {
+            return .melody
+        } else {
+            return .intervals
+        }
     }
 }
 
@@ -99,11 +123,11 @@ public final class AvsAcousticPersistenceStore {
     
     public static var defaultBaselineTelemetry: [AvsItemDiscrepancyRecord] {
         return [
-            AvsItemDiscrepancyRecord(itemTitle: "Major 3rd (M3)", earAttempts: 24, earCorrect: 23, vocalAttempts: 24, vocalFirstTryHit: 21, averageCentsError: 6.2),
-            AvsItemDiscrepancyRecord(itemTitle: "Perfect 4th (P4)", earAttempts: 19, earCorrect: 17, vocalAttempts: 19, vocalFirstTryHit: 12, averageCentsError: 17.5),
-            AvsItemDiscrepancyRecord(itemTitle: "Perfect 5th (P5)", earAttempts: 25, earCorrect: 24, vocalAttempts: 25, vocalFirstTryHit: 23, averageCentsError: 5.0),
-            AvsItemDiscrepancyRecord(itemTitle: "Minor Triad (m)", earAttempts: 16, earCorrect: 14, vocalAttempts: 16, vocalFirstTryHit: 11, averageCentsError: 14.3),
-            AvsItemDiscrepancyRecord(itemTitle: "Diminished Triad (dim)", earAttempts: 14, earCorrect: 12, vocalAttempts: 14, vocalFirstTryHit: 8, averageCentsError: 21.8)
+            AvsItemDiscrepancyRecord(itemTitle: "Major 3rd (M3)", category: .intervals, earAttempts: 24, earCorrect: 23, vocalAttempts: 24, vocalFirstTryHit: 21, averageCentsError: 6.2),
+            AvsItemDiscrepancyRecord(itemTitle: "Perfect 4th (P4)", category: .intervals, earAttempts: 19, earCorrect: 17, vocalAttempts: 19, vocalFirstTryHit: 12, averageCentsError: 17.5),
+            AvsItemDiscrepancyRecord(itemTitle: "Perfect 5th (P5)", category: .intervals, earAttempts: 25, earCorrect: 24, vocalAttempts: 25, vocalFirstTryHit: 23, averageCentsError: 5.0),
+            AvsItemDiscrepancyRecord(itemTitle: "Minor Triad (m)", category: .chords, earAttempts: 16, earCorrect: 14, vocalAttempts: 16, vocalFirstTryHit: 11, averageCentsError: 14.3),
+            AvsItemDiscrepancyRecord(itemTitle: "Diminished Triad (dim)", category: .chords, earAttempts: 14, earCorrect: 12, vocalAttempts: 14, vocalFirstTryHit: 8, averageCentsError: 21.8)
         ]
     }
     
@@ -122,13 +146,22 @@ public final class AvsAcousticPersistenceStore {
         return Self.defaultBaselineTelemetry
     }
     
-    public func recordCompletedDrill(title: String, earFirstTrySuccess: Bool, vocalFirstTrySuccess: Bool, centsError: Float) {
+    public func recordCompletedDrill(
+        title: String,
+        category: DrillCategory? = nil,
+        earFirstTrySuccess: Bool,
+        vocalFirstTrySuccess: Bool,
+        centsError: Float
+    ) {
         isolationLock.lock()
         defer { isolationLock.unlock() }
         
         var records = loadDiscrepancyRecordsUnlocked()
         
         if let idx = records.firstIndex(where: { $0.itemTitle == title }) {
+            if let cat = category {
+                records[idx].category = cat
+            }
             records[idx].earAttempts += 1
             if earFirstTrySuccess { records[idx].earCorrect += 1 }
             records[idx].vocalAttempts += 1
@@ -137,6 +170,7 @@ public final class AvsAcousticPersistenceStore {
         } else {
             records.append(AvsItemDiscrepancyRecord(
                 itemTitle: title,
+                category: category,
                 earAttempts: 1,
                 earCorrect: earFirstTrySuccess ? 1 : 0,
                 vocalAttempts: 1,

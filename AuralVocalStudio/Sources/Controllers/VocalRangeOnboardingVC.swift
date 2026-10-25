@@ -201,6 +201,10 @@ public final class VocalRangeOnboardingVC: UIViewController, PitchDetectorEngine
     public private(set) var holdStabilityCounter: Int = 0
     public private(set) var candidateMidi: Int?
     
+    public var ambientMeasurementDuration: TimeInterval = 2.0
+    public private(set) var isAmbientMeasurementComplete: Bool = false
+    private var ambientTimer: Timer?
+    
     public var onCalibrationFinished: ((UserAcousticProfile) -> Void)?
     public var onHapticFeedbackTriggered: (() -> Void)?
     
@@ -250,6 +254,8 @@ public final class VocalRangeOnboardingVC: UIViewController, PitchDetectorEngine
     
     public override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
+        ambientTimer?.invalidate()
+        ambientTimer = nil
         pitchEngine.stopVocalPitchCapture()
     }
     
@@ -378,7 +384,6 @@ public final class VocalRangeOnboardingVC: UIViewController, PitchDetectorEngine
             titleLabel.text = "Room Noise & Mic Check"
             instructionLabel.text = "Please remain quiet for 2 seconds. We will calibrate your comfortable vocal range so every ear & singing drill fits your voice."
             liveNoteDisplayLabel.text = "-48 dB"
-            liveFreqSubLabel.text = "Noise Floor Optimal ✓"
             holdStatusLabel.text = "CALIBRATING ROOM NOISE"
             holdStatusLabel.isHidden = true
             
@@ -391,9 +396,27 @@ public final class VocalRangeOnboardingVC: UIViewController, PitchDetectorEngine
             referenceToneButton.isHidden = true
             skipButton.isHidden = false
             primaryActionButton.setTitle("Environment Ready ->", for: .normal)
+            
+            isAmbientMeasurementComplete = false
+            primaryActionButton.isEnabled = false
+            primaryActionButton.alpha = 0.5
+            liveFreqSubLabel.text = "Measuring Noise Floor (2s)..."
+            
+            ambientTimer?.invalidate()
+            if ambientMeasurementDuration <= 0.0 {
+                completeAmbientMeasurement()
+            } else {
+                ambientTimer = Timer.scheduledTimer(withTimeInterval: ambientMeasurementDuration, repeats: false) { [weak self] _ in
+                    self?.completeAmbientMeasurement()
+                }
+            }
             pitchEngine.startVocalPitchCapture()
             
         case .captureLowestPitch:
+            ambientTimer?.invalidate()
+            ambientTimer = nil
+            primaryActionButton.isEnabled = true
+            primaryActionButton.alpha = 1.0
             stepBadgeView.update(title: "STEP 02 / 03 · LOWEST PITCH", ledColor: AvsTheme.auralCyan)
             titleLabel.text = "Calibrate Lowest Comfort Pitch"
             instructionLabel.text = "Sing a relaxed, natural low \"Ah—\" (Chest Voice). Hold the note steady for 1.5 seconds to auto-lock."
@@ -473,15 +496,26 @@ public final class VocalRangeOnboardingVC: UIViewController, PitchDetectorEngine
     }
     
     // MARK: - Ambient Noise Update
+    public func completeAmbientMeasurement() {
+        ambientTimer?.invalidate()
+        ambientTimer = nil
+        isAmbientMeasurementComplete = true
+        primaryActionButton.isEnabled = true
+        primaryActionButton.alpha = 1.0
+        liveFreqSubLabel.text = "Noise Floor Optimal ✓"
+    }
+    
     public func updateAmbientNoise(db: Float) {
         guard currentStep == .ambientCheck else { return }
         dbMeterView.updateDecibels(db)
         liveNoteDisplayLabel.text = String(format: "%.1f dB", db)
         
-        if db <= -40.0 {
-            liveFreqSubLabel.text = String(format: "%.1f dB · STUDIO QUIET ✓", db)
-        } else {
-            liveFreqSubLabel.text = String(format: "⚠️ Noise Floor High (%.1f dB) · Headphones Advised", db)
+        if isAmbientMeasurementComplete {
+            if db <= -40.0 {
+                liveFreqSubLabel.text = String(format: "%.1f dB · STUDIO QUIET ✓", db)
+            } else {
+                liveFreqSubLabel.text = String(format: "⚠️ Noise Floor High (%.1f dB) · Headphones Advised", db)
+            }
         }
     }
     
@@ -501,6 +535,7 @@ public final class VocalRangeOnboardingVC: UIViewController, PitchDetectorEngine
     @objc public func handlePrimaryButtonTap() {
         switch currentStep {
         case .ambientCheck:
+            guard isAmbientMeasurementComplete else { return }
             transitionToStep(.captureLowestPitch)
             
         case .captureLowestPitch:
