@@ -382,4 +382,43 @@ final class Ticket05SessionWorkbenchTests: XCTestCase {
         XCTAssertFalse(pitchEngine.isPlayingDrone)
         XCTAssertFalse(pitchEngine.isCapturingMicrophone)
     }
+    
+    // MARK: - 7. Exact Pitch Matching & Weakness Remediation Target
+    
+    func testStageB_exactPitchMatching_rejectsOctaveError_andFlagsVocalFailure() {
+        vc.enterStageBVocalImitation()
+        let targetMidi = vc.currentDrill.targetMidiSequence[0]
+        
+        // Sings one octave higher (+12 semitones) - wrong physical pitch despite same chroma
+        let octaveHighMidi = targetMidi + 12
+        let octaveHighSnapshot = AcousticPitchSnapshot(
+            frequency: AcousticMath.frequency(forMidi: octaveHighMidi),
+            midiNote: octaveHighMidi,
+            noteName: AcousticMath.noteName(forMidi: octaveHighMidi),
+            centsDeviation: 0.0,
+            rmsDecibels: -18.0
+        )
+        
+        XCTAssertTrue(vc.vocalFirstTrySuccess)
+        vc.pitchEngine(pitchEngine, didDetectSnapshot: octaveHighSnapshot)
+        
+        // Exact pitch matching must reject the octave offset
+        XCTAssertEqual(vc.vocalHoldFrames, 0, "Octave jump must not increment hold frames")
+        XCTAssertEqual(vc.vocalNoteStepIndex, 0, "Octave jump must not advance target note")
+        XCTAssertFalse(vc.vocalFirstTrySuccess, "Incorrect pitch attempt must invalidate vocalFirstTrySuccess")
+    }
+    
+    func testTargetedWeaknessRemediationDrill_initializesWithTargetItemTitle() {
+        let targetedVC = AuralVocalSessionVC(
+            profile: testProfile,
+            category: .chords,
+            targetItemTitle: "Diminished Triad (dim)",
+            pitchEngine: pitchEngine,
+            persistenceStore: testStore
+        )
+        _ = targetedVC.view
+        
+        XCTAssertEqual(targetedVC.currentDrill.itemTitle, "Diminished Triad (dim)")
+        XCTAssertEqual(targetedVC.currentDrill.category, .chords)
+    }
 }

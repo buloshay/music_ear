@@ -48,9 +48,8 @@ public class AvsDiscrepancyRowView: UIView {
         statsLabel.textColor = AvsTheme.textSecondary
         statsLabel.translatesAutoresizingMaskIntoConstraints = false
         
-        let isGap = (record.earAccuracy - record.vocalAccuracy) >= 0.18
-        if isGap {
-            statusTagLabel.text = "⚠ Ear > Voice Gap"
+        if record.isDiscrepancySignificant {
+            statusTagLabel.text = "⚠ SINGING DRIFT"
             statusTagLabel.textColor = AvsTheme.amberWarning
         } else if record.averageCentsError >= 20.0 {
             statusTagLabel.text = "🚨 NEEDS DRILL"
@@ -332,34 +331,21 @@ public class AcousticProfileAnalyticsVC: UIViewController {
         
         // Identify the diagnosed weakest item (highest discrepancy gap or lowest vocal hit accuracy)
         var worstRecord = records.first
-        var maxDiscrepancy: Float = -1.0
+        var maxDiscrepancy: Double = -1.0
         
         for record in records {
-            let gap = record.earAccuracy - record.vocalAccuracy
+            let gap = record.discrepancyGap
             if gap > maxDiscrepancy {
                 maxDiscrepancy = gap
                 worstRecord = record
             }
         }
         
-        let targetCategory: DrillCategory
-        if let title = worstRecord?.itemTitle {
-            if title.contains("Triad") || title.contains("Chord") || title.contains("dim") {
-                targetCategory = .chords
-            } else if title.contains("Note") || title.contains("Degree") {
-                targetCategory = .notes
-            } else if title.contains("Melody") {
-                targetCategory = .melody
-            } else {
-                targetCategory = .intervals
-            }
-        } else {
-            targetCategory = .intervals
-        }
-        
+        let targetCategory = worstRecord?.resolvedCategory ?? .intervals
         let sessionVC = AuralVocalSessionVC(
             profile: persistenceStore.currentProfile,
             category: targetCategory,
+            targetItemTitle: worstRecord?.itemTitle,
             persistenceStore: persistenceStore
         )
         navigationController?.pushViewController(sessionVC, animated: true)

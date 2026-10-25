@@ -18,29 +18,4 @@ public class AppDelegate: UIResponder, UIApplicationDelegate {
     ) -> UISceneConfiguration {
         return UISceneConfiguration(name: "Default Configuration", sessionRole: connectingSceneSession.role)
     }
-
-    public func configureRootViewController(
-        for window: UIWindow,
-        persistenceStore: AvsAcousticPersistenceStore = .shared
-    ) {
-        if persistenceStore.hasCompletedOnboarding {
-            window.rootViewController = AvsMainTabBarController(persistenceStore: persistenceStore)
-        } else {
-            let onboardingVC = VocalRangeOnboardingVC(persistenceStore: persistenceStore)
-            onboardingVC.onCalibrationFinished = { [weak window] _ in
-                guard let window = window else { return }
-                let mainTabBar = AvsMainTabBarController(persistenceStore: persistenceStore)
-                UIView.transition(
-                    with: window,
-                    duration: 0.35,
-                    options: .transitionCrossDissolve,
-                    animations: {
-                        window.rootViewController = mainTabBar
-                    },
-                    completion: nil
-                )
-            }
-            window.rootViewController = onboardingVC
-        }
-    }
 }

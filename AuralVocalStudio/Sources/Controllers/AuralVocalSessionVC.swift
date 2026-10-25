@@ -57,6 +57,7 @@ public final class AuralVocalSessionVC: UIViewController, PitchDetectorEngineDel
     // MARK: - State Properties
     public internal(set) var userProfile: UserAcousticProfile
     public internal(set) var activeCategory: DrillCategory
+    public var targetItemTitle: String?
     public let pitchEngine: PitchDetectorEngine
     public let persistenceStore: AvsAcousticPersistenceStore
     
@@ -105,14 +106,31 @@ public final class AuralVocalSessionVC: UIViewController, PitchDetectorEngineDel
     public init(
         profile: UserAcousticProfile = AvsAcousticPersistenceStore.shared.currentProfile,
         category: DrillCategory = .intervals,
+        targetItemTitle: String? = nil,
         pitchEngine: PitchDetectorEngine = PitchDetectorEngine(),
         persistenceStore: AvsAcousticPersistenceStore = AvsAcousticPersistenceStore.shared
     ) {
         self.userProfile = profile
         self.activeCategory = category
+        self.targetItemTitle = targetItemTitle
         self.pitchEngine = pitchEngine
         self.persistenceStore = persistenceStore
         super.init(nibName: nil, bundle: nil)
+    }
+    
+    public convenience init(
+        profile: UserAcousticProfile,
+        category: DrillCategory,
+        targetItemTitle: String? = nil,
+        persistenceStore: AvsAcousticPersistenceStore
+    ) {
+        self.init(
+            profile: profile,
+            category: category,
+            targetItemTitle: targetItemTitle,
+            pitchEngine: PitchDetectorEngine(),
+            persistenceStore: persistenceStore
+        )
     }
     
     public required init?(coder: NSCoder) {
@@ -333,7 +351,7 @@ public final class AuralVocalSessionVC: UIViewController, PitchDetectorEngineDel
     }
     
     // MARK: - Dynamic Adaptive Drill Generator
-    public func loadNextIntegratedDrill() {
+    public func loadNextIntegratedDrill(targetingItemTitle: String? = nil) {
         stopVisualMetronome()
         pitchEngine.stopVocalPitchCapture()
         pitchCanvasView.resetTrace()
@@ -346,6 +364,9 @@ public final class AuralVocalSessionVC: UIViewController, PitchDetectorEngineDel
         inputtedMelodyDegrees.removeAll()
         currentStage = .stageA_EarRecognition
         
+        let targetTitleToUse = targetingItemTitle ?? self.targetItemTitle
+        self.targetItemTitle = nil
+        
         let low = userProfile.lowestMidi
         let high = userProfile.highestMidi
         
@@ -357,7 +378,13 @@ public final class AuralVocalSessionVC: UIViewController, PitchDetectorEngineDel
                 ("Perfect 4th (P4)", "Perfect 4th (P4)\n5 Semitones", 5),
                 ("Perfect 5th (P5)", "Perfect 5th (P5)\n7 Semitones", 7)
             ]
-            let idx = Int.random(in: 0..<items.count)
+            let idx: Int
+            if let target = targetTitleToUse,
+               let foundIdx = items.firstIndex(where: { $0.title == target || target.contains($0.title) || $0.title.contains(target) }) {
+                idx = foundIdx
+            } else {
+                idx = Int.random(in: 0..<items.count)
+            }
             let chosen = items[idx]
             let maxOffset = items.map { $0.semi }.max() ?? 7
             let rootHigh = max(low, high - maxOffset)
@@ -385,7 +412,13 @@ public final class AuralVocalSessionVC: UIViewController, PitchDetectorEngineDel
                 ("Diminished Triad (dim)", "Diminished Triad\nRoot - b3 - b5", [0, 3, 6]),
                 ("Augmented Triad (aug)", "Augmented Triad\nRoot - 3 - #5", [0, 4, 8])
             ]
-            let idx = Int.random(in: 0..<items.count)
+            let idx: Int
+            if let target = targetTitleToUse,
+               let foundIdx = items.firstIndex(where: { $0.title == target || target.contains($0.title) || $0.title.contains(target) }) {
+                idx = foundIdx
+            } else {
+                idx = Int.random(in: 0..<items.count)
+            }
             let chosen = items[idx]
             let maxOffset = items.flatMap { $0.offsets }.max() ?? 8
             let rootHigh = max(low, high - maxOffset)
@@ -413,7 +446,13 @@ public final class AuralVocalSessionVC: UIViewController, PitchDetectorEngineDel
                 ("Fifth Leap (1-5-4-3)", [1, 5, 4, 3], [0, 7, 5, 4]),
                 ("Fourth Phrase (1-2-4-3)", [1, 2, 4, 3], [0, 2, 5, 4])
             ]
-            let idx = Int.random(in: 0..<patterns.count)
+            let idx: Int
+            if let target = targetTitleToUse,
+               let foundIdx = patterns.firstIndex(where: { $0.title == target || target.contains($0.title) || $0.title.contains(target) }) {
+                idx = foundIdx
+            } else {
+                idx = Int.random(in: 0..<patterns.count)
+            }
             let chosen = patterns[idx]
             let maxOffset = patterns.flatMap { $0.offsets }.max() ?? 7
             let rootHigh = max(low, high - maxOffset)
@@ -441,7 +480,13 @@ public final class AuralVocalSessionVC: UIViewController, PitchDetectorEngineDel
                 ("Dominant 5 (Sol)", "5 Sol (Dominant)\nPerfect 5th", 7),
                 ("Submediant 6 (La)", "6 La (Submediant)\nMajor 6th", 9)
             ]
-            let idx = Int.random(in: 0..<items.count)
+            let idx: Int
+            if let target = targetTitleToUse,
+               let foundIdx = items.firstIndex(where: { $0.title == target || target.contains($0.title) || $0.title.contains(target) }) {
+                idx = foundIdx
+            } else {
+                idx = Int.random(in: 0..<items.count)
+            }
             let chosen = items[idx]
             let maxOffset = items.map { $0.offset }.max() ?? 9
             let rootHigh = max(low, high - maxOffset)
@@ -712,8 +757,7 @@ public final class AuralVocalSessionVC: UIViewController, PitchDetectorEngineDel
         let exactMidiFloat = CGFloat(snap.midiNote) + CGFloat(snap.centsDeviation / 100.0)
         pitchCanvasView.appendDetectedMidiFloat(exactMidiFloat)
         
-        let semitoneDiff = abs(snap.midiNote - targetMidi) % 12
-        let isPitchMatched = (semitoneDiff == 0) && (abs(snap.centsDeviation) <= 35.0)
+        let isPitchMatched = (snap.midiNote == targetMidi) && (abs(snap.centsDeviation) <= 35.0)
         centsGaugeView.updateCents(snap.centsDeviation, isMatched: isPitchMatched)
         
         if isPitchMatched {
@@ -734,6 +778,7 @@ public final class AuralVocalSessionVC: UIViewController, PitchDetectorEngineDel
                 if vocalNoteStepIndex >= currentDrill.targetMidiSequence.count {
                     persistenceStore.recordCompletedDrill(
                         title: currentDrill.itemTitle,
+                        category: currentDrill.category,
                         earFirstTrySuccess: earFirstTrySuccess,
                         vocalFirstTrySuccess: vocalFirstTrySuccess,
                         centsError: snap.centsDeviation
@@ -745,6 +790,7 @@ public final class AuralVocalSessionVC: UIViewController, PitchDetectorEngineDel
                 }
             }
         } else {
+            vocalFirstTrySuccess = false
             vocalHoldFrames = max(0, vocalHoldFrames - 1)
             statusReadoutLabel.text = String(
                 format: "Current Voice: %@ (%+.0fc) · Adjust Pitch Towards: %@",

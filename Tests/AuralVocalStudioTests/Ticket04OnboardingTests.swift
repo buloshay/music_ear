@@ -45,8 +45,15 @@ final class Ticket04OnboardingTests: XCTestCase {
         let expectedInstruction = "Please remain quiet for 2 seconds. We will calibrate your comfortable vocal range so every ear & singing drill fits your voice."
         XCTAssertEqual(vc.instructionLabel.text, expectedInstruction)
         
-        // Default Live Readout
+        // Default Live Readout while measuring
         XCTAssertEqual(vc.liveNoteDisplayLabel.text, "-48 dB")
+        XCTAssertFalse(vc.isAmbientMeasurementComplete)
+        XCTAssertFalse(vc.primaryActionButton.isEnabled)
+        
+        // After 2-second measurement window completes
+        vc.completeAmbientMeasurement()
+        XCTAssertTrue(vc.isAmbientMeasurementComplete)
+        XCTAssertTrue(vc.primaryActionButton.isEnabled)
         XCTAssertEqual(vc.liveFreqSubLabel.text, "Noise Floor Optimal ✓")
         
         // Action Buttons
@@ -59,6 +66,8 @@ final class Ticket04OnboardingTests: XCTestCase {
     // MARK: - 2. Step 1: Ambient Noise Floor Check & Warning
     
     func testAmbientNoiseCheck_updatesDbMeterAndReadout() {
+        vc.completeAmbientMeasurement()
+        
         // Quiet studio room: <= -40 dB
         vc.updateAmbientNoise(db: -48.2)
         XCTAssertEqual(vc.liveNoteDisplayLabel.text, "-48.2 dB")
@@ -73,6 +82,24 @@ final class Ticket04OnboardingTests: XCTestCase {
         vc.updateAmbientNoise(db: -35.4)
         XCTAssertEqual(vc.liveNoteDisplayLabel.text, "-35.4 dB")
         XCTAssertEqual(vc.liveFreqSubLabel.text, "⚠️ Noise Floor High (-35.4 dB) · Headphones Advised")
+    }
+    
+    func testAmbientNoiseCheck_gateEnforces2Seconds() {
+        XCTAssertFalse(vc.isAmbientMeasurementComplete)
+        XCTAssertFalse(vc.primaryActionButton.isEnabled)
+        
+        // Tapping while gated does not advance
+        vc.handlePrimaryButtonTap()
+        XCTAssertEqual(vc.currentStep, .ambientCheck)
+        
+        // Completing 2s window enables button and advances on tap
+        vc.completeAmbientMeasurement()
+        XCTAssertTrue(vc.isAmbientMeasurementComplete)
+        XCTAssertTrue(vc.primaryActionButton.isEnabled)
+        XCTAssertEqual(vc.liveFreqSubLabel.text, "Noise Floor Optimal ✓")
+        
+        vc.handlePrimaryButtonTap()
+        XCTAssertEqual(vc.currentStep, .captureLowestPitch)
     }
     
     // MARK: - 3. "Skip (Use Default)" Button Bypass
@@ -266,7 +293,8 @@ final class Ticket04OnboardingTests: XCTestCase {
     // MARK: - 9. Manual Lock Fallback Buttons
     
     func testManualLockButtons_advanceStepsImmediately() {
-        // Step 1 primary action advances to Step 2
+        // Step 1 primary action advances to Step 2 after ambient measurement completes
+        vc.completeAmbientMeasurement()
         vc.handlePrimaryButtonTap()
         XCTAssertEqual(vc.currentStep, .captureLowestPitch)
         

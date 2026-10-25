@@ -1,11 +1,17 @@
 import UIKit
 
 /// Tab 2: Skill Matrix & Synth Modulator (Listen & Sing Matrix)
+public enum MatrixPlaybackPreference: String {
+    case melodic = "Melodic"
+    case harmonic = "Harmonic"
+}
+
 public class ListenSingMatrixVC: UIViewController {
     
     public let persistenceStore: AvsAcousticPersistenceStore
     public let pitchEngine: PitchDetectorEngine
     public private(set) var userProfile: UserAcousticProfile
+    public private(set) var selectedPlaybackMode: MatrixPlaybackPreference = .melodic
     
     // MARK: - Component 1: Top Synth & Acoustic Modulator Rack
     public let modulatorRackView = AvsRackPanelView()
@@ -122,6 +128,7 @@ public class ListenSingMatrixVC: UIViewController {
             .foregroundColor: AvsTheme.textMuted,
             .font: UIFont.systemFont(ofSize: 10, weight: .medium)
         ], for: .normal)
+        playbackSegment.addTarget(self, action: #selector(playbackSegmentChanged), for: .valueChanged)
         playbackSegment.translatesAutoresizingMaskIntoConstraints = false
         
         droneToggleButton.setTitle("CELLO DRONE: OFF ○", for: .normal)
@@ -215,6 +222,10 @@ public class ListenSingMatrixVC: UIViewController {
     }
     
     // MARK: - Actions & Updates
+    @objc public func playbackSegmentChanged() {
+        selectedPlaybackMode = playbackSegment.selectedSegmentIndex == 1 ? .harmonic : .melodic
+    }
+    
     @objc private func timbreChanged() {
         switch timbreSegment.selectedSegmentIndex {
         case 0: pitchEngine.activeTimbre = .warmElectricPiano
