@@ -18,7 +18,7 @@ public struct UserAcousticProfile: Codable, Equatable {
         return UserAcousticProfile(
             lowestMidi: 48,
             highestMidi: 67,
-            vocalClassifyName: "Baritone / Medium Range (C3 - G4)"
+            vocalClassifyName: AcousticMath.vocalClassification(lowMidi: 48, highMidi: 67)
         )
     }
 }
@@ -85,10 +85,15 @@ public enum AcousticMath {
     public static func vocalClassification(lowMidi: Int, highMidi: Int) -> String {
         let low = noteName(forMidi: lowMidi)
         let high = noteName(forMidi: highMidi)
-        if lowMidi <= 43 { return "Bass (\(low)–\(high))" }
-        if lowMidi <= 48 { return "Baritone (\(low)–\(high))" }
-        if lowMidi <= 52 { return "Tenor / Alto (\(low)–\(high))" }
-        return "Soprano / High Range (\(low)–\(high))"
+        if lowMidi <= 43 || highMidi <= 60 {
+            return "Bass (\(low)–\(high))"
+        } else if lowMidi <= 48 && highMidi <= 68 {
+            return "Baritone (\(low)–\(high))"
+        } else if lowMidi <= 53 && highMidi <= 75 {
+            return "Tenor / Alto (\(low)–\(high))"
+        } else {
+            return "Soprano / High Range (\(low)–\(high))"
+        }
     }
 }
 
@@ -111,7 +116,6 @@ public final class PitchDetectorEngine {
     
     public static let antiFeedbackDecayDelay: TimeInterval = 0.08
     public private(set) var isAntiFeedbackMuted = false
-    public var isMutedForAntiFeedback: Bool { isAntiFeedbackMuted }
     
     private let sampleRate: Double = 44100.0
     public private(set) var recentFrequencies: [Float] = []
@@ -347,10 +351,7 @@ public final class PitchDetectorEngine {
         
         guard db > -43.0 else {
             recentFrequencies.removeAll()
-            DispatchQueue.main.async { [weak self] in
-                guard let self = self else { return }
-                self.delegate?.pitchEngine(self, didDetectSnapshot: nil)
-            }
+            notifySnapshot(nil)
             return
         }
         
@@ -392,20 +393,14 @@ public final class PitchDetectorEngine {
         
         // Gating noisy or unvoiced frames
         guard globalMax >= 0.62 else {
-            DispatchQueue.main.async { [weak self] in
-                guard let self = self else { return }
-                self.delegate?.pitchEngine(self, didDetectSnapshot: nil)
-            }
+            notifySnapshot(nil)
             return
         }
         
         // McLeod Pitch Method: Select the first key peak that is at least 85% of the global maximum
         let peakThreshold = max(0.62, globalMax * 0.85)
         guard let chosenPeak = peaks.first(where: { $0.value >= peakThreshold }) else {
-            DispatchQueue.main.async { [weak self] in
-                guard let self = self else { return }
-                self.delegate?.pitchEngine(self, didDetectSnapshot: nil)
-            }
+            notifySnapshot(nil)
             return
         }
         
@@ -429,6 +424,10 @@ public final class PitchDetectorEngine {
         let smoothedFreq = sorted[sorted.count / 2]
         
         let snapshot = AcousticMath.analyzeFrequency(smoothedFreq, rms: db)
+        notifySnapshot(snapshot)
+    }
+    
+    private func notifySnapshot(_ snapshot: AcousticPitchSnapshot?) {
         DispatchQueue.main.async { [weak self] in
             guard let self = self else { return }
             self.delegate?.pitchEngine(self, didDetectSnapshot: snapshot)

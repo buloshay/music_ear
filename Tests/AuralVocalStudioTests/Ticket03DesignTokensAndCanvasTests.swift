@@ -227,7 +227,7 @@ final class Ticket03DesignTokensAndCanvasTests: XCTestCase {
         XCTAssertGreaterThan(gauge.needleCenterXConstraint.constant, 0.0)
         XCTAssertEqual(gauge.needleIndicator.backgroundColor, AvsTheme.pitchLockedEmerald)
         XCTAssertGreaterThan(gauge.safeZoneView.layer.shadowOpacity, 0.5)
-        XCTAssertTrue(gauge.centerLabel.text?.contains("IN TUNE") == true)
+        XCTAssertEqual(gauge.centerLabel.text, "+10c LOCKED ✓")
         
         // 3. Boundary: exactly +35.0 cents -> inside safe zone
         gauge.updateCents(35.0, isMatched: true)
@@ -324,9 +324,20 @@ final class Ticket03DesignTokensAndCanvasTests: XCTestCase {
         XCTAssertEqual(canvas.pitchHistory.count, canvas.maxHistoryPoints)
         XCTAssertNotNil(canvas.vocalTraceLayer.path)
         
+        // Appending nil during silence stores nil and avoids phantom flat lines
+        canvas.appendDetectedMidiFloat(nil)
+        XCTAssertNil(canvas.pitchHistory.last!)
+        
         // Reset trace clears data and layer
         canvas.resetTrace()
         XCTAssertTrue(canvas.pitchHistory.isEmpty)
         XCTAssertNil(canvas.vocalTraceLayer.path)
+        
+        // Display link controls 60FPS animation updates
+        XCTAssertFalse(canvas.isDisplayLinkActive)
+        canvas.startDisplayLink()
+        XCTAssertTrue(canvas.isDisplayLinkActive)
+        canvas.stopDisplayLink()
+        XCTAssertFalse(canvas.isDisplayLinkActive)
     }
 }

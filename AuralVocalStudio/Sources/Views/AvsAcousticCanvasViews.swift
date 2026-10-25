@@ -126,7 +126,7 @@ public final class AvsCentsGaugeBarView: UIView {
         needleCenterXConstraint.constant = (clamped / 50.0) * maxOffset
         
         needleIndicator.backgroundColor = isMatched ? AvsTheme.pitchLockedEmerald : AvsTheme.vocalCoral
-        centerLabel.text = String(format: "%+.0fc %@", c, isMatched ? "IN TUNE ✓" : "ADJUSTING")
+        centerLabel.text = isMatched ? String(format: "%+.0fc LOCKED ✓", c) : String(format: "%+.0fc ADJUSTING", c)
         
         UIView.animate(withDuration: 0.05) {
             self.layoutIfNeeded()
@@ -145,8 +145,44 @@ public final class RealTimePitchCanvasView: UIView {
     
     public private(set) var targetNotes: [Int] = [60, 64]
     public private(set) var activeTargetIndex: Int = 0
-    public private(set) var pitchHistory: [CGFloat] = []
+    public private(set) var pitchHistory: [CGFloat?] = []
     public let maxHistoryPoints: Int = 110
+    
+    private var displayLink: CADisplayLink?
+    
+    public var isDisplayLinkActive: Bool {
+        return displayLink != nil
+    }
+    
+    public func startDisplayLink() {
+        guard displayLink == nil else { return }
+        let proxy = DisplayLinkProxy(target: self)
+        let link = CADisplayLink(target: proxy, selector: #selector(DisplayLinkProxy.onFrame(_:)))
+        link.add(to: .main, forMode: .common)
+        displayLink = link
+    }
+    
+    public func stopDisplayLink() {
+        displayLink?.invalidate()
+        displayLink = nil
+    }
+    
+    public override func didMoveToWindow() {
+        super.didMoveToWindow()
+        if window != nil {
+            startDisplayLink()
+        } else {
+            stopDisplayLink()
+        }
+    }
+    
+    deinit {
+        stopDisplayLink()
+    }
+    
+    fileprivate func displayLinkFired(_ link: CADisplayLink) {
+        redrawCanvas()
+    }
     
     public override init(frame: CGRect) {
         super.init(frame: frame)
@@ -218,11 +254,7 @@ public final class RealTimePitchCanvasView: UIView {
     }
     
     public func appendDetectedMidiFloat(_ exactMidi: CGFloat?) {
-        if let val = exactMidi {
-            pitchHistory.append(val)
-        } else if let last = pitchHistory.last {
-            pitchHistory.append(last)
-        }
+        pitchHistory.append(exactMidi)
         if pitchHistory.count > maxHistoryPoints {
             pitchHistory.removeFirst()
         }
@@ -298,17 +330,40 @@ public final class RealTimePitchCanvasView: UIView {
         
         let linePath = UIBezierPath()
         let xStep = plotWidth / CGFloat(maxHistoryPoints)
+        var hasDrawnSegment = false
+        var currentSubpathPointCount = 0
         
-        for (idx, pitchVal) in pitchHistory.enumerated() {
+        for (idx, pitchOpt) in pitchHistory.enumerated() {
+            guard let pitchVal = pitchOpt else {
+                currentSubpathPointCount = 0
+                continue
+            }
             let normalizedY = 1.0 - ((pitchVal - minMidi) / midiSpan)
             let clampedY = max(0, min(currentHeight, normalizedY * currentHeight))
             let x = leftAxisPadding + CGFloat(idx) * xStep
-            if idx == 0 {
-                linePath.move(to: CGPoint(x: x, y: clampedY))
+            let pt = CGPoint(x: x, y: clampedY)
+            
+            if currentSubpathPointCount == 0 {
+                linePath.move(to: pt)
             } else {
-                linePath.addLine(to: CGPoint(x: x, y: clampedY))
+                linePath.addLine(to: pt)
+                hasDrawnSegment = true
             }
+            currentSubpathPointCount += 1
         }
-        vocalTraceLayer.path = linePath.cgPath
+        vocalTraceLayer.path = hasDrawnSegment ? linePath.cgPath : nil
+    }
+}
+
+// MARK: - CADisplayLink Weak Target Proxy
+private final class DisplayLinkProxy {
+    private weak var target: RealTimePitchCanvasView?
+    
+    init(target: RealTimePitchCanvasView) {
+        self.target = target
+    }
+    
+    @objc func onFrame(_ link: CADisplayLink) {
+        target?.displayLinkFired(link)
     }
 }

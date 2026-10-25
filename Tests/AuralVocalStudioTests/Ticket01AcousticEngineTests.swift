@@ -148,31 +148,36 @@ final class Ticket01AcousticEngineTests: XCTestCase {
     // MARK: - 3. Vocal Classification Tests
     
     func testVocalClassification_mapsStandardRanges() {
-        // Bass: lowMidi <= 43 (e.g. E2 = 40, G2 = 43)
-        let bass = AcousticMath.vocalClassification(lowMidi: 40, highMidi: 60)
-        XCTAssertTrue(bass.contains("Bass"), "Expected Bass but got \(bass)")
-        XCTAssertTrue(bass.contains("E2"), "Expected E2 in \(bass)")
+        // Bass: lowMidi <= 43 or highMidi <= 60
+        let bassLow = AcousticMath.vocalClassification(lowMidi: 40, highMidi: 65)
+        XCTAssertEqual(bassLow, "Bass (E2–F4)")
         
-        // Baritone: covers lowMidi 44...48 (including default C3 = 48)
+        let bassHigh = AcousticMath.vocalClassification(lowMidi: 45, highMidi: 60)
+        XCTAssertEqual(bassHigh, "Bass (A2–C4)")
+        
+        // Baritone: lowMidi <= 48 and highMidi <= 68
         let baritone45 = AcousticMath.vocalClassification(lowMidi: 45, highMidi: 65)
-        XCTAssertTrue(baritone45.contains("Baritone"), "Expected Baritone but got \(baritone45)")
+        XCTAssertEqual(baritone45, "Baritone (A2–F4)")
         
         let baritoneDefault = AcousticMath.vocalClassification(lowMidi: 48, highMidi: 67)
-        XCTAssertTrue(baritoneDefault.contains("Baritone"), "Expected Baritone for C3(48) but got \(baritoneDefault)")
-        XCTAssertTrue(baritoneDefault.contains("C3"), "Expected C3 in \(baritoneDefault)")
-        XCTAssertTrue(baritoneDefault.contains("G4"), "Expected G4 in \(baritoneDefault)")
+        XCTAssertEqual(baritoneDefault, "Baritone (C3–G4)")
         
-        // Tenor / Alto: covers lowMidi 49...52
+        let baritone68 = AcousticMath.vocalClassification(lowMidi: 48, highMidi: 68)
+        XCTAssertEqual(baritone68, "Baritone (C3–G#4)")
+        
+        // Tenor / Alto: lowMidi <= 53 and highMidi <= 75
         let tenorAlto = AcousticMath.vocalClassification(lowMidi: 50, highMidi: 70)
-        XCTAssertTrue(tenorAlto.contains("Tenor"), "Expected Tenor in \(tenorAlto)")
-        XCTAssertTrue(tenorAlto.contains("Alto"), "Expected Alto in \(tenorAlto)")
+        XCTAssertEqual(tenorAlto, "Tenor / Alto (D3–A#4)")
         
-        let tenorAlto52 = AcousticMath.vocalClassification(lowMidi: 52, highMidi: 72)
-        XCTAssertTrue(tenorAlto52.contains("Tenor"), "Expected Tenor in \(tenorAlto52)")
+        let tenorAlto53 = AcousticMath.vocalClassification(lowMidi: 53, highMidi: 75)
+        XCTAssertEqual(tenorAlto53, "Tenor / Alto (F3–D#5)")
         
-        // Soprano: covers lowMidi > 52 (e.g. 55, 60)
+        // Soprano: otherwise
         let soprano = AcousticMath.vocalClassification(lowMidi: 57, highMidi: 77)
-        XCTAssertTrue(soprano.contains("Soprano"), "Expected Soprano but got \(soprano)")
+        XCTAssertEqual(soprano, "Soprano / High Range (A3–F5)")
+        
+        let sopranoHigh = AcousticMath.vocalClassification(lowMidi: 50, highMidi: 76)
+        XCTAssertEqual(sopranoHigh, "Soprano / High Range (D3–E5)")
     }
     
     func testNoteNameForMidi_acrossOctaves() {
@@ -188,9 +193,7 @@ final class Ticket01AcousticEngineTests: XCTestCase {
         let profile = UserAcousticProfile.default
         XCTAssertEqual(profile.lowestMidi, 48)
         XCTAssertEqual(profile.highestMidi, 67)
-        XCTAssertTrue(profile.vocalClassifyName.contains("Baritone"))
-        XCTAssertTrue(profile.vocalClassifyName.contains("C3"))
-        XCTAssertTrue(profile.vocalClassifyName.contains("G4"))
+        XCTAssertEqual(profile.vocalClassifyName, "Baritone (C3–G4)")
     }
 
     // MARK: - 4. Anti-Feedback Muting & PlayReferenceSequence Tests

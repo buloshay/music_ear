@@ -12,7 +12,6 @@ final class Ticket02PersistenceStoreTests: XCTestCase {
     }
     
     override func tearDown() {
-        AvsAcousticPersistenceStore.resetSharedForTesting()
         if let tempDirectory = tempDirectory {
             try? FileManager.default.removeItem(at: tempDirectory)
         }
@@ -21,8 +20,7 @@ final class Ticket02PersistenceStoreTests: XCTestCase {
     
     // MARK: - 1. Shared currentProfile reads from and writes to avs_vocal_profile_archive.json
     func testSharedCurrentProfile_readsAndWritesArchiveJson() throws {
-        AvsAcousticPersistenceStore.setSharedDirectoryURLForTesting(tempDirectory)
-        let store = AvsAcousticPersistenceStore.shared
+        let store = AvsAcousticPersistenceStore(directoryURL: tempDirectory)
         
         let expectedFile = tempDirectory.appendingPathComponent("avs_vocal_profile_archive.json")
         XCTAssertFalse(FileManager.default.fileExists(atPath: expectedFile.path), "Archive file should not exist before write")
@@ -33,7 +31,7 @@ final class Ticket02PersistenceStoreTests: XCTestCase {
         let calibratedProfile = UserAcousticProfile(
             lowestMidi: 53,
             highestMidi: 72,
-            vocalClassifyName: "Tenor / High Range (F3 - C5)"
+            vocalClassifyName: "Tenor / Alto (F3–C5)"
         )
         store.currentProfile = calibratedProfile
         
@@ -43,7 +41,7 @@ final class Ticket02PersistenceStoreTests: XCTestCase {
         let readProfile = store.currentProfile
         XCTAssertEqual(readProfile.lowestMidi, 53)
         XCTAssertEqual(readProfile.highestMidi, 72)
-        XCTAssertEqual(readProfile.vocalClassifyName, "Tenor / High Range (F3 - C5)")
+        XCTAssertEqual(readProfile.vocalClassifyName, "Tenor / Alto (F3–C5)")
         XCTAssertEqual(readProfile, calibratedProfile)
         
         // Read back raw disk data
@@ -59,8 +57,7 @@ final class Ticket02PersistenceStoreTests: XCTestCase {
         let profile = store.currentProfile
         XCTAssertEqual(profile.lowestMidi, 48, "Baritone lowest note must be C3 (MIDI 48)")
         XCTAssertEqual(profile.highestMidi, 67, "Baritone highest note must be G4 (MIDI 67)")
-        XCTAssertTrue(profile.vocalClassifyName.contains("Baritone"), "Classification name should specify Baritone")
-        XCTAssertTrue(profile.vocalClassifyName.contains("C3 - G4"), "Classification name should specify range C3 - G4")
+        XCTAssertEqual(profile.vocalClassifyName, "Baritone (C3–G4)")
         XCTAssertEqual(profile, UserAcousticProfile.default)
     }
     
@@ -95,14 +92,14 @@ final class Ticket02PersistenceStoreTests: XCTestCase {
         let records = store.loadDiscrepancyRecords()
         XCTAssertEqual(records.count, 5, "Baseline must contain 5 standard interval/triad records")
         
-        let expectedTitles = ["Major 3rd", "Perfect 4th", "Perfect 5th", "Minor Triad", "Diminished Triad"]
+        let expectedTitles = ["Major 3rd (M3)", "Perfect 4th (P4)", "Perfect 5th (P5)", "Minor Triad (m)", "Diminished Triad (dim)"]
         XCTAssertEqual(records.map { $0.itemTitle }, expectedTitles)
         
-        guard let m3 = records.first(where: { $0.itemTitle == "Major 3rd" }),
-              let p4 = records.first(where: { $0.itemTitle == "Perfect 4th" }),
-              let p5 = records.first(where: { $0.itemTitle == "Perfect 5th" }),
-              let minorTriad = records.first(where: { $0.itemTitle == "Minor Triad" }),
-              let dimTriad = records.first(where: { $0.itemTitle == "Diminished Triad" }) else {
+        guard let m3 = records.first(where: { $0.itemTitle == "Major 3rd (M3)" }),
+              let p4 = records.first(where: { $0.itemTitle == "Perfect 4th (P4)" }),
+              let p5 = records.first(where: { $0.itemTitle == "Perfect 5th (P5)" }),
+              let minorTriad = records.first(where: { $0.itemTitle == "Minor Triad (m)" }),
+              let dimTriad = records.first(where: { $0.itemTitle == "Diminished Triad (dim)" }) else {
             XCTFail("Missing expected baseline telemetry items")
             return
         }
@@ -145,12 +142,12 @@ final class Ticket02PersistenceStoreTests: XCTestCase {
         let store = AvsAcousticPersistenceStore(directoryURL: tempDirectory)
         let telemetryFile = tempDirectory.appendingPathComponent("avs_ear_voice_telemetry.json")
         
-        // Initial state for "Major 3rd":
+        // Initial state for "Major 3rd (M3)":
         // ear: 24/23, vocal: 24/21, avgCents: 6.2
         // Record drill: earSuccess = true, vocalSuccess = false, centsError = -10.0
         // Expected cents: (6.2 * 0.75) + (10.0 * 0.25) = 4.65 + 2.5 = 7.15
         store.recordCompletedDrill(
-            title: "Major 3rd",
+            title: "Major 3rd (M3)",
             earFirstTrySuccess: true,
             vocalFirstTrySuccess: false,
             centsError: -10.0
@@ -159,8 +156,8 @@ final class Ticket02PersistenceStoreTests: XCTestCase {
         XCTAssertTrue(FileManager.default.fileExists(atPath: telemetryFile.path), "Telemetry archive must exist after recording drill")
         
         let records = store.loadDiscrepancyRecords()
-        guard let updated = records.first(where: { $0.itemTitle == "Major 3rd" }) else {
-            XCTFail("Major 3rd record not found")
+        guard let updated = records.first(where: { $0.itemTitle == "Major 3rd (M3)" }) else {
+            XCTFail("Major 3rd (M3) record not found")
             return
         }
         
@@ -173,7 +170,7 @@ final class Ticket02PersistenceStoreTests: XCTestCase {
         // Verify disk persistence by reading with another isolated store instance pointing to same directory
         let anotherStore = AvsAcousticPersistenceStore(directoryURL: tempDirectory)
         let diskRecords = anotherStore.loadDiscrepancyRecords()
-        let diskRecord = diskRecords.first(where: { $0.itemTitle == "Major 3rd" })
+        let diskRecord = diskRecords.first(where: { $0.itemTitle == "Major 3rd (M3)" })
         XCTAssertEqual(diskRecord?.earAttempts, 25)
         XCTAssertEqual(diskRecord?.earCorrect, 24)
         XCTAssertEqual(diskRecord?.vocalAttempts, 25)
@@ -250,7 +247,7 @@ final class Ticket02PersistenceStoreTests: XCTestCase {
         
         let fallbackTelemetry = store.loadDiscrepancyRecords()
         XCTAssertEqual(fallbackTelemetry.count, 5)
-        XCTAssertEqual(fallbackTelemetry.first?.itemTitle, "Major 3rd")
+        XCTAssertEqual(fallbackTelemetry.first?.itemTitle, "Major 3rd (M3)")
     }
     
     // MARK: - 8. resetAllData removes files
@@ -277,7 +274,7 @@ final class Ticket02PersistenceStoreTests: XCTestCase {
         let iterations = 50
         
         DispatchQueue.concurrentPerform(iterations: iterations) { i in
-            let title = (i % 2 == 0) ? "Major 3rd" : "Parallel Drill Item \(i % 5)"
+            let title = (i % 2 == 0) ? "Major 3rd (M3)" : "Parallel Drill Item \(i % 5)"
             store.recordCompletedDrill(
                 title: title,
                 earFirstTrySuccess: (i % 3 != 0),

@@ -183,7 +183,13 @@ public class AvsHardwarePadButton: UIButton {
     
     public override var isHighlighted: Bool {
         didSet {
-            UIView.animate(withDuration: 0.08, delay: 0, options: [.curveEaseInOut, .beginFromCurrentState]) {
+            UIView.animate(
+                withDuration: 0.15,
+                delay: 0,
+                usingSpringWithDamping: 0.65,
+                initialSpringVelocity: 0.5,
+                options: [.curveEaseInOut, .beginFromCurrentState]
+            ) {
                 self.transform = self.isHighlighted ? CGAffineTransform(scaleX: 0.96, y: 0.96) : .identity
                 self.backgroundColor = self.isHighlighted ? AvsTheme.bezelTopHighlight : AvsTheme.rackElevatedControl
             }
