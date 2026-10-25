@@ -100,6 +100,11 @@ public enum AcousticMath {
 // MARK: - Engine Delegate Protocol
 public protocol PitchDetectorEngineDelegate: AnyObject {
     func pitchEngine(_ engine: PitchDetectorEngine, didDetectSnapshot snapshot: AcousticPitchSnapshot?)
+    func pitchEngine(_ engine: PitchDetectorEngine, didUpdateInputDb db: Float)
+}
+
+public extension PitchDetectorEngineDelegate {
+    func pitchEngine(_ engine: PitchDetectorEngine, didUpdateInputDb db: Float) {}
 }
 
 // MARK: - Pitch Detector & Synthesizer Core Engine
@@ -348,6 +353,11 @@ public final class PitchDetectorEngine {
         var rms: Float = 0.0
         vDSP_rmsqv(floatData, 1, &rms, vDSP_Length(frameCount))
         let db = 20.0 * log10(max(rms, 1e-6))
+        
+        DispatchQueue.main.async { [weak self] in
+            guard let self = self else { return }
+            self.delegate?.pitchEngine(self, didUpdateInputDb: db)
+        }
         
         guard db > -43.0 else {
             recentFrequencies.removeAll()
