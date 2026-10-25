@@ -2,14 +2,17 @@ import UIKit
 
 // MARK: - Instantaneous Cents Deviation Gauge Bar
 public final class AvsCentsGaugeBarView: UIView {
-    private let trackView = UIView()
-    private let safeZoneView = UIView()
-    private let centerTickView = UIView()
-    private let needleIndicator = UIView()
-    private let leftLabel = UILabel()
-    private let centerLabel = UILabel()
-    private let rightLabel = UILabel()
-    private var needleCenterXConstraint: NSLayoutConstraint!
+    public private(set) var trackView = UIView()
+    public private(set) var safeZoneView = UIView()
+    public private(set) var centerTickView = UIView()
+    public private(set) var needleIndicator = UIView()
+    public private(set) var leftLabel = UILabel()
+    public private(set) var centerLabel = UILabel()
+    public private(set) var rightLabel = UILabel()
+    public private(set) var needleCenterXConstraint: NSLayoutConstraint!
+    
+    public private(set) var currentCents: Float?
+    public private(set) var isWithinSafeZone: Bool = false
     
     public override init(frame: CGRect) {
         super.init(frame: frame)
@@ -34,17 +37,20 @@ public final class AvsCentsGaugeBarView: UIView {
         trackView.backgroundColor = AvsTheme.rackElevatedControl
         trackView.layer.cornerRadius = 3
         
-        safeZoneView.backgroundColor = AvsTheme.pitchLockedEmerald.withAlphaComponent(0.25)
+        // Initial dimmed safe-zone state (±35 cents)
+        safeZoneView.backgroundColor = AvsTheme.pitchLockedEmerald.withAlphaComponent(0.20)
         safeZoneView.layer.cornerRadius = 3
+        safeZoneView.layer.shadowOffset = .zero
+        safeZoneView.layer.shadowOpacity = 0.0
         
         centerTickView.backgroundColor = AvsTheme.textSecondary
         
-        needleIndicator.backgroundColor = AvsTheme.auralCyan
+        needleIndicator.backgroundColor = AvsTheme.textMuted
         needleIndicator.layer.cornerRadius = 6
         
-        leftLabel.text = "-50c (Flat)"
+        leftLabel.text = "-50c FLAT"
         centerLabel.text = "0c Pitch Center"
-        rightLabel.text = "+50c (Sharp)"
+        rightLabel.text = "+50c SHARP"
         [leftLabel, centerLabel, rightLabel].forEach {
             $0.font = AvsTheme.telemetryMonoFont
             $0.textColor = AvsTheme.textSecondary
@@ -58,9 +64,10 @@ public final class AvsCentsGaugeBarView: UIView {
             trackView.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -18),
             trackView.heightAnchor.constraint(equalToConstant: 8),
             
+            // 70% width corresponds to ±35c out of ±50c total range (70 / 100)
             safeZoneView.centerYAnchor.constraint(equalTo: trackView.centerYAnchor),
             safeZoneView.centerXAnchor.constraint(equalTo: trackView.centerXAnchor),
-            safeZoneView.widthAnchor.constraint(equalTo: trackView.widthAnchor, multiplier: 0.45),
+            safeZoneView.widthAnchor.constraint(equalTo: trackView.widthAnchor, multiplier: 0.70),
             safeZoneView.heightAnchor.constraint(equalToConstant: 8),
             
             centerTickView.centerXAnchor.constraint(equalTo: trackView.centerXAnchor),
@@ -85,17 +92,42 @@ public final class AvsCentsGaugeBarView: UIView {
     }
     
     public func updateCents(_ cents: Float?, isMatched: Bool) {
-        guard let c = cents, trackView.bounds.width > 0 else {
+        currentCents = cents
+        
+        guard let c = cents else {
+            isWithinSafeZone = false
             needleCenterXConstraint.constant = 0
             needleIndicator.backgroundColor = AvsTheme.textMuted
             centerLabel.text = "0c Pitch Center"
+            safeZoneView.backgroundColor = AvsTheme.pitchLockedEmerald.withAlphaComponent(0.20)
+            safeZoneView.layer.shadowOpacity = 0.0
             return
         }
+        
+        // Within ±35 cents illuminates brightly in pitchLockedEmerald; dims outside
+        isWithinSafeZone = abs(c) <= 35.0
+        if isWithinSafeZone {
+            safeZoneView.backgroundColor = AvsTheme.pitchLockedEmerald.withAlphaComponent(0.85)
+            safeZoneView.layer.shadowColor = AvsTheme.pitchLockedEmerald.cgColor
+            safeZoneView.layer.shadowRadius = 4
+            safeZoneView.layer.shadowOpacity = 0.85
+        } else {
+            safeZoneView.backgroundColor = AvsTheme.pitchLockedEmerald.withAlphaComponent(0.20)
+            safeZoneView.layer.shadowOpacity = 0.0
+        }
+        
+        if trackView.bounds.width <= 0 {
+            layoutIfNeeded()
+        }
+        
+        let trackWidth = trackView.bounds.width > 0 ? trackView.bounds.width : max(10, bounds.width - 36)
+        let maxOffset = max(0, (trackWidth / 2.0) - 6.0)
         let clamped = max(-50.0, min(50.0, CGFloat(c)))
-        let maxOffset = (trackView.bounds.width / 2.0) - 6.0
         needleCenterXConstraint.constant = (clamped / 50.0) * maxOffset
+        
         needleIndicator.backgroundColor = isMatched ? AvsTheme.pitchLockedEmerald : AvsTheme.vocalCoral
         centerLabel.text = String(format: "%+.0fc %@", c, isMatched ? "IN TUNE ✓" : "ADJUSTING")
+        
         UIView.animate(withDuration: 0.05) {
             self.layoutIfNeeded()
         }
@@ -104,17 +136,17 @@ public final class AvsCentsGaugeBarView: UIView {
 
 // MARK: - 60FPS Real-Time Pitch Canvas & Target Rails
 public final class RealTimePitchCanvasView: UIView {
-    private let gridLayer = CAShapeLayer()
-    private let completedTrackLayer = CAShapeLayer()
-    private let activeTrackLayer = CAShapeLayer()
-    private let pendingTrackLayer = CAShapeLayer()
-    private let vocalTraceLayer = CAShapeLayer()
-    private var noteAxisLabels: [UILabel] = []
+    public private(set) var gridLayer = CAShapeLayer()
+    public private(set) var completedTrackLayer = CAShapeLayer()
+    public private(set) var activeTrackLayer = CAShapeLayer()
+    public private(set) var pendingTrackLayer = CAShapeLayer()
+    public private(set) var vocalTraceLayer = CAShapeLayer()
+    public private(set) var noteAxisLabels: [UILabel] = []
     
-    private var targetNotes: [Int] = [60, 64]
-    private var activeTargetIndex: Int = 0
-    private var pitchHistory: [CGFloat] = []
-    private let maxHistoryPoints = 110
+    public private(set) var targetNotes: [Int] = [60, 64]
+    public private(set) var activeTargetIndex: Int = 0
+    public private(set) var pitchHistory: [CGFloat] = []
+    public let maxHistoryPoints: Int = 110
     
     public override init(frame: CGRect) {
         super.init(frame: frame)
@@ -153,6 +185,10 @@ public final class RealTimePitchCanvasView: UIView {
         vocalTraceLayer.lineWidth = 3.0
         vocalTraceLayer.lineCap = .round
         vocalTraceLayer.lineJoin = .round
+        vocalTraceLayer.shadowColor = AvsTheme.vocalCoral.cgColor
+        vocalTraceLayer.shadowRadius = 5.0
+        vocalTraceLayer.shadowOpacity = 0.8
+        vocalTraceLayer.shadowOffset = .zero
         layer.addSublayer(vocalTraceLayer)
     }
     
@@ -205,20 +241,23 @@ public final class RealTimePitchCanvasView: UIView {
     }
     
     private func redrawCanvas() {
-        guard bounds.width > 10, bounds.height > 10, !targetNotes.isEmpty else { return }
+        let currentWidth = bounds.width > 0 ? bounds.width : frame.width
+        let currentHeight = bounds.height > 0 ? bounds.height : frame.height
+        guard currentWidth > 10, currentHeight > 10, !targetNotes.isEmpty else { return }
+        
         let minMidi = CGFloat((targetNotes.min() ?? 60) - 3)
         let maxMidi = CGFloat((targetNotes.max() ?? 64) + 3)
         let midiSpan = max(6.0, maxMidi - minMidi)
         let leftAxisPadding: CGFloat = 38.0
-        let plotWidth = bounds.width - leftAxisPadding
+        let plotWidth = currentWidth - leftAxisPadding
         
         let gridPath = UIBezierPath()
         let uniqueMidis = Array(Set(targetNotes)).sorted()
         for (i, midi) in uniqueMidis.enumerated() {
             let normalizedY = 1.0 - ((CGFloat(midi) - minMidi) / midiSpan)
-            let y = normalizedY * bounds.height
+            let y = normalizedY * currentHeight
             gridPath.move(to: CGPoint(x: leftAxisPadding, y: y))
-            gridPath.addLine(to: CGPoint(x: bounds.width, y: y))
+            gridPath.addLine(to: CGPoint(x: currentWidth, y: y))
             if i < noteAxisLabels.count {
                 noteAxisLabels[i].frame = CGRect(x: 6, y: y - 8, width: 32, height: 16)
             }
@@ -232,7 +271,7 @@ public final class RealTimePitchCanvasView: UIView {
         
         for (idx, midi) in targetNotes.enumerated() {
             let normalizedY = 1.0 - ((CGFloat(midi) - minMidi) / midiSpan)
-            let centerY = normalizedY * bounds.height
+            let centerY = normalizedY * currentHeight
             let rect = CGRect(
                 x: leftAxisPadding + CGFloat(idx) * segmentWidth + 6,
                 y: centerY - 15,
@@ -262,7 +301,7 @@ public final class RealTimePitchCanvasView: UIView {
         
         for (idx, pitchVal) in pitchHistory.enumerated() {
             let normalizedY = 1.0 - ((pitchVal - minMidi) / midiSpan)
-            let clampedY = max(0, min(bounds.height, normalizedY * bounds.height))
+            let clampedY = max(0, min(currentHeight, normalizedY * currentHeight))
             let x = leftAxisPadding + CGFloat(idx) * xStep
             if idx == 0 {
                 linePath.move(to: CGPoint(x: x, y: clampedY))
