@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		343E97E8C3BDBEBF020F33DD /* AvsDesignTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA0262A5B9A123595351E0F7 /* AvsDesignTheme.swift */; };
 		4DB9A57C6195C41FEC7C7C2C /* SmokeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B178524AD060FC1970867B09 /* SmokeTests.swift */; };
+		52BC2892A69034D9B5FE1536 /* Ticket02PersistenceStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 64A9BDD2B69E0C76B9CE3DCA /* Ticket02PersistenceStoreTests.swift */; };
 		91C9EECD486BC1E8B4AC5BB0 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48FA3BAEE2527A0DC04DC6D9 /* SceneDelegate.swift */; };
 		99B456F4236E7C8567557361 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 9ECB70D24D015E75D65DE1E6 /* Assets.xcassets */; };
 		B79C9862C7DCF88C0EFB125D /* PitchDetectorEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0FBFCC18BCB842675AC8501 /* PitchDetectorEngine.swift */; };
@@ -32,6 +33,7 @@
 		0FD386D6C82EE64C5F840505 /* AuralVocalStudio.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = AuralVocalStudio.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		46CE6F375505E853AB7EEE04 /* AvsAcousticPersistenceStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AvsAcousticPersistenceStore.swift; sourceTree = "<group>"; };
 		48FA3BAEE2527A0DC04DC6D9 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
+		64A9BDD2B69E0C76B9CE3DCA /* Ticket02PersistenceStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Ticket02PersistenceStoreTests.swift; sourceTree = "<group>"; };
 		85351BA8A138D584CAE3AEE1 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		9D30E0ED6C4FC4E67E099C8A /* AuralVocalStudioTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = AuralVocalStudioTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		9ECB70D24D015E75D65DE1E6 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -97,6 +99,7 @@
 			children = (
 				B178524AD060FC1970867B09 /* SmokeTests.swift */,
 				FAF8467BC6586640A24F6CAC /* Ticket01AcousticEngineTests.swift */,
+				64A9BDD2B69E0C76B9CE3DCA /* Ticket02PersistenceStoreTests.swift */,
 			);
 			name = AuralVocalStudioTests;
 			path = Tests/AuralVocalStudioTests;
@@ -238,6 +241,7 @@
 			files = (
 				4DB9A57C6195C41FEC7C7C2C /* SmokeTests.swift in Sources */,
 				D759D25D515B2D66C972EF0F /* Ticket01AcousticEngineTests.swift in Sources */,
+				52BC2892A69034D9B5FE1536 /* Ticket02PersistenceStoreTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
