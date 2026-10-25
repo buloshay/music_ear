@@ -4,10 +4,10 @@
 
 **Blocked by:** 06: Specialized Modalities (Melody 7-Key Dictation and Notes Tonic Drone)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] `AvsMainTabBarController` configures opaque dark studio appearance for all 4 navigation tabs (Studio, Matrix, Vocal Gym, Telemetry).
-- [ ] Tab 1 header card shows current calibrated range, Ear-Voice Sync percentage, and a "Recalibrate" button opening the onboarding modal.
-- [ ] Daily routine card shows a 3-step workout (Warm-Up, Interval Match, Melody Sight-Singing) with a "Continue Daily Routine" CTA.
-- [ ] 4 quick-launch buttons on the dashboard push into `AuralVocalSessionVC` initialized to the respective category.
-- [ ] `AppDelegate` and `SceneDelegate` dynamically route first-time users to `VocalRangeOnboardingVC` or returning users to `AvsMainTabBarController`.
+- [x] `AvsMainTabBarController` configures opaque dark studio appearance for all 4 navigation tabs (Studio, Matrix, Vocal Gym, Telemetry).
+- [x] Tab 1 header card shows current calibrated range, Ear-Voice Sync percentage, and a "Recalibrate" button opening the onboarding modal.
+- [x] Daily routine card shows a 3-step workout (Warm-Up, Interval Match, Melody Sight-Singing) with a "Continue Daily Routine" CTA.
+- [x] 4 quick-launch buttons on the dashboard push into `AuralVocalSessionVC` initialized to the respective category.
+- [x] `AppDelegate` and `SceneDelegate` dynamically route first-time users to `VocalRangeOnboardingVC` or returning users to `AvsMainTabBarController`.
