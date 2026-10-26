@@ -1,0 +1,1504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AuralVocal Studio — Obsidian Deep Space UI/UX Design Prototype</title>
+  <style>
+    :root {
+      /* Obsidian Deep Space OLED Scale */
+      --obsidian-void: #08090C;
+      --obsidian-surface: #111318;
+      --obsidian-elevated: #1A1D24;
+      --obsidian-pressed: #242834;
+      --border-inner-glow: rgba(255, 255, 255, 0.08);
+      --border-phosphor-glow: rgba(0, 245, 212, 0.22);
+      --border-coral-glow: rgba(255, 94, 108, 0.25);
+
+      /* Luminous Signal System */
+      --aural-phosphor: #00F5D4;
+      --aural-phosphor-glow: rgba(0, 245, 212, 0.35);
+      --vocal-warmth: #FF5E6C;
+      --vocal-warmth-glow: rgba(255, 94, 108, 0.38);
+      --pitch-lock-emerald: #00E575;
+      --pitch-lock-glow: rgba(0, 229, 117, 0.40);
+      --amber-warning: #FFB020;
+      --crimson-alert: #FF3B30;
+
+      /* Typographic Contrast */
+      --text-primary: #F5F6F8;
+      --text-secondary: #949AA8;
+      --text-tertiary: #565C6A;
+
+      /* Typography Stacks */
+      --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro", "Helvetica Neue", sans-serif;
+      --font-mono: "SF Mono", Menlo, Monaco, "Consolas", ui-monospace, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      background: #030406;
+      background-image: 
+        radial-gradient(circle at 50% 10%, rgba(0, 245, 212, 0.05) 0%, transparent 50%),
+        radial-gradient(circle at 80% 80%, rgba(255, 94, 108, 0.04) 0%, transparent 40%);
+      color: var(--text-primary);
+      font-family: var(--font-display);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 16px 40px;
+    }
+
+    /* Top Control & Navigation Bar */
+    .top-header {
+      width: 100%;
+      max-width: 1100px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      padding: 14px 20px;
+      background: rgba(17, 19, 24, 0.75);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-radius: 18px;
+      box-shadow: inset 0 0 0 0.5px var(--border-inner-glow), 0 8px 24px rgba(0, 0, 0, 0.5);
+    }
+
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--aural-phosphor);
+      box-shadow: 0 0 10px var(--aural-phosphor);
+      animation: pulseGlow 2.4s infinite ease-in-out;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 0.8; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.2); }
+    }
+
+    .brand-text h1 {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+    }
+
+    .brand-text p {
+      font-size: 12px;
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+    }
+
+    /* Screen Tab Switcher */
+    .screen-tabs {
+      display: flex;
+      background: var(--obsidian-void);
+      border-radius: 12px;
+      padding: 4px;
+      gap: 4px;
+      box-shadow: inset 0 0 0 0.5px var(--border-inner-glow);
+    }
+
+    .screen-tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .screen-tab-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .screen-tab-btn.active {
+      background: var(--obsidian-elevated);
+      color: var(--aural-phosphor);
+      box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.12), 0 2px 6px rgba(0, 0, 0, 0.4);
+    }
+
+    /* Main Workspace Layout */
+    .main-workspace {
+      display: flex;
+      gap: 32px;
+      align-items: flex-start;
+      justify-content: center;
+      width: 100%;
+      max-width: 1100px;
+    }
+
+    /* iPhone 17 Frame Container */
+    .phone-mockup {
+      width: 393px;
+      height: 852px;
+      background: var(--obsidian-void);
+      border-radius: 54px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 
+        0 0 0 12px #1E222B,
+        0 0 0 13.5px #0E1015,
+        0 24px 60px rgba(0, 0, 0, 0.85),
+        0 0 40px rgba(0, 245, 212, 0.08);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+
+    /* Dynamic Island & Status Bar */
+    .status-bar {
+      height: 48px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 28px;
+      z-index: 100;
+      position: relative;
+    }
+
+    .status-time {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+    }
+
+    .dynamic-island {
+      width: 124px;
+      height: 35px;
+      background: #000;
+      border-radius: 20px;
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+    }
+
+    .island-mic-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--vocal-warmth);
+      box-shadow: 0 0 8px var(--vocal-warmth);
+    }
+
+    .island-wave {
+      width: 14px;
+      height: 10px;
+      display: flex;
+      align-items: center;
+      gap: 2px;
+    }
+    .island-wave span {
+      width: 2px;
+      height: 100%;
+      background: var(--aural-phosphor);
+      border-radius: 1px;
+      animation: waveBar 1.2s infinite ease-in-out alternate;
+    }
+    .island-wave span:nth-child(2) { animation-delay: 0.2s; height: 60%; }
+    .island-wave span:nth-child(3) { animation-delay: 0.4s; height: 80%; }
+
+    @keyframes waveBar {
+      0% { height: 20%; }
+      100% { height: 100%; }
+    }
+
+    .status-icons {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--text-primary);
+    }
+
+    /* Screen Content Viewport */
+    .screen-viewport {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 8px 16px 20px;
+      position: relative;
+    }
+    .screen-viewport::-webkit-scrollbar { display: none; }
+
+    /* Screen Views */
+    .screen-view {
+      display: none;
+      flex-direction: column;
+      gap: 16px;
+      animation: fadeInView 0.25s ease-out;
+    }
+    .screen-view.active {
+      display: flex;
+    }
+
+    @keyframes fadeInView {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Screen Header (SF Pro Heavy) */
+    .nav-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 4px 2px 8px;
+    }
+
+    .nav-title {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .nav-badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(0, 245, 212, 0.12);
+      border: 0.5px solid rgba(0, 245, 212, 0.35);
+      border-radius: 20px;
+      padding: 4px 10px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--aural-phosphor);
+    }
+
+    /* Card Component: AvsObsidianCardView */
+    .obsidian-card {
+      background: rgba(17, 19, 24, 0.78);
+      backdrop-filter: blur(24px) saturate(160%);
+      -webkit-backdrop-filter: blur(24px) saturate(160%);
+      border-radius: 18px;
+      padding: 16px;
+      position: relative;
+      box-shadow: 
+        inset 0 0 0 0.5px var(--border-inner-glow),
+        0 6px 18px rgba(0, 0, 0, 0.45);
+      transition: all 0.2s ease;
+    }
+
+    .obsidian-card.accent-border {
+      box-shadow: 
+        inset 0 0 0 0.5px var(--border-phosphor-glow),
+        0 6px 20px rgba(0, 245, 212, 0.08);
+    }
+
+    .card-caption {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      letter-spacing: 0.05em;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Big-Touch Tactile Button (≥ 50pt / 54pt) */
+    .tactile-btn {
+      height: 50px;
+      min-height: 50px;
+      border-radius: 14px;
+      background: var(--obsidian-elevated);
+      border: none;
+      box-shadow: 
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.10),
+        inset 0 0 0 0.5px var(--border-inner-glow),
+        0 3px 8px rgba(0, 0, 0, 0.4);
+      color: var(--text-primary);
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.12s cubic-bezier(0.2, 0.8, 0.2, 1), background 0.12s ease;
+    }
+
+    .tactile-btn:active {
+      transform: scale(0.96);
+      background: var(--obsidian-pressed);
+      box-shadow: 
+        inset 0 2px 4px rgba(0, 0, 0, 0.6),
+        inset 0 0 0 0.5px rgba(255, 255, 255, 0.05);
+    }
+
+    .tactile-btn.primary-cta {
+      height: 54px;
+      min-height: 54px;
+      background: var(--aural-phosphor);
+      color: #03080A;
+      box-shadow: 
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.4),
+        0 4px 16px var(--aural-phosphor-glow);
+    }
+
+    .tactile-btn.primary-cta:active {
+      transform: scale(0.96);
+      background: #00D6BA;
+    }
+
+    .tactile-btn.vocal-cta {
+      height: 54px;
+      min-height: 54px;
+      background: var(--vocal-warmth);
+      color: #FFFFFF;
+      box-shadow: 
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.35),
+        0 4px 16px var(--vocal-warmth-glow);
+    }
+
+    .tactile-btn.vocal-cta:active {
+      transform: scale(0.96);
+      background: #E84C5B;
+    }
+
+    /* 2x2 Modules Grid */
+    .modules-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .module-pad-btn {
+      height: 104px;
+      background: var(--obsidian-elevated);
+      border-radius: 16px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border: none;
+      box-shadow: 
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.10),
+        inset 0 0 0 0.5px var(--border-inner-glow),
+        0 4px 12px rgba(0, 0, 0, 0.4);
+      cursor: pointer;
+      text-align: left;
+      transition: transform 0.12s cubic-bezier(0.2, 0.8, 0.2, 1), background 0.12s ease;
+    }
+
+    .module-pad-btn:active {
+      transform: scale(0.95);
+      background: var(--obsidian-pressed);
+    }
+
+    .module-pad-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+    }
+
+    .module-idx {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-tertiary);
+    }
+
+    .module-icon {
+      font-size: 16px;
+      color: var(--aural-phosphor);
+    }
+
+    .module-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.1;
+    }
+
+    .module-desc {
+      font-size: 11px;
+      color: var(--text-secondary);
+      line-height: 1.25;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .module-telemetry {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--aural-phosphor);
+    }
+
+    /* Routine Step Row */
+    .step-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 0.5px solid rgba(255, 255, 255, 0.05);
+    }
+    .step-row:last-child { border-bottom: none; }
+
+    .step-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .step-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    /* 60FPS Waveform Canvas */
+    .canvas-container {
+      width: 100%;
+      height: 180px;
+      background: #06070A;
+      border-radius: 16px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: inset 0 0 0 0.5px var(--border-inner-glow);
+    }
+
+    #pitchCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .canvas-overlay-hero {
+      position: absolute;
+      top: 12px;
+      left: 16px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .hero-pitch-sym {
+      font-family: var(--font-mono);
+      font-size: 42px;
+      font-weight: 800;
+      color: var(--text-primary);
+      line-height: 1;
+      text-shadow: 0 0 16px rgba(255, 94, 108, 0.4);
+    }
+
+    .hero-pitch-hz {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--vocal-warmth);
+    }
+
+    /* Cents Deviation Gauge Bar */
+    .cents-gauge-card {
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .cents-track-wrap {
+      width: 100%;
+      height: 10px;
+      background: var(--obsidian-elevated);
+      border-radius: 5px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.7);
+    }
+
+    .cents-safe-zone {
+      position: absolute;
+      left: 15%;
+      width: 70%;
+      height: 100%;
+      background: rgba(0, 229, 117, 0.20);
+      border-radius: 4px;
+      transition: background 0.15s, box-shadow 0.15s;
+    }
+
+    .cents-safe-zone.active-lock {
+      background: rgba(0, 229, 117, 0.85);
+      box-shadow: 0 0 12px var(--pitch-lock-emerald);
+    }
+
+    .cents-needle {
+      position: absolute;
+      top: -1px;
+      left: 50%;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--text-secondary);
+      transform: translateX(-50%);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
+      transition: left 0.06s linear, background 0.15s;
+    }
+
+    .cents-needle.locked {
+      background: var(--pitch-lock-emerald);
+      box-shadow: 0 0 10px var(--pitch-lock-emerald);
+    }
+
+    .cents-needle.deviating {
+      background: var(--vocal-warmth);
+      box-shadow: 0 0 10px var(--vocal-warmth);
+    }
+
+    .cents-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-secondary);
+    }
+
+    /* iOS Bottom Tab Bar (Ultra-Thin Frosted Glass) */
+    .tab-bar {
+      height: 72px;
+      background: rgba(11, 13, 18, 0.85);
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      border-top: 0.5px solid var(--border-inner-glow);
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      padding: 6px 12px 18px;
+      z-index: 90;
+    }
+
+    .tab-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      background: none;
+      border: none;
+      color: var(--text-tertiary);
+      cursor: pointer;
+      font-family: var(--font-display);
+      font-size: 10px;
+      font-weight: 600;
+      transition: all 0.15s ease;
+      width: 64px;
+    }
+
+    .tab-item svg {
+      width: 22px;
+      height: 22px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: stroke 0.15s, filter 0.15s;
+    }
+
+    .tab-item.active {
+      color: var(--aural-phosphor);
+    }
+
+    .tab-item.active svg {
+      stroke: var(--aural-phosphor);
+      filter: drop-shadow(0 0 6px var(--aural-phosphor-glow));
+    }
+
+    /* Home Indicator */
+    .home-indicator {
+      width: 134px;
+      height: 4.5px;
+      background: #FFFFFF;
+      opacity: 0.35;
+      border-radius: 100px;
+      position: absolute;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      pointer-events: none;
+    }
+
+    /* Right Side Design System Inspector */
+    .inspector-pane {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      max-width: 460px;
+    }
+
+    .spec-card {
+      background: rgba(17, 19, 24, 0.7);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: inset 0 0 0 0.5px var(--border-inner-glow);
+    }
+
+    .spec-card h2 {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .spec-pill {
+      font-size: 11px;
+      font-family: var(--font-mono);
+      background: rgba(0, 245, 212, 0.15);
+      color: var(--aural-phosphor);
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .color-swatches {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .swatch-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .swatch-box {
+      height: 44px;
+      border-radius: 10px;
+      box-shadow: inset 0 0 0 0.5px var(--border-inner-glow);
+    }
+
+    .swatch-name {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .swatch-hex {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-secondary);
+    }
+
+    .interactive-slider-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 10px;
+    }
+    .interactive-slider-row label {
+      font-size: 12px;
+      font-family: var(--font-mono);
+      color: var(--text-secondary);
+      width: 120px;
+    }
+    .interactive-slider-row input[type="range"] {
+      flex: 1;
+      accent-color: var(--aural-phosphor);
+    }
+
+    /* Dual Mode Switch Banner */
+    .dual-mode-banner {
+      display: flex;
+      background: var(--obsidian-void);
+      border-radius: 12px;
+      padding: 4px;
+      box-shadow: inset 0 0 0 0.5px var(--border-inner-glow);
+    }
+    .dual-mode-btn {
+      flex: 1;
+      height: 42px;
+      background: transparent;
+      border: none;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .dual-mode-btn.active.ear-mode {
+      background: var(--obsidian-elevated);
+      color: var(--aural-phosphor);
+      box-shadow: 0 0 12px rgba(0, 245, 212, 0.25);
+    }
+    .dual-mode-btn.active.sing-mode {
+      background: var(--obsidian-elevated);
+      color: var(--vocal-warmth);
+      box-shadow: 0 0 12px rgba(255, 94, 108, 0.25);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top System Header -->
+  <header class="top-header">
+    <div class="brand-title">
+      <div class="brand-badge"></div>
+      <div class="brand-text">
+        <h1>AuralVocal Studio PRO</h1>
+        <p>Obsidian Deep Space OLED Design System · Native iOS 16.0+</p>
+      </div>
+    </div>
+
+    <!-- Screen Tabs Switcher -->
+    <div class="screen-tabs">
+      <button class="screen-tab-btn active" onclick="switchScreen('dashboard', this)">1. Daily Studio</button>
+      <button class="screen-tab-btn" onclick="switchScreen('matrix', this)">2. Skill Matrix</button>
+      <button class="screen-tab-btn" onclick="switchScreen('sandbox', this)">3. Vocal Gym</button>
+      <button class="screen-tab-btn" onclick="switchScreen('analytics', this)">4. Acoustic Profile</button>
+      <button class="screen-tab-btn" onclick="switchScreen('workbench', this)">5. Dual-Mode Workbench</button>
+    </div>
+  </header>
+
+  <!-- Main Work Area -->
+  <main class="main-workspace">
+
+    <!-- iPhone 17 Frame Container -->
+    <div class="phone-mockup">
+      <!-- Status Bar -->
+      <div class="status-bar">
+        <span class="status-time">9:41</span>
+        <div class="dynamic-island">
+          <div class="island-mic-dot"></div>
+          <div class="island-wave">
+            <span></span><span></span><span></span>
+          </div>
+        </div>
+        <div class="status-icons">
+          <span>5G</span>
+          <span>●●●</span>
+          <span>100%</span>
+        </div>
+      </div>
+
+      <!-- Scrollable Viewport -->
+      <div class="screen-viewport">
+
+        <!-- SCREEN 1: DAILY STUDIO DASHBOARD -->
+        <section id="view-dashboard" class="screen-view active">
+          <div class="nav-header">
+            <h2 class="nav-title">Daily Studio</h2>
+            <div class="nav-badge-pill">
+              <span>●</span> AVS 60FPS
+            </div>
+          </div>
+
+          <!-- Component 1: Top Acoustic Telemetry Plaque -->
+          <div class="obsidian-card accent-border">
+            <div class="card-caption">
+              <span>ADAPTIVE PHYSIOLOGICAL RANGE</span>
+              <span style="color: var(--aural-phosphor);">CALIBRATED</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <div>
+                <div style="font-family: var(--font-mono); font-size: 19px; font-weight: 800; color: var(--text-primary);">
+                  A2 — E4
+                </div>
+                <div style="font-family: var(--font-mono); font-size: 12px; color: var(--text-secondary); margin-top: 2px;">
+                  110.0 Hz — 329.6 Hz · Sync Discrepancy 6%
+                </div>
+              </div>
+              <button class="tactile-btn" style="height: 38px; min-height: 38px; padding: 0 14px; font-size: 12px;" onclick="simulateHaptic()">
+                Recalibrate
+              </button>
+            </div>
+          </div>
+
+          <!-- Component 2: Daily Closed-Loop Routine Card -->
+          <div class="obsidian-card">
+            <div class="card-caption">
+              <span>DAILY ROUTINE · 10-MIN WORKOUT</span>
+              <span style="color: var(--aural-phosphor);">2 / 3 COMPLETED</span>
+            </div>
+            
+            <div style="display: flex; flex-direction: column; gap: 4px; margin-bottom: 14px;">
+              <div class="step-row">
+                <span class="step-tag" style="color: var(--pitch-lock-emerald);">✓ DONE</span>
+                <span class="step-title">01. Vocal Warm-Up: 5-Tone Siren Glide (2 min)</span>
+              </div>
+              <div class="step-row">
+                <span class="step-tag" style="color: var(--aural-phosphor); background: rgba(0,245,212,0.15);">● ACTIVE</span>
+                <span class="step-title">02. Interval Construction: M3 & P5 Audiate & Sing (4 min)</span>
+              </div>
+              <div class="step-row">
+                <span class="step-tag" style="color: var(--text-tertiary);">○ NEXT</span>
+                <span class="step-title" style="color: var(--text-secondary);">03. Melodic Solfège: 4-Note Dictation & Echo (4 min)</span>
+              </div>
+            </div>
+
+            <!-- Primary Action 54pt CTA -->
+            <button class="tactile-btn primary-cta" onclick="switchScreen('workbench'); simulateHaptic();">
+              Continue Daily Workout →
+            </button>
+          </div>
+
+          <!-- Component 3: 2x2 Core Modules Grid -->
+          <div style="display: flex; flex-direction: column; gap: 8px;">
+            <div style="font-family: var(--font-mono); font-size: 12px; font-weight: 700; color: var(--text-tertiary); padding-left: 2px;">
+              CORE DUAL-MODE MODULES
+            </div>
+            <div class="modules-grid">
+              <button class="module-pad-btn" onclick="switchScreen('workbench'); simulateHaptic();">
+                <div class="module-pad-top">
+                  <span class="module-idx">01</span>
+                  <span class="module-icon">⇅</span>
+                </div>
+                <div>
+                  <div class="module-name">INTERVALS</div>
+                  <div class="module-desc">Distance ID + Sing Root & Peak</div>
+                </div>
+                <div class="module-telemetry">Ear 91% · ±8c</div>
+              </button>
+
+              <button class="module-pad-btn" onclick="switchScreen('workbench'); simulateHaptic();">
+                <div class="module-pad-top">
+                  <span class="module-idx">02</span>
+                  <span class="module-icon">🎹</span>
+                </div>
+                <div>
+                  <div class="module-name">CHORDS</div>
+                  <div class="module-desc">Quality ID + Vocal Arpeggio</div>
+                </div>
+                <div class="module-telemetry">Ear 84% · ±14c</div>
+              </button>
+
+              <button class="module-pad-btn" onclick="switchScreen('workbench'); simulateHaptic();">
+                <div class="module-pad-top">
+                  <span class="module-idx">03</span>
+                  <span class="module-icon">♬</span>
+                </div>
+                <div>
+                  <div class="module-name">MELODY</div>
+                  <div class="module-desc">7-Key Dictation + Phrase Echo</div>
+                </div>
+                <div class="module-telemetry">Ear 79% · ±16c</div>
+              </button>
+
+              <button class="module-pad-btn" onclick="switchScreen('workbench'); simulateHaptic();">
+                <div class="module-pad-top">
+                  <span class="module-idx">04</span>
+                  <span class="module-icon">∿</span>
+                </div>
+                <div>
+                  <div class="module-name">NOTES</div>
+                  <div class="module-desc">Cello Drone + Scale Degree Lock</div>
+                </div>
+                <div class="module-telemetry">Ear 95% · ±6c</div>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- SCREEN 2: MATRIX SKILL TREE -->
+        <section id="view-matrix" class="screen-view">
+          <div class="nav-header">
+            <h2 class="nav-title">Skill Matrix</h2>
+            <div class="nav-badge-pill">4 MODULES</div>
+          </div>
+
+          <!-- Top Synth Modulation Plaque -->
+          <div class="obsidian-card">
+            <div class="card-caption">
+              <span>ACOUSTIC SYNTHESIZER ENGINE</span>
+              <span style="color: var(--aural-phosphor);">HARMONIC RICH</span>
+            </div>
+            <div style="display: flex; gap: 8px; margin-bottom: 10px;">
+              <button class="tactile-btn" style="flex: 1; height: 44px; font-size: 13px; color: var(--aural-phosphor); box-shadow: inset 0 0 0 1px var(--aural-phosphor);" onclick="simulateHaptic()">Warm Piano</button>
+              <button class="tactile-btn" style="flex: 1; height: 44px; font-size: 13px;" onclick="simulateHaptic()">Acoustic Guitar</button>
+              <button class="tactile-btn" style="flex: 1; height: 44px; font-size: 13px;" onclick="simulateHaptic()">Warm Synth Pad</button>
+            </div>
+            <div style="display: flex; justify-content: space-between; align-items: center; font-size: 13px;">
+              <span style="color: var(--text-secondary);">Tonic Drone:</span>
+              <span style="font-family: var(--font-mono); color: var(--pitch-lock-emerald);">Active · Cello C3</span>
+            </div>
+          </div>
+
+          <!-- Tree Nodes List -->
+          <div class="obsidian-card">
+            <div class="card-caption"><span>SKILL MASTERY PROGRESSION</span></div>
+            <div style="display: flex; flex-direction: column; gap: 12px;">
+              <div style="display: flex; align-items: center; justify-content: space-between; padding: 10px; background: var(--obsidian-elevated); border-radius: 12px;">
+                <div>
+                  <div style="font-size: 15px; font-weight: 700;">Level 1: Perfect Fifth & Octave Stability</div>
+                  <div style="font-size: 12px; color: var(--text-secondary);">Bivariate Audition & Pitch Lock</div>
+                </div>
+                <span style="font-family: var(--font-mono); font-size: 12px; color: var(--pitch-lock-emerald);">100% Mastered ✓</span>
+              </div>
+              <div style="display: flex; align-items: center; justify-content: space-between; padding: 10px; background: var(--obsidian-elevated); border-radius: 12px; border: 1px solid var(--aural-phosphor);">
+                <div>
+                  <div style="font-size: 15px; font-weight: 700; color: var(--aural-phosphor);">Level 2: Major & Minor Thirds Semitone Leap</div>
+                  <div style="font-size: 12px; color: var(--text-secondary);">Chromatic Audition & Continuous Phonation</div>
+                </div>
+                <span style="font-family: var(--font-mono); font-size: 12px; color: var(--aural-phosphor);">Active 84%</span>
+              </div>
+              <div style="display: flex; align-items: center; justify-content: space-between; padding: 10px; background: rgba(26,29,36,0.5); border-radius: 12px;">
+                <div>
+                  <div style="font-size: 15px; font-weight: 700; color: var(--text-tertiary);">Level 3: Tritone & Diminished 7th Colors</div>
+                  <div style="font-size: 12px; color: var(--text-tertiary);">Dissonance Dictation & Vocal Decomposition</div>
+                </div>
+                <span style="font-family: var(--font-mono); font-size: 12px; color: var(--text-tertiary);">Locked 🔒</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SCREEN 3: VOCAL GYM / PITCH SANDBOX -->
+        <section id="view-sandbox" class="screen-view">
+          <div class="nav-header">
+            <h2 class="nav-title">Vocal Gym</h2>
+            <div class="nav-badge-pill" style="color: var(--vocal-warmth); border-color: rgba(255,94,108,0.35); background: rgba(255,94,108,0.12);">
+              <span>●</span> MIC ACTIVE
+            </div>
+          </div>
+
+          <!-- 60FPS Pitch Canvas Well -->
+          <div class="canvas-container">
+            <canvas id="pitchCanvas"></canvas>
+            <div class="canvas-overlay-hero">
+              <span id="heroNoteDisplay" class="hero-pitch-sym">C4</span>
+              <span id="heroHzDisplay" class="hero-pitch-hz">261.6 Hz (0c Locked)</span>
+            </div>
+          </div>
+
+          <!-- Cents Deviation Gauge Bar -->
+          <div class="obsidian-card cents-gauge-card">
+            <div class="cents-ticks">
+              <span>-50c FLAT</span>
+              <span id="centsStatusLabel" style="color: var(--pitch-lock-emerald);">0c PITCH CENTER</span>
+              <span>+50c SHARP</span>
+            </div>
+            <div class="cents-track-wrap">
+              <div id="centsSafeZone" class="cents-safe-zone active-lock"></div>
+              <div id="centsNeedle" class="cents-needle locked"></div>
+            </div>
+          </div>
+
+          <!-- Transpose & Pattern Controls -->
+          <div style="display: flex; gap: 10px;">
+            <button class="tactile-btn" style="flex: 1;" onclick="nudgePitch(-1); simulateHaptic();">
+              ♭ Flat Semitone (-1)
+            </button>
+            <button class="tactile-btn" style="flex: 1;" onclick="nudgePitch(1); simulateHaptic();">
+              ♯ Sharp Semitone (+1)
+            </button>
+          </div>
+
+          <!-- Big Vocal Action CTA -->
+          <button id="sandboxMicBtn" class="tactile-btn vocal-cta" onclick="toggleVocalCapture(); simulateHaptic();">
+            Microphone Active (Tap to Pause)
+          </button>
+        </section>
+
+        <!-- SCREEN 4: ACOUSTIC PROFILE ANALYTICS -->
+        <section id="view-analytics" class="screen-view">
+          <div class="nav-header">
+            <h2 class="nav-title">Acoustic Profile</h2>
+            <div class="nav-badge-pill">DIAGNOSTIC</div>
+          </div>
+
+          <!-- Bivariate Scorecard -->
+          <div class="obsidian-card">
+            <div class="card-caption"><span>BIVARIATE ACOUSTIC SCORECARD</span></div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px;">
+              <div style="background: var(--obsidian-elevated); padding: 14px; border-radius: 14px; text-align: center;">
+                <div style="font-size: 12px; color: var(--text-secondary); margin-bottom: 4px;">Perceptual Accuracy (Ear)</div>
+                <div style="font-family: var(--font-mono); font-size: 32px; font-weight: 800; color: var(--aural-phosphor);">92%</div>
+                <div style="font-size: 11px; color: var(--text-secondary);">Mastery Perception</div>
+              </div>
+              <div style="background: var(--obsidian-elevated); padding: 14px; border-radius: 14px; text-align: center;">
+                <div style="font-size: 12px; color: var(--text-secondary); margin-bottom: 4px;">Vocal Hit Accuracy (Sing)</div>
+                <div style="font-family: var(--font-mono); font-size: 32px; font-weight: 800; color: var(--vocal-warmth);">74%</div>
+                <div style="font-size: 11px; color: var(--text-secondary);">Motor Tension Latency</div>
+              </div>
+            </div>
+            <div style="font-size: 13px; line-height: 1.4; color: var(--text-secondary); background: rgba(0,0,0,0.25); padding: 10px; border-radius: 10px;">
+              <strong style="color: var(--amber-warning);">Diagnostic Finding:</strong> Auditory perception is sharp, but vocal cord tension adjusts with latency on major 6th and minor 7th leaps, exhibiting an 18% Ear-Voice Discrepancy.
+            </div>
+          </div>
+
+          <button class="tactile-btn primary-cta" onclick="switchScreen('workbench'); simulateHaptic();">
+            Launch 5-Min Remediation Drill →
+          </button>
+        </section>
+
+        <!-- SCREEN 5: DUAL-MODE TRAINING WORKBENCH -->
+        <section id="view-workbench" class="screen-view">
+          <div class="nav-header">
+            <h2 class="nav-title">Dual-Mode Workbench</h2>
+            <div class="nav-badge-pill" id="workbenchStagePill">STAGE A: AUDIATION</div>
+          </div>
+
+          <!-- Mode Toggle Banner -->
+          <div class="dual-mode-banner">
+            <button id="earModeTab" class="dual-mode-btn active ear-mode" onclick="setWorkbenchStage('A'); simulateHaptic();">
+              Stage A: Audiation Gating (Ear)
+            </button>
+            <button id="singModeTab" class="dual-mode-btn sing-mode" onclick="setWorkbenchStage('B'); simulateHaptic();">
+              Stage B: Vocal Reproduction (Sing)
+            </button>
+          </div>
+
+          <!-- Dynamic Mode Display Area -->
+          <div id="workbenchContentCard" class="obsidian-card accent-border" style="min-height: 240px; display: flex; flex-direction: column; justify-content: space-between;">
+            <!-- Stage A Content -->
+            <div id="stageAContent" style="display: flex; flex-direction: column; gap: 14px;">
+              <div class="card-caption">
+                <span>STAGE A · AUDIATION GATING</span>
+                <span style="color: var(--aural-phosphor);">CELLO DRONE C3 ON</span>
+              </div>
+              <div style="text-align: center; padding: 18px 0;">
+                <div style="font-size: 13px; color: var(--text-secondary); margin-bottom: 6px;">Identify playback interval distance & harmonic quality</div>
+                <div style="font-size: 28px; font-weight: 800; color: var(--aural-phosphor); letter-spacing: -0.01em;">
+                  ♫ Now Playing: C3 → G3
+                </div>
+              </div>
+              <!-- 4-choice Grid (50pt touch targets) -->
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                <button class="tactile-btn" onclick="selectAnswer(this, false); simulateHaptic();">Major Third (M3)</button>
+                <button class="tactile-btn" style="border-color: var(--aural-phosphor);" onclick="selectAnswer(this, true); simulateHaptic();">Perfect Fifth (P5) ✓</button>
+                <button class="tactile-btn" onclick="selectAnswer(this, false); simulateHaptic();">Minor Seventh (m7)</button>
+                <button class="tactile-btn" onclick="selectAnswer(this, false); simulateHaptic();">Perfect Octave (P8)</button>
+              </div>
+            </div>
+
+            <!-- Stage B Content (Hidden by default) -->
+            <div id="stageBContent" style="display: none; flex-direction: column; gap: 14px;">
+              <div class="card-caption">
+                <span style="color: var(--vocal-warmth);">STAGE B · PHYSICAL VOCAL REPRODUCTION</span>
+                <span style="color: var(--pitch-lock-emerald);">HOLD 0.6s</span>
+              </div>
+              <div style="text-align: center; padding: 10px 0;">
+                <div style="font-size: 13px; color: var(--text-secondary); margin-bottom: 4px;">Sing Peak Note into Microphone (P5)</div>
+                <div style="font-family: var(--font-mono); font-size: 38px; font-weight: 800; color: var(--vocal-warmth);">
+                  G3 (196.0 Hz)
+                </div>
+              </div>
+              <!-- Real-time miniature track -->
+              <div class="cents-track-wrap">
+                <div class="cents-safe-zone active-lock"></div>
+                <div class="cents-needle locked"></div>
+              </div>
+              <button class="tactile-btn vocal-cta" onclick="finishWorkbenchTask(); simulateHaptic();">
+                Pitch Locked ✓ Complete Drill
+              </button>
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- iOS Bottom Tab Bar (Frosted Ultra-Thin Material) -->
+      <nav class="tab-bar">
+        <button class="tab-item active" onclick="switchScreen('dashboard', this); simulateHaptic();">
+          <svg viewBox="0 0 24 24"><path d="M3 12h3l3-9 6 18 3-9h3"/></svg>
+          <span>Studio</span>
+        </button>
+        <button class="tab-item" onclick="switchScreen('matrix', this); simulateHaptic();">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="3"/><circle cx="5" cy="19" r="3"/><circle cx="19" cy="19" r="3"/><path d="M12 8v4m-5 4 4-2m5 2-4-2"/></svg>
+          <span>Matrix</span>
+        </button>
+        <button class="tab-item" onclick="switchScreen('sandbox', this); simulateHaptic();">
+          <svg viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+          <span>Vocal Gym</span>
+        </button>
+        <button class="tab-item" onclick="switchScreen('analytics', this); simulateHaptic();">
+          <svg viewBox="0 0 24 24"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+          <span>Analytics</span>
+        </button>
+      </nav>
+
+      <!-- Home Indicator -->
+      <div class="home-indicator"></div>
+    </div>
+
+    <!-- Right Side Design System & Token Inspector -->
+    <aside class="inspector-pane">
+
+      <!-- Spec Card 1: Colors & Materials -->
+      <div class="spec-card">
+        <h2>
+          <span>Obsidian Deep Space Material</span>
+          <span class="spec-pill">OLED Depth</span>
+        </h2>
+        <p style="font-size: 13px; color: var(--text-secondary); line-height: 1.4; margin-bottom: 14px;">
+          Multi-tier OLED depth layering native ultra-thin frosted dark material with 0.5pt inner glow rim hairlines.
+        </p>
+        <div class="color-swatches">
+          <div class="swatch-item">
+            <div class="swatch-box" style="background: #08090C;"></div>
+            <span class="swatch-name">Void Canvas</span>
+            <span class="swatch-hex">#08090C</span>
+          </div>
+          <div class="swatch-item">
+            <div class="swatch-box" style="background: #111318;"></div>
+            <span class="swatch-name">Surface Card</span>
+            <span class="swatch-hex">#111318</span>
+          </div>
+          <div class="swatch-item">
+            <div class="swatch-box" style="background: #1A1D24;"></div>
+            <span class="swatch-name">Elevated Pad</span>
+            <span class="swatch-hex">#1A1D24</span>
+          </div>
+          <div class="swatch-item">
+            <div class="swatch-box" style="background: #242834;"></div>
+            <span class="swatch-name">Pressed Control</span>
+            <span class="swatch-hex">#242834</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Spec Card 2: Luminous Signals -->
+      <div class="spec-card">
+        <h2>
+          <span>Two-Pole Signal Accents</span>
+          <span class="spec-pill">Two-Pole</span>
+        </h2>
+        <div class="color-swatches">
+          <div class="swatch-item">
+            <div class="swatch-box" style="background: var(--aural-phosphor); box-shadow: 0 0 10px var(--aural-phosphor-glow);"></div>
+            <span class="swatch-name">Aural Phosphor</span>
+            <span class="swatch-hex">#00F5D4</span>
+          </div>
+          <div class="swatch-item">
+            <div class="swatch-box" style="background: var(--vocal-warmth); box-shadow: 0 0 10px var(--vocal-warmth-glow);"></div>
+            <span class="swatch-name">Vocal Warmth</span>
+            <span class="swatch-hex">#FF5E6C</span>
+          </div>
+          <div class="swatch-item">
+            <div class="swatch-box" style="background: var(--pitch-lock-emerald); box-shadow: 0 0 10px var(--pitch-lock-glow);"></div>
+            <span class="swatch-name">Pitch Lock Emerald</span>
+            <span class="swatch-hex">#00E575</span>
+          </div>
+          <div class="swatch-item">
+            <div class="swatch-box" style="background: var(--amber-warning);"></div>
+            <span class="swatch-name">Amber Warning</span>
+            <span class="swatch-hex">#FFB020</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Spec Card 3: Big Touch & Haptics -->
+      <div class="spec-card">
+        <h2>
+          <span>Ergonomic Tactile Pad Floor</span>
+          <span class="spec-pill">≥ 50pt Touch</span>
+        </h2>
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+          <div style="font-size: 13px; color: var(--text-secondary);">
+            Spring damping scale (0.96) and tactile haptic impact simulation:
+          </div>
+          <button class="tactile-btn" onclick="simulateHaptic();">
+            Standard 50pt Tactile Pad Button
+          </button>
+          <button class="tactile-btn primary-cta" onclick="simulateHaptic();">
+            Primary 54pt Workout CTA (Luminous Glow)
+          </button>
+        </div>
+      </div>
+
+      <!-- Spec Card 4: Live Audio / Pitch Interactive Tuner -->
+      <div class="spec-card">
+        <h2>
+          <span>Acoustic Cents Deviation Tuner</span>
+          <span class="spec-pill">Interactive</span>
+        </h2>
+        <div class="interactive-slider-row">
+          <label>Cents Deviation:</label>
+          <input type="range" min="-50" max="50" value="0" id="centsSlider" oninput="handleCentsSlider(this.value)">
+          <span id="sliderCentsVal" style="font-family: var(--font-mono); font-size: 13px; color: var(--aural-phosphor); width: 44px;">0c</span>
+        </div>
+        <div style="font-size: 12px; color: var(--text-secondary); margin-top: 8px;">
+          Drag slider to preview needle motion, safe zone glow, and Pitch Lock Emerald transition.
+        </div>
+      </div>
+
+    </aside>
+
+  </main>
+
+  <script>
+    // Audio Context for Web Haptic / Click simulation
+    let audioCtx = null;
+    function simulateHaptic() {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(140, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(40, audioCtx.currentTime + 0.04);
+        gain.gain.setValueAtTime(0.35, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.04);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.05);
+      } catch (e) {}
+    }
+
+    // Screen Switching Logic
+    function switchScreen(screenId, btnEl) {
+      document.querySelectorAll('.screen-view').forEach(v => v.classList.remove('active'));
+      const targetView = document.getElementById('view-' + screenId);
+      if (targetView) targetView.classList.add('active');
+
+      // Update Header Tab Buttons
+      document.querySelectorAll('.screen-tab-btn').forEach(btn => btn.classList.remove('active'));
+      if (btnEl && btnEl.classList.contains('screen-tab-btn')) {
+        btnEl.classList.add('active');
+      }
+
+      // Update Bottom Tab Bar
+      document.querySelectorAll('.tab-item').forEach(item => item.classList.remove('active'));
+      const bottomIdxMap = { 'dashboard': 0, 'matrix': 1, 'sandbox': 2, 'analytics': 3 };
+      if (bottomIdxMap[screenId] !== undefined) {
+        const bottomBtns = document.querySelectorAll('.tab-bar .tab-item');
+        if (bottomBtns[bottomIdxMap[screenId]]) {
+          bottomBtns[bottomIdxMap[screenId]].classList.add('active');
+        }
+      }
+    }
+
+    // 60FPS Pitch Canvas Simulation
+    const canvas = document.getElementById('pitchCanvas');
+    const ctx = canvas.getContext('2d');
+    let width, height;
+    function resizeCanvas() {
+      if (!canvas) return;
+      width = canvas.parentElement.clientWidth;
+      height = canvas.parentElement.clientHeight;
+      canvas.width = width * window.devicePixelRatio;
+      canvas.height = height * window.devicePixelRatio;
+      ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    let frameCount = 0;
+    const historyPoints = [];
+    const maxHistory = 110;
+
+    function renderPitchLoop() {
+      frameCount++;
+      ctx.clearRect(0, 0, width, height);
+
+      // Draw Subdued Semitone Horizontal Grids
+      const semitones = [
+        { label: 'E4', y: height * 0.22 },
+        { label: 'D4', y: height * 0.42 },
+        { label: 'C4', y: height * 0.62 },
+        { label: 'B3', y: height * 0.82 }
+      ];
+
+      ctx.font = '10px "SF Mono", monospace';
+      ctx.fillStyle = '#565C6A';
+      semitones.forEach(st => {
+        ctx.beginPath();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.06)';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([4, 4]);
+        ctx.moveTo(38, st.y);
+        ctx.lineTo(width, st.y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillText(st.label, 8, st.y + 3);
+      });
+
+      // Target Pitch Rail (C4 Target Zone in Aural Phosphor)
+      const targetY = height * 0.62;
+      ctx.fillStyle = 'rgba(0, 245, 212, 0.12)';
+      ctx.fillRect(38, targetY - 14, width - 38, 28);
+      ctx.strokeStyle = 'rgba(0, 245, 212, 0.65)';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(38, targetY - 14, width - 38, 28);
+
+      // Generate simulated 60FPS vocal fundamental frequency
+      const noise = (Math.sin(frameCount * 0.08) * 4) + (Math.sin(frameCount * 0.17) * 2);
+      const currentY = targetY + noise;
+      historyPoints.push(currentY);
+      if (historyPoints.length > maxHistory) historyPoints.shift();
+
+      // Draw Smoothed Vocal Trace Spline (Vocal Warmth)
+      if (historyPoints.length > 2) {
+        ctx.beginPath();
+        ctx.strokeStyle = '#FF5E6C';
+        ctx.lineWidth = 3;
+        ctx.lineCap = 'round';
+        ctx.shadowColor = '#FF5E6C';
+        ctx.shadowBlur = 10;
+
+        const startX = 42;
+        const stepX = (width - 50) / maxHistory;
+
+        ctx.moveTo(startX, historyPoints[0]);
+        for (let i = 1; i < historyPoints.length; i++) {
+          const x = startX + i * stepX;
+          ctx.lineTo(x, historyPoints[i]);
+        }
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+
+        // Glowing Particle Head
+        const lastIdx = historyPoints.length - 1;
+        const headX = startX + lastIdx * stepX;
+        const headY = historyPoints[lastIdx];
+
+        ctx.beginPath();
+        ctx.arc(headX, headY, 5, 0, Math.PI * 2);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.shadowColor = '#FF5E6C';
+        ctx.shadowBlur = 12;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      }
+
+      requestAnimationFrame(renderPitchLoop);
+    }
+    requestAnimationFrame(renderPitchLoop);
+
+    // Interactive Pitch Transpose
+    let currentSemitone = 60; // C4
+    const noteNames = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+    function nudgePitch(delta) {
+      currentSemitone += delta;
+      const noteName = noteNames[currentSemitone % 12] + Math.floor(currentSemitone / 12 - 1);
+      const freq = 440 * Math.pow(2, (currentSemitone - 69) / 12);
+      document.getElementById('heroNoteDisplay').innerText = noteName;
+      document.getElementById('heroHzDisplay').innerText = freq.toFixed(1) + " Hz (0c Locked)";
+    }
+
+    // Cents Deviation Slider Interaction
+    function handleCentsSlider(val) {
+      const cents = parseInt(val, 10);
+      document.getElementById('sliderCentsVal').innerText = (cents > 0 ? '+' : '') + cents + 'c';
+
+      const needle = document.getElementById('centsNeedle');
+      const safeZone = document.getElementById('centsSafeZone');
+      const statusLabel = document.getElementById('centsStatusLabel');
+
+      // 50% center, map -50c..+50c to 15%..85%
+      const leftPercent = 50 + (cents / 50) * 35;
+      needle.style.left = leftPercent + '%';
+
+      if (Math.abs(cents) <= 15) {
+        needle.className = 'cents-needle locked';
+        safeZone.className = 'cents-safe-zone active-lock';
+        statusLabel.style.color = 'var(--pitch-lock-emerald)';
+        statusLabel.innerText = (cents > 0 ? '+' : '') + cents + 'c LOCKED ✓';
+      } else {
+        needle.className = 'cents-needle deviating';
+        safeZone.className = 'cents-safe-zone';
+        statusLabel.style.color = 'var(--vocal-warmth)';
+        statusLabel.innerText = (cents > 0 ? '+' : '') + cents + 'c ADJUSTING';
+      }
+    }
+
+    // Dual-Mode Training Workbench Toggle
+    function setWorkbenchStage(stage) {
+      const earTab = document.getElementById('earModeTab');
+      const singTab = document.getElementById('singModeTab');
+      const stageA = document.getElementById('stageAContent');
+      const stageB = document.getElementById('stageBContent');
+      const pill = document.getElementById('workbenchStagePill');
+      const card = document.getElementById('workbenchContentCard');
+
+      if (stage === 'A') {
+        earTab.className = 'dual-mode-btn active ear-mode';
+        singTab.className = 'dual-mode-btn sing-mode';
+        stageA.style.display = 'flex';
+        stageB.style.display = 'none';
+        pill.innerText = 'STAGE A: AUDIATION';
+        pill.style.color = 'var(--aural-phosphor)';
+        pill.style.borderColor = 'rgba(0, 245, 212, 0.35)';
+        card.style.boxShadow = 'inset 0 0 0 0.5px var(--border-phosphor-glow), 0 6px 20px rgba(0, 245, 212, 0.08)';
+      } else {
+        earTab.className = 'dual-mode-btn ear-mode';
+        singTab.className = 'dual-mode-btn active sing-mode';
+        stageA.style.display = 'none';
+        stageB.style.display = 'flex';
+        pill.innerText = 'STAGE B: VOCAL REPRODUCTION';
+        pill.style.color = 'var(--vocal-warmth)';
+        pill.style.borderColor = 'rgba(255, 94, 108, 0.35)';
+        card.style.boxShadow = 'inset 0 0 0 0.5px var(--border-coral-glow), 0 6px 20px rgba(255, 94, 108, 0.08)';
+      }
+    }
+
+    function selectAnswer(btn, isCorrect) {
+      if (isCorrect) {
+        btn.style.background = 'var(--pitch-lock-emerald)';
+        btn.style.color = '#000';
+        setTimeout(() => {
+          setWorkbenchStage('B');
+        }, 400);
+      } else {
+        btn.style.background = 'var(--crimson-alert)';
+        setTimeout(() => {
+          btn.style.background = 'var(--obsidian-elevated)';
+        }, 500);
+      }
+    }
+
+    function finishWorkbenchTask() {
+      alert('Pitch target held within ±15 cents for 0.6s. Drill Completed!');
+      setWorkbenchStage('A');
+    }
+
+    let isMicActive = true;
+    function toggleVocalCapture() {
+      isMicActive = !isMicActive;
+      const btn = document.getElementById('sandboxMicBtn');
+      if (isMicActive) {
+        btn.innerText = 'Microphone Active (Tap to Pause)';
+        btn.className = 'tactile-btn vocal-cta';
+      } else {
+        btn.innerText = 'Microphone Paused (Tap to Resume)';
+        btn.className = 'tactile-btn';
+      }
+    }
+  </script>
+</body>
+</html>

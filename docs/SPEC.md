@@ -1,130 +1,137 @@
-# Specification: AuralVocal Studio Acoustic Workstation
+# Specification: AuralVocal Studio — Obsidian Deep Space Workstation
 
 ## Problem Statement
 
-Musicians, singers, and ear-training students struggle with the disconnect between auditory comprehension and vocal motor execution. Existing mobile applications treat ear training as passive multiple-choice quizzes and vocal pitch training as isolated visual tuners. This disjointed approach fails to develop "Audiation" (the internal mental reconstruction of pitch before physical phonation), resulting in students who can recognize musical intervals or chords on paper or by ear but cannot accurately reproduce them with their vocal cords. Furthermore, past attempts to stitch these tools together have triggered Apple App Store Guideline 4.3 (Spam/Template) and 4.2 (Minimum Functionality) rejections due to generic SwiftUI templates, identical bundled audio slices, and superficial tab-bar mashups.
+Musicians, singers, and ear-training students face a fundamental disconnect between auditory comprehension (hearing) and vocal motor reproduction (singing). Traditional mobile solutions segregate these two halves of the musical loop: generic ear-training apps provide passive multiple-choice quizzes, while standalone vocal tuner apps provide pitch meters without auditory context. This separation prevents students from developing "Audiation" — the cognitive ability to mentally hear, anticipate, and lock onto pitch before physical vocalization. 
+
+Furthermore, earlier mobile implementations relied on flat skeuomorphic hardware visuals (unblurred metallic bezels, decorative corner screws) that caused visual clutter, and undersized touch controls that caused frequent mis-taps when vocalists practiced standing up or placed their iPhone on a music stand. Finally, mixed-language prototypes failed App Store review guidelines for US paid release and created terminological confusion between cognitive hearing and vocal motor performance.
 
 ## Solution
 
-AuralVocal Studio is a unified, professional-grade acoustic workstation (DAW and Teenage Engineering/Moog hardware rack aesthetic) built with 100% programmatic UIKit and real-time algorithmic harmonic synthesis. It establishes a closed-loop pedagogical workflow: **Listen (Ear Recognition) → Internalize (Audiation) → Sing (Vocal Reproduction)**. 
+AuralVocal Studio (AVS) is a unified acoustic workstation combining perceptual ear training and physical vocal motor reproduction into a closed-loop pedagogical workflow: **Listen (Ear Recognition) → Internalize (Audiation Gating) → Sing (Vocal Reproduction)**.
 
-Every drill in the application is dynamically bounded by the user's physically calibrated vocal range (e.g. $A_2 - E_4$), ensuring that every musical element heard can be physically sung. In a single seamless workbench, users identify auditory elements in Stage A and immediately reproduce them without melodic prompts into the microphone in Stage B, guided by a 60FPS real-time pitch trace and instantaneous cents-deviation gauge. Historical telemetry quantifies the "Ear-Voice Discrepancy Index" to deliver targeted remediation.
+The application is built on the **Obsidian Deep Space OLED** design system, combining deep multi-tier OLED grays (`#08090C` Void, `#111318` Surface, `#1A1D24` Elevated, `#242834` Pressed) with native iOS ultra-thin frosted material (`UIBlurEffect(style: .systemUltraThinMaterialDark)`), 0.5pt white inner glow hairlines, and a strict two-pole chromatic signal system: **Aural Phosphor** (`#00F5D4`) for auditory perception and **Vocal Warmth** (`#FF5E6C`) for physical singing reproduction.
+
+Every drill in the application is dynamically bounded by the user's calibrated **Adaptive Physiological Range** (e.g. $A_2 - E_4$), guaranteeing that no musical note is generated beyond the user's physical comfort. In the **Dual-Mode Workbench**, the user first identifies auditory intervals or chords in Stage A (`Audiation Gating`); once verified, Stage B unlocks, prompting the user to vocalize into the microphone. A target lock is achieved only when the user's vocal pitch stabilizes within $\pm 35$ cents of the target for at least 0.6 seconds, illuminating **Pitch Lock Emerald** (`#00E575`). All interactive controls adhere to a strict **Tactile Pad Floor** ($\ge 50\text{pt}$ height, $54\text{pt}$ primary CTAs), and all in-app UI copy is 100% English.
 
 ---
 
 ## User Stories
 
-### 1. Onboarding & Acoustic Range Calibration
-1. As a new user, I want the app to measure ambient room noise for 2 seconds, so that I am notified if my environment is too noisy for accurate pitch detection.
-2. As a new user, I want to skip the onboarding acoustic calibration with a single tap, so that I can immediately explore the app with sensible baritone defaults ($C_3 - G_4$).
-3. As a singer, I want to sing a relaxed low "Ah" and have the engine automatically detect and lock my lowest comfortable pitch after holding steady for 1.5 seconds, so that subsequent drills never generate notes below my physical chest voice.
-4. As a singer, I want to play a reference guide tone ($C_3$) during lowest-pitch calibration, so that I have an acoustic pitch reference if I am unsure where to start.
-5. As a singer, I want to sing a comfortable high "Ah" and have the engine lock my highest pitch after holding steady for 1.5 seconds, so that drills never force me into vocal strain.
-6. As a user who completed calibration, I want to see a summarized acoustic profile card detailing my vocal classification, semitone range span, and calibrated pitch boundary, so that I understand how the app customized itself for my voice.
-7. As a user, I want my acoustic profile saved in local storage, so that my calibration persists across app restarts without requiring login.
+### 1. In-App English UI & Accessibility
+1. As an English-speaking vocalist, I want all navigation tabs, buttons, step descriptions, and telemetry metrics written strictly in English, so that the interface feels professional and consistent with digital audio workstations.
+2. As a singer practicing in low-light studio conditions, I want an Obsidian OLED background with high typographic contrast (> 15:1), so that I can read all note names and telemetry without eye strain.
+3. As a user holding my device at arm's length or placing it on a music stand, I want every interactive button to be at least 50pt tall with a minimum 10pt gutter, so that I never mis-tap while holding an acoustic singing posture.
+4. As a user tapping any control, I want subtle Spring scale damping (0.96) and light-to-medium physical haptics, so that I receive immediate tactile confirmation of touch input.
 
-### 2. Studio Dashboard (Tab 1)
-8. As a user, I want to see my current vocal range boundary and Ear-Voice Sync percentage prominently on the dashboard header, so that I know my vocal status at a glance.
-9. As a user whose voice has expanded, I want a "Recalibrate" button on the dashboard header, so that I can re-run vocal boundary calibration at any time.
-10. As a daily training student, I want a structured 10-minute daily routine card with 3 sequential steps (Warm-Up, Interval Match, Melody Sight-Singing), so that I don't have to plan what to practice.
-11. As a user resuming practice, I want to tap "Continue Daily Routine" to immediately launch the next pending routine exercise.
-12. As a user wanting targeted practice, I want 4 dedicated hardware pad buttons on the dashboard for Intervals, Chords, Melody, and Notes, so that I can jump directly into any drill category.
+### 2. Daily Studio Dashboard
+5. As a daily training student, I want to see my calibrated vocal range and Ear-Voice Discrepancy Index on the top telemetry plaque, so that I understand my baseline vocal capability.
+6. As a student with expanding range, I want a 50pt "Recalibrate" button on the dashboard, so that I can easily re-run vocal boundary calibration.
+7. As a busy singer, I want a structured 10-minute daily routine card with 3 sequential steps (01. Vocal Warm-Up, 02. Interval Construction, 03. Melodic Solfège), so that I have a clear, friction-free daily workout.
+8. As a student resuming practice, I want a 54pt primary CTA labeled "Continue Daily Workout →", so that I can launch my next pending exercise with a single tap.
+9. As a vocalist desiring targeted drills, I want four dedicated 100pt launcher pads for Intervals, Chords, Melody, and Notes, so that I can jump directly into specific acoustic modalities.
 
-### 3. Core Dual-Mode Session Workbench (`AuralVocalSessionVC`)
-13. As an ear-training student, I want to hear an interval, chord, melody, or scale degree played through high-quality algorithmic synthesis without static sample loading latency.
-14. As a user in Stage A (Ear Recognition), I want to see cyan target pitch rail placeholders on an oscilloscope well, so that I can anticipate the pitch contour.
-15. As a user in Stage A, I want a "Replay Audio" button, so that I can re-listen to the prompt as many times as needed.
-16. As a user practicing relative pitch, I want a "Cello Drone" toggle button that plays a continuous low pedal note in the key of the current exercise, so that I have a persistent harmonic reference.
-17. As a user identifying intervals or chords, I want a 2x2 tactile hardware pad matrix to select my answer, with immediate visual and haptic feedback on correct or incorrect choices.
-18. As a user transcribing melodies, I want an interactive 7-key solfège piano keyboard (1 Do to 7 Ti) and dictation slot boxes, so that I can transcribe notes sequentially.
-19. As a user who successfully completes Stage A, I want the workbench to automatically transition to Stage B with an 0.8-second smooth visual countdown, so that my mental hearing (Audiation) is not interrupted.
-20. As a singer entering Stage B (Vocal Reproduction), I want the system to mute microphone analysis during any reference tone cue, so that phone loudspeaker bleed never falsely triggers pitch validation.
-21. As a singer vocalizing into the microphone, I want to see my pitch tracked as a fluid coral trace on the 60FPS oscilloscope canvas, so that I have instant visual feedback on my voice pitch.
-22. As a singer vocalizing, I want to see an instantaneous cents gauge showing whether my pitch is sharp, flat, or within the $\pm 35$ cents green safe zone.
-23. As a singer holding a target pitch in tune for the required duration, I want the target block on the oscilloscope canvas to lock and burst into emerald green with success haptic feedback, so that I feel immediate physical satisfaction.
-24. As a user who finishes all target notes in Stage B, I want the drill to record my ear accuracy, vocal hit accuracy, and cents error into persistent telemetry, and automatically load the next exercise.
+### 3. Skill Matrix & Acoustic Synthesizer Progression
+10. As a music student, I want to see a progressive skill topology tree displaying mastered, active, and locked levels, so that I understand my pedagogical progression.
+11. As a singer working with harmonic overtones, I want to switch synthesis timbres between Warm Piano, Acoustic Guitar, and Warm Synth Pad, so that I can train my ear across different acoustic textures.
+12. As a student practicing relative pitch and scale degrees, I want a continuous Cello Tonic Drone pedal note sounding in the exercise key, so that I always have an anchor to the tonal center.
 
-### 4. Specialized Module Modalities
-25. As a singer practicing Intervals ("Bridge the Gap"), I want to hear the root note once, sing the root note, and then leap to the upper interval note without hearing it first, so that my vocal cords learn the physical sensation of interval distance.
-26. As a singer practicing Chords ("Vocal Arpeggio"), I want to hear a block chord in Stage A, and then sing each constituent chord tone (1-3-5 or 1-3-5-7) sequentially in Stage B, so that I internalize chord harmony.
-27. As a singer practicing Melody ("Echo Mode"), I want to transcribe a 4-note motif in Stage A, and then sing the complete 4-note phrase in tempo with metronome guidance in Stage B.
-28. As a singer practicing Notes, I want to identify a single scale degree against a continuous cello drone in Stage A, and sing the pitch directly over the drone in Stage B.
+### 4. Vocal Gym & 60FPS Pitch Sandbox
+13. As a vocalist warming up my vocal cords, I want a fluid 60FPS pitch trace rendered in Vocal Warmth coral on a dark canvas, so that I can visualize my vocal glide in real time.
+14. As a singer checking my pitch accuracy, I want an instantaneous cents deviation gauge bar showing flat/sharp variance and illuminating Pitch Lock Emerald when within safe tolerance, so that I can correct pitch instantly.
+15. As a vocal student adjusting exercises to my comfort zone, I want semitone transpose buttons (Flat -1 / Sharp +1) with $\ge 50\text{pt}$ touch targets, so that I can shift exercises up or down on demand.
+16. As a user practicing freely, I want a prominent microphone toggle button with explicit status ("Microphone Active (Tap to Pause)"), so that I control when audio analysis is active.
 
-### 5. Listen & Sing Matrix (Tab 2)
-29. As a learner, I want a segmented tab bar switching between the 4 categories to view progressive skill tree nodes, so that I understand my learning trajectory.
-30. As a learner, I want clear node statuses (Passed with sync percentage, Active with launch button, Locked with unlock criteria), so that I know exactly what to unlock next.
+### 5. Acoustic Profile & Discrepancy Analytics
+17. As a serious singer, I want a bivariate scorecard showing my Perceptual Accuracy (Ear %) alongside my Vocal Hit Accuracy (Sing %), so that I can objectively diagnose whether my mistakes come from auditory recognition or vocal motor control.
+18. As a student reviewing progress, I want automated diagnostic telemetry findings detailing specific weak intervals (e.g. minor 7th leap latency), so that I know exactly what needs practice.
+19. As a student with identified weaknesses, I want a single-tap "Launch 5-Min Remediation Drill →" button, so that the app automatically generates a custom workout targeting my weakest intervals.
 
-### 6. Vocal Pitch Sandbox / Gym (Tab 3)
-31. As a vocalist warming up, I want a dedicated vocal gym screen with semitone transpose buttons (Flat / Sharp) and a 5-tone siren scale (1-2-3-4-5-4-3-2-1), so that I can warm up freely.
-32. As a vocalist warming up, I want a "Play Piano Accompaniment" button to hear guide notes, and a "Start Pitch Tracking" toggle to watch my voice follow the exercise scale.
-
-### 7. Acoustic Profile & Telemetry (Tab 4)
-33. As an analytical student, I want to view an "Ear vs. Voice Discrepancy Matrix" displaying my perceptual ear accuracy alongside my vocal first-try hit accuracy and average cents error for specific intervals and chords, so that I can see whether my weakness is auditory or motor.
-34. As a student with identified weaknesses, I want a single-tap "Launch 5-Min Target Discrepancy Drill" button, so that the app immediately generates a custom session focusing on my worst-performing items.
+### 6. Dual-Mode Workbench & Audiation Gating
+20. As an ear-training student in Stage A (Audiation Gating), I want to listen to a synthesized interval or chord and choose from a 4-pad selector, with vocal microphone analysis completely muted to eliminate audio feedback.
+21. As a student in Stage A, I want Stage B to remain locked until I correctly identify the interval, so that I never vocalize without auditory comprehension.
+22. As a singer entering Stage B (Physical Vocal Reproduction), I want the prompt to display the target peak note and frequency, so that I know exactly which note to vocalize.
+23. As a singer sustaining a note into the microphone, I want the system to require holding the pitch within $\pm 35$ cents for at least 0.6 seconds before locking, so that accidental fleeting vocal glides do not trigger false completion.
+24. As a singer who locks the target note, I want immediate Pitch Lock Emerald illumination and success haptic feedback, so that I feel confident in my motor vocal reproduction.
 
 ---
 
 ## Implementation Decisions
 
-1. **Framework & Architecture**:
-   - 100% Programmatic UIKit (`UIViewController`, `NSLayoutConstraint`, `CAShapeLayer`, `CADisplayLink`).
-   - Zero SwiftUI types or runtime metadata in Mach-O binary.
-   - Zero Storyboards or XIB files (except standard launch screen).
-2. **Audio Engine Architecture**:
-   - Built entirely on `AVAudioEngine` and `Accelerate (vDSP)`.
-   - Zero static `.wav` / `.mp3` audio slices in the app bundle.
-   - Algorithmic additive synthesis with ADSR envelopes supporting 3 timbres (Warm Electric Piano, Acoustic Guitar, Warm Synth Pad) and continuous Cello Tonic Drone.
-   - NSDF (Normalized Square Difference Function) pitch detection with 5-frame running median filtering, unvoiced threshold gating ($\ge 0.62$ correlation), and RMS silence cutoff ($-43\text{ dB}$).
-   - Hardware anti-feedback muting: input tap buffer processing is suspended whenever audio is playing through the device output.
-3. **Adaptive Physiological Range Constraint**:
-   - Global出题引擎 dynamically bounds all root notes and intervals within $lowMidi$ and $highMidi$.
-   - Automatic octave folding protection applied if chord arpeggio exceeds user boundary.
-4. **Data Persistence**:
-   - App Support JSON files (`avs_vocal_profile_archive.json` and `avs_ear_voice_telemetry.json`).
-   - Replaces `UserDefaults` to isolate data containers and eliminate App Store review flags.
-5. **Localization & Styling**:
-   - 100% English user-facing UI labels, status text, and buttons adhering to the Teenage Engineering / Moog DAW hardware rack aesthetic (`UI_DESIGN_SPEC_EN.md`).
-   - High-contrast Dark Studio palette (`#0B0D14` void background, `#131722` rack chassis, `#00F2FE` cyan, `#FF5E62` coral, `#00E676` emerald).
-   - Monospaced numerical fonts on high-frequency telemetric labels to prevent layout jitter.
+1. **Architecture & Frameworks**:
+   - 100% programmatic UIKit (`UIViewController`, `NSLayoutConstraint`, `CAShapeLayer`, `CADisplayLink`). Zero SwiftUI runtime dependencies or Storyboards/XIBs.
+   - Algorithmic additive synthesis with ADSR envelopes in `AVAudioEngine` and `Accelerate (vDSP)`. Zero static audio files (.wav/.mp3) bundled.
+
+2. **Obsidian Deep Space OLED Visual Tokens**:
+   - `obsidianVoid`: `#08090C` (root canvas).
+   - `obsidianSurface`: `#111318` + `UIBlurEffect(style: .systemUltraThinMaterialDark)` (frosted cards & headers).
+   - `obsidianElevated`: `#1A1D24` (resting tactile pads).
+   - `obsidianPressed`: `#242834` (depressed tactile pads).
+   - Inner glow rim: `0.5pt` stroke of `rgba(255, 255, 255, 0.08)`.
+   - Continuous corner radii: `16pt` for major cards, `14pt` for pads, `25pt` for pills.
+   - Complete removal of skeuomorphic corner screws and unblurred metallic chassis bezels.
+
+3. **Two-Pole Acoustic Signal Accents**:
+   - `auralPhosphor`: `#00F5D4` (auditory perception pole, reference tones, ear accuracy).
+   - `vocalWarmth`: `#FF5E6C` (vocal motor pole, real-time pitch trace, vocal prompts).
+   - `pitchLockEmerald`: `#00E575` (acoustic target lock when sustained $\ge 0.6\text{s}$ within $\pm 35$ cents).
+   - `amberWarning`: `#FFB020` (room noise or boundary alert).
+   - `crimsonAlert`: `#FF3B30` (severe pitch deviation or clipping).
+
+4. **Tactile Pad Floor & Ergonomics**:
+   - Minimum height floor of **50pt** on all interactive pads, answer tiles, and transpose buttons.
+   - Primary workout action CTAs fixed at **54pt** height with luminous glow.
+   - Minimum 10pt spacing between adjacent touch targets.
+   - `UIImpactFeedbackGenerator(style: .medium)` and Spring damping scale (`0.96`) on button press.
+
+5. **Pure English Localization**:
+   - 100% of user-facing UI labels, navigation titles, button text, and telemetry captions in pure English.
+   - Screen naming: `Daily Studio`, `Skill Matrix`, `Vocal Gym`, `Acoustic Profile`, `Dual-Mode Workbench`.
+
+6. **Audiation Gating & Closed Loop State Machine**:
+   - State transition: `Stage A (Audiation Gating)` $\to$ `Verification` $\to$ `Stage B (Vocal Reproduction)` $\to$ `Hold 0.6s Pitch Lock` $\to$ `Telemetric Persistence`.
+   - Microphone buffer tap is inactive during Stage A reference tone playback (Anti-Feedback Muting).
 
 ---
 
 ## Testing Decisions
 
-### What makes a good test in this project
-- Test external domain behavior, acoustic mathematical invariants, and state transition logic; do NOT test internal UI layout implementation details or private view properties.
+### What makes a good test
+Tests must verify external behavioral contracts, state transitions, mathematical invariants, and ergonomic layout thresholds. Tests must NOT verify private view hierarchy details or exact layout frame pixels.
 
 ### Modules & Seams to be tested
-1. **Acoustic Math & Frequency Conversion Seam**:
-   - Verify MIDI-to-frequency formula: A4 (69) = 440.0 Hz, C4 (60) = 261.63 Hz.
-   - Verify frequency-to-snapshot analysis: exact cents deviation calculation and note name formatting.
-   - Verify vocal classification boundaries (Bass, Baritone, Tenor/Alto, Soprano).
-2. **Persistence Archive Seam**:
-   - Verify atomic read/write of `UserAcousticProfile` and `AvsItemDiscrepancyRecord`.
-   - Verify fallback defaults when archive files are absent.
-   - Verify telemetry running average update logic for cents error and hit rates.
-3. **Audio Synthesis & Buffer Mathematics Seam**:
-   - Verify algorithmic waveform synthesis yields bounded float amplitudes in $[-1.0, 1.0]$.
-   - Verify anti-feedback muting flag transitions before and after sequence playback.
-4. **Adaptive Range Drill Generation Seam**:
-   - Verify that all generated target MIDI sequences for Intervals, Chords, Melody, and Notes strictly satisfy:
-     $\min(targetMidiSequence) \ge userProfile.lowestMidi$ and $\max(targetMidiSequence) \le userProfile.highestMidi$.
-5. **Dual-Mode Session State Transition Seam**:
-   - Verify state progression: Stage A (Ear) $\to$ Stage B (Vocal) $\to$ Stage C (Complete) $\to$ Next Drill.
-   - Verify that incorrect answer in Stage A flags `earFirstTrySuccess = false` and keeps user in Stage A.
+1. **Design System & Ergonomics Seam**:
+   - Verify that all primary buttons conform to `height >= 50pt` and CTAs to `height >= 54pt`.
+   - Verify color contrast ratio of `textPrimary` against `obsidianVoid` exceeds 15:1 (WCAG AAA).
+2. **Audiation Gating State Machine Seam**:
+   - Verify that Stage B cannot be entered when Stage A answer is incorrect.
+   - Verify anti-feedback muting: microphone buffer analysis is suspended during reference tone audio playback.
+3. **0.6-Second Pitch Lock Convergence Seam**:
+   - Verify that pitch deviation within $\pm 35$ cents held for $< 0.6\text{s}$ does NOT transition to `pitchLockEmerald`.
+   - Verify that pitch deviation sustained for $\ge 0.6\text{s}$ within tolerance triggers the locked state and updates discrepancy telemetry.
+4. **Adaptive Range Generator Seam**:
+   - Verify that generated drill frequencies are strictly bounded: $\min(drillNotes) \ge userProfile.lowestMidi$ and $\max(drillNotes) \le userProfile.highestMidi$.
+5. **Persistence Archive Seam**:
+   - Verify atomic read/write of `UserAcousticProfile` and `AvsItemDiscrepancyRecord` without data loss or corruption.
+
+### Prior Art
+- Unit tests in `Tests/` verifying MIDI-to-frequency conversions and mathematical autocorrelation.
 
 ---
 
 ## Out of Scope
 
-1. Cloud sync, user accounts, and remote database backends (strictly local offline workstation).
-2. CoreMIDI external hardware controllers / Bluetooth MIDI keyboard connectivity.
-3. Polyphonic vocal cord pitch detection (human vocal input is assumed monophonic).
-4. Audio recording export or sharing (privacy-first: audio buffers are analyzed in RAM and immediately discarded).
+1. Server-side cloud sync, user accounts, and social leaderboards (privacy-first offline acoustic workstation).
+2. Polyphonic multi-voice detection (vocal capture is monophonic).
+3. MIDI hardware controller integration via CoreMIDI.
+4. Permanent audio recording export to file storage.
 
 ---
 
 ## Further Notes
 
-- Architecture Decision Records are maintained under `docs/adr/` (see `0001-programmatic-uikit-and-algorithmic-synthesis.md`).
-- Canonical domain vocabulary is maintained under `GLOSSARY.md`.
+- Architecture Decision Records:
+  - `docs/adr/0001-programmatic-uikit-and-algorithmic-synthesis.md`
+  - `docs/adr/0002-obsidian-deep-space-design-system.md`
+- Domain vocabulary is maintained in `GLOSSARY.md`.
+- Visual prototype reference is maintained in `design_preview.html`.
