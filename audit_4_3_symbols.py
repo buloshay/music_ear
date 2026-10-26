@@ -4,6 +4,7 @@ AuralVocal Studio - Anti-4.3 Codebase & Binary Audit Tool
 Checks:
 1. Zero SwiftUI references or legacy high-risk identifiers in .swift source files.
 2. Zero bundled static audio files (.wav, .mp3) in the bundle, assets, or project tree.
+3. Zero Chinese / non-ASCII localized characters in user-facing source and resource files.
 """
 
 import os
@@ -18,12 +19,15 @@ LEGACY_FORBIDDEN_IDENTIFIERS = [
 
 FORBIDDEN_AUDIO_EXTENSIONS = [".wav", ".mp3"]
 
+CHINESE_CHAR_PATTERN = re.compile(r"[\u4e00-\u9fff]")
+
 IGNORED_DIRS = {".git", ".worktrees", "DerivedData", "build", ".build"}
 
 def audit_project_directory(root_dir="."):
     risk_count = 0
     scanned_swift_files = 0
     scanned_total_files = 0
+    scanned_chinese_files = 0
 
     # 1. Audit .swift source files and check for static audio assets
     for subdir, dirs, files in os.walk(root_dir):
@@ -33,6 +37,7 @@ def audit_project_directory(root_dir="."):
         for file in files:
             scanned_total_files += 1
             filepath = os.path.join(subdir, file)
+            relpath = os.path.relpath(filepath, root_dir)
             _, ext = os.path.splitext(file.lower())
 
             # Check for static audio files (.wav, .mp3)
@@ -54,10 +59,24 @@ def audit_project_directory(root_dir="."):
                     print(f"[⚠️ 读取错误] 无法读取文件 {filepath}: {e}")
                     risk_count += 1
 
-    print(f"--- 审计统计: 扫描了 {scanned_swift_files} 个 Swift 文件，共 {scanned_total_files} 个文件 ---")
+            # Check for non-ASCII Chinese characters in app source and resource files
+            is_app_source = any(relpath.startswith(prefix) for prefix in ["AuralVocalStudio/Sources", "AuralVocalStudio/Resources"])
+            if is_app_source and (ext in [".swift", ".plist", ".json", ".storyboard", ".strings"]):
+                scanned_chinese_files += 1
+                try:
+                    with open(filepath, "r", encoding="utf-8", errors="ignore") as f:
+                        for line_no, line in enumerate(f, 1):
+                            if CHINESE_CHAR_PATTERN.search(line):
+                                print(f"[🚨 4.3 / 本地化警报] {filepath}:{line_no} 发现中文字符: {line.strip()}")
+                                risk_count += 1
+                except Exception as e:
+                    print(f"[⚠️ 读取错误] 无法检查文件中的中文字符 {filepath}: {e}")
+                    risk_count += 1
+
+    print(f"--- 审计统计: 扫描了 {scanned_swift_files} 个 Swift 文件，检查了 {scanned_chinese_files} 个源码资源文件，共 {scanned_total_files} 个文件 ---")
 
     if risk_count == 0:
-        print("[✓ 审计通过] / [✓ Audit Passed] 工程中未检测到任何 SwiftUI 依赖、旧版高危类名或静态音频文件！")
+        print("[✓ 审计通过] / [✓ Audit Passed] 工程中未检测到任何 SwiftUI 依赖、旧版高危类名、静态音频文件或违规中文字符！")
         return 0
     else:
         print(f"[✗ 审计失败] 共检测到 {risk_count} 处 4.3 潜在风险！")
