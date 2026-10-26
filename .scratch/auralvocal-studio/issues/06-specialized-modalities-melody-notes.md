@@ -4,11 +4,11 @@
 
 **Blocked by:** 05: Core Dual-Mode Session Workbench (Intervals and Chords)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Melody mode swaps the 2x2 matrix for a 7-key interactive solfège keyboard and a 4-slot dictation display.
-- [ ] Tapping a solfège key plays its corresponding pitch tone and fills the active dictation slot if correct.
-- [ ] Incorrect melody dictation taps flag an ear error and prompt audio replay.
-- [ ] Full 4-note transcription completion transitions into Stage B Echo singing with visual metronome guidance.
-- [ ] Notes mode features a togglable Cello Tonic Drone that continuously sounds the pedal root note.
-- [ ] Stage B for Notes requires locking the scale degree directly against the sounding drone without a prompt tone.
+- [x] Melody mode swaps the 2x2 matrix for a 7-key interactive solfège keyboard and a 4-slot dictation display.
+- [x] Tapping a solfège key plays its corresponding pitch tone and fills the active dictation slot if correct.
+- [x] Incorrect melody dictation taps flag an ear error and prompt audio replay.
+- [x] Full 4-note transcription completion transitions into Stage B Echo singing with visual metronome guidance.
+- [x] Notes mode features a togglable Cello Tonic Drone that continuously sounds the pedal root note.
+- [x] Stage B for Notes requires locking the scale degree directly against the sounding drone without a prompt tone.
