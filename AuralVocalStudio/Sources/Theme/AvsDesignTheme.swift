@@ -319,10 +319,14 @@ open class AvsTactilePadButton: UIButton {
     
     public let primaryTitleLabel = UILabel()
     public let telemetryCaptionLabel = UILabel()
-    private let labelsStackView = UIStackView()
+    public let labelsStackView = UIStackView()
+    public let topHighlightLayer = CAShapeLayer()
     
     private let impactFeedback = UIImpactFeedbackGenerator(style: .medium)
-    private var minHeightConstraint: NSLayoutConstraint?
+    internal var minHeightConstraint: NSLayoutConstraint?
+    
+    private var configuredTitle: String?
+    private var configuredTelemetry: String?
     
     public init(style: Style = .standardTactile) {
         self.style = style
@@ -352,6 +356,11 @@ open class AvsTactilePadButton: UIButton {
         layer.cornerRadius = AvsTheme.cornerRadiusMd // 14.0
         layer.cornerCurve = .continuous
         clipsToBounds = false
+        
+        topHighlightLayer.strokeColor = UIColor.white.withAlphaComponent(0.12).cgColor
+        topHighlightLayer.fillColor = nil
+        topHighlightLayer.lineWidth = 0.5
+        layer.addSublayer(topHighlightLayer)
         
         setupLabels()
         applyStyleAppearance()
@@ -408,6 +417,7 @@ open class AvsTactilePadButton: UIButton {
             primaryTitleLabel.textColor = AvsTheme.textPrimary
             telemetryCaptionLabel.textColor = AvsTheme.textSecondary
             super.setTitleColor(AvsTheme.textPrimary, for: .normal)
+            topHighlightLayer.isHidden = false
             
         case .primaryWorkout:
             backgroundColor = AvsTheme.auralPhosphor
@@ -422,6 +432,7 @@ open class AvsTactilePadButton: UIButton {
             primaryTitleLabel.textColor = AvsTheme.obsidianVoid
             telemetryCaptionLabel.textColor = AvsTheme.obsidianVoid.withAlphaComponent(0.75)
             super.setTitleColor(AvsTheme.obsidianVoid, for: .normal)
+            topHighlightLayer.isHidden = true
         }
     }
     
@@ -453,6 +464,18 @@ open class AvsTactilePadButton: UIButton {
         super.layoutSubviews()
         if bounds.width > 0 && bounds.height > 0 {
             layer.shadowPath = UIBezierPath(roundedRect: bounds, cornerRadius: layer.cornerRadius).cgPath
+            
+            if style == .standardTactile {
+                topHighlightLayer.isHidden = false
+                let r = layer.cornerRadius
+                let path = UIBezierPath()
+                path.move(to: CGPoint(x: r, y: 0.25))
+                path.addLine(to: CGPoint(x: bounds.width - r, y: 0.25))
+                topHighlightLayer.path = path.cgPath
+                topHighlightLayer.frame = bounds
+            } else {
+                topHighlightLayer.isHidden = true
+            }
         }
     }
     
@@ -471,6 +494,21 @@ open class AvsTactilePadButton: UIButton {
             if isHighlighted {
                 impactFeedback.impactOccurred()
             }
+            updateLabelsForCurrentState()
+        }
+    }
+    
+    open override var isEnabled: Bool {
+        didSet {
+            super.isEnabled = isEnabled
+            updateLabelsForCurrentState()
+        }
+    }
+    
+    open override var isSelected: Bool {
+        didSet {
+            super.isSelected = isSelected
+            updateLabelsForCurrentState()
         }
     }
     
@@ -483,53 +521,81 @@ open class AvsTactilePadButton: UIButton {
         }
     }
     
+    // MARK: - Primary Clean Two-Line API
     open func configure(title: String, telemetry: String? = nil) {
-        primaryTitleLabel.text = title
-        if let telemetry = telemetry, !telemetry.isEmpty {
-            telemetryCaptionLabel.text = telemetry
-            telemetryCaptionLabel.isHidden = false
-            super.setTitle("\(title)\n\(telemetry)", for: .normal)
-        } else {
-            telemetryCaptionLabel.text = nil
-            telemetryCaptionLabel.isHidden = true
-            super.setTitle(title, for: .normal)
-        }
+        self.configuredTitle = title
+        self.configuredTelemetry = telemetry
+        let combined = (telemetry != nil && !telemetry!.isEmpty) ? "\(title)\n\(telemetry!)" : title
+        super.setTitle(combined, for: .normal)
         titleLabel?.isHidden = true
         titleLabel?.alpha = 0.0
-        invalidateIntrinsicContentSize()
-        setNeedsLayout()
+        updateLabelsForCurrentState()
     }
     
+    // MARK: - UIControl.State-Respecting API (Non-Destructive)
     open override func setTitle(_ title: String?, for state: UIControl.State) {
         super.setTitle(title, for: state)
         titleLabel?.isHidden = true
         titleLabel?.alpha = 0.0
-        guard let title = title else {
-            primaryTitleLabel.text = nil
-            telemetryCaptionLabel.text = nil
-            telemetryCaptionLabel.isHidden = true
-            return
+        if state == .normal {
+            if let title = title, title.contains("\n") {
+                let parts = title.components(separatedBy: "\n")
+                self.configuredTitle = parts.first ?? ""
+                self.configuredTelemetry = parts.dropFirst().joined(separator: "\n")
+            } else {
+                self.configuredTitle = title
+                self.configuredTelemetry = nil
+            }
         }
-        if title.contains("\n") {
-            let parts = title.components(separatedBy: "\n")
-            primaryTitleLabel.text = parts.first ?? ""
-            let rest = parts.dropFirst().joined(separator: "\n")
-            telemetryCaptionLabel.text = rest
-            telemetryCaptionLabel.isHidden = false
-        } else {
-            primaryTitleLabel.text = title
-            telemetryCaptionLabel.text = nil
-            telemetryCaptionLabel.isHidden = true
-        }
-        invalidateIntrinsicContentSize()
-        setNeedsLayout()
+        updateLabelsForCurrentState()
     }
     
     open override func setTitleColor(_ color: UIColor?, for state: UIControl.State) {
         super.setTitleColor(color, for: state)
-        if state == .normal, let color = color {
-            primaryTitleLabel.textColor = color
+        updateLabelsForCurrentState()
+    }
+    
+    private func updateLabelsForCurrentState() {
+        let currentTitle = title(for: state) ?? title(for: .normal)
+        if let currentTitle = currentTitle {
+            if currentTitle.contains("\n") {
+                let parts = currentTitle.components(separatedBy: "\n")
+                primaryTitleLabel.text = parts.first ?? ""
+                let rest = parts.dropFirst().joined(separator: "\n")
+                telemetryCaptionLabel.text = rest
+                telemetryCaptionLabel.isHidden = rest.isEmpty
+            } else {
+                primaryTitleLabel.text = currentTitle
+                if let telemetry = configuredTelemetry, !telemetry.isEmpty, state == .normal {
+                    telemetryCaptionLabel.text = telemetry
+                    telemetryCaptionLabel.isHidden = false
+                } else {
+                    telemetryCaptionLabel.text = nil
+                    telemetryCaptionLabel.isHidden = true
+                }
+            }
+        } else if let configuredTitle = configuredTitle {
+            primaryTitleLabel.text = configuredTitle
+            if let telemetry = configuredTelemetry, !telemetry.isEmpty, state == .normal {
+                telemetryCaptionLabel.text = telemetry
+                telemetryCaptionLabel.isHidden = false
+            } else {
+                telemetryCaptionLabel.text = nil
+                telemetryCaptionLabel.isHidden = true
+            }
+        } else {
+            primaryTitleLabel.text = nil
+            telemetryCaptionLabel.text = nil
+            telemetryCaptionLabel.isHidden = true
         }
+        
+        let currentColor = titleColor(for: state) ?? titleColor(for: .normal)
+        if let currentColor = currentColor {
+            primaryTitleLabel.textColor = currentColor
+        }
+        
+        invalidateIntrinsicContentSize()
+        setNeedsLayout()
     }
     
     open func setAccentBorder(color: UIColor, width: CGFloat = 1.0) {

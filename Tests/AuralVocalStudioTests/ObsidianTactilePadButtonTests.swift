@@ -205,7 +205,56 @@ final class ObsidianTactilePadButtonTests: XCTestCase {
         XCTAssertEqual(button.layer.borderColor, AvsTheme.borderInnerGlow.cgColor)
     }
     
-    // MARK: - 6. AvsHardwarePadButton Compatibility
+    // MARK: - 6. Top Highlight Hairline (DESIGN.md L2 Raised Control Surface)
+    
+    func testTopHighlightHairline_standardTactileHasHairline_primaryWorkoutHidesHairline() {
+        let button = AvsTactilePadButton(style: .standardTactile)
+        button.frame = CGRect(x: 0, y: 0, width: 200, height: 50)
+        button.layoutIfNeeded()
+        
+        XCTAssertFalse(button.topHighlightLayer.isHidden)
+        XCTAssertEqual(button.topHighlightLayer.lineWidth, 0.5, accuracy: 0.01)
+        
+        let highlightColor = rgba(UIColor(cgColor: button.topHighlightLayer.strokeColor ?? UIColor.clear.cgColor))
+        let expectedColor = rgba(UIColor.white.withAlphaComponent(0.12))
+        XCTAssertEqual(highlightColor.r, expectedColor.r, accuracy: 0.01)
+        XCTAssertEqual(highlightColor.g, expectedColor.g, accuracy: 0.01)
+        XCTAssertEqual(highlightColor.b, expectedColor.b, accuracy: 0.01)
+        XCTAssertEqual(highlightColor.a, expectedColor.a, accuracy: 0.02)
+        
+        let cta = AvsTactilePadButton(style: .primaryWorkout)
+        cta.frame = CGRect(x: 0, y: 0, width: 200, height: 54)
+        cta.layoutIfNeeded()
+        XCTAssertTrue(cta.topHighlightLayer.isHidden)
+    }
+    
+    // MARK: - 7. UIControl.State Respecting setTitle & Non-Destructive Overrides
+    
+    func testSetTitle_respectsControlState_withoutDestructiveOverride() {
+        let button = AvsTactilePadButton(style: .standardTactile)
+        button.configure(title: "Save", telemetry: "CTRL+S")
+        
+        XCTAssertEqual(button.primaryTitleLabel.text, "Save")
+        XCTAssertEqual(button.telemetryCaptionLabel.text, "CTRL+S")
+        
+        // Setting title for .highlighted does not destroy .normal title
+        button.setTitle("Saving...", for: .highlighted)
+        XCTAssertEqual(button.title(for: .normal), "Save\nCTRL+S")
+        XCTAssertEqual(button.title(for: .highlighted), "Saving...")
+        
+        // In normal state, title remains "Save"
+        XCTAssertEqual(button.primaryTitleLabel.text, "Save")
+        
+        // When highlighted, primaryTitleLabel shows highlighted title
+        button.isHighlighted = true
+        XCTAssertEqual(button.primaryTitleLabel.text, "Saving...")
+        
+        // When unhighlighted, restores "Save"
+        button.isHighlighted = false
+        XCTAssertEqual(button.primaryTitleLabel.text, "Save")
+    }
+
+    // MARK: - 8. AvsHardwarePadButton Compatibility
     
     func testAvsHardwarePadButton_inheritsFromAvsTactilePadButton() {
         let pad = AvsHardwarePadButton(frame: CGRect(x: 0, y: 0, width: 140, height: 60))
