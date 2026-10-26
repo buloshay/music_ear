@@ -3,43 +3,184 @@ import UIKit
 // MARK: - Global Dark Studio Design System & Tokens
 public enum AvsTheme {
     
-    // MARK: - Color Palette (Dark Studio Hardware Tokens)
-    public static let studioVoidBg       = UIColor(red: 11.0 / 255.0, green: 13.0 / 255.0, blue: 20.0 / 255.0, alpha: 1.0) // #0B0D14
-    public static let rackChassisSurface = UIColor(red: 19.0 / 255.0, green: 23.0 / 255.0, blue: 34.0 / 255.0, alpha: 1.0) // #131722
-    public static let oscilloscopeWellBg = UIColor(red: 8.0 / 255.0, green: 10.0 / 255.0, blue: 15.0 / 255.0, alpha: 1.0) // #080A0F
-    public static let rackElevatedControl = UIColor(red: 28.0 / 255.0, green: 34.0 / 255.0, blue: 48.0 / 255.0, alpha: 1.0) // #1C2230
-    public static let bezelBorderStroke  = UIColor(red: 42.0 / 255.0, green: 49.0 / 255.0, blue: 66.0 / 255.0, alpha: 1.0) // #2A3142
-    public static let bezelTopHighlight  = UIColor(red: 58.0 / 255.0, green: 67.0 / 255.0, blue: 89.0 / 255.0, alpha: 1.0) // #3A4359
+    // MARK: - Obsidian Deep Space OLED Palette (DESIGN.md)
+    public static let obsidianVoid       = UIColor(red: 8.0 / 255.0, green: 9.0 / 255.0, blue: 12.0 / 255.0, alpha: 1.0) // #08090C (L0)
+    public static let obsidianSurface    = UIColor(red: 17.0 / 255.0, green: 19.0 / 255.0, blue: 24.0 / 255.0, alpha: 1.0) // #111318 (L1)
+    public static let obsidianElevated   = UIColor(red: 26.0 / 255.0, green: 29.0 / 255.0, blue: 36.0 / 255.0, alpha: 1.0) // #1A1D24 (L2)
+    public static let obsidianPressed    = UIColor(red: 36.0 / 255.0, green: 40.0 / 255.0, blue: 52.0 / 255.0, alpha: 1.0) // #242834 (L3)
     
-    // Accents & Signals
-    public static let auralCyan          = UIColor(red: 0.0 / 255.0, green: 242.0 / 255.0, blue: 254.0 / 255.0, alpha: 1.0) // #00F2FE
-    public static let vocalCoral         = UIColor(red: 255.0 / 255.0, green: 94.0 / 255.0, blue: 98.0 / 255.0, alpha: 1.0) // #FF5E62
-    public static let pitchLockedEmerald = UIColor(red: 0.0 / 255.0, green: 230.0 / 255.0, blue: 118.0 / 255.0, alpha: 1.0) // #00E676
-    public static let amberWarning       = UIColor(red: 255.0 / 255.0, green: 179.0 / 255.0, blue: 0.0 / 255.0, alpha: 1.0) // #FFB300
-    public static let crimsonError       = UIColor(red: 255.0 / 255.0, green: 59.0 / 255.0, blue: 48.0 / 255.0, alpha: 1.0) // #FF3B30
+    // Luminous Rims & Glows
+    public static let borderInnerGlow    = UIColor(white: 1.0, alpha: 0.08) // rgba(255, 255, 255, 0.08)
+    public static let borderPhosphorGlow = UIColor(red: 0.0 / 255.0, green: 245.0 / 255.0, blue: 212.0 / 255.0, alpha: 0.16) // rgba(0, 245, 212, 0.16)
     
-    // Typography Colors
-    public static let textPrimary        = UIColor(red: 245.0 / 255.0, green: 247.0 / 255.0, blue: 250.0 / 255.0, alpha: 1.0) // #F5F7FA
-    public static let textSecondary      = UIColor(red: 155.0 / 255.0, green: 163.0 / 255.0, blue: 181.0 / 255.0, alpha: 1.0) // #9BA3B5
-    public static let textMuted          = UIColor(red: 92.0 / 255.0, green: 100.0 / 255.0, blue: 120.0 / 255.0, alpha: 1.0) // #5C6478
+    // Acoustic Pole Signals & Indicators
+    public static let auralPhosphor      = UIColor(red: 0.0 / 255.0, green: 245.0 / 255.0, blue: 212.0 / 255.0, alpha: 1.0) // #00F5D4
+    public static let vocalWarmth        = UIColor(red: 255.0 / 255.0, green: 94.0 / 255.0, blue: 108.0 / 255.0, alpha: 1.0) // #FF5E6C
+    public static let pitchLockEmerald   = UIColor(red: 0.0 / 255.0, green: 229.0 / 255.0, blue: 117.0 / 255.0, alpha: 1.0) // #00E575
+    public static let amberWarning       = UIColor(red: 255.0 / 255.0, green: 176.0 / 255.0, blue: 32.0 / 255.0, alpha: 1.0) // #FFB020
+    public static let crimsonAlert       = UIColor(red: 255.0 / 255.0, green: 59.0 / 255.0, blue: 48.0 / 255.0, alpha: 1.0) // #FF3B30
     
-    // MARK: - Typography & Anti-Jitter Fonts
-    public static let heroPitchFont       = UIFont.monospacedSystemFont(ofSize: 56, weight: .heavy)
-    public static let screenHeaderFont    = UIFont.systemFont(ofSize: 22, weight: .bold)
-    public static let moduleHeaderFont    = UIFont.monospacedSystemFont(ofSize: 11, weight: .bold)
-    public static let bodyPromptFont      = UIFont.systemFont(ofSize: 15, weight: .medium)
-    public static let hardwarePadFont     = UIFont.systemFont(ofSize: 15, weight: .bold)
-    public static let hardwarePadSubFont  = UIFont.monospacedSystemFont(ofSize: 11, weight: .regular)
-    public static let telemetryMonoFont   = UIFont.monospacedSystemFont(ofSize: 12, weight: .semibold)
-    public static let subHeaderFont       = UIFont.systemFont(ofSize: 13, weight: .semibold)
+    // Semantic High-Contrast Typography Colors
+    public static let textPrimary        = UIColor(red: 245.0 / 255.0, green: 246.0 / 255.0, blue: 248.0 / 255.0, alpha: 1.0) // #F5F6F8 (>15:1 against Void)
+    public static let textSecondary      = UIColor(red: 148.0 / 255.0, green: 154.0 / 255.0, blue: 168.0 / 255.0, alpha: 1.0) // #949AA8 (>6:1 against Void)
+    public static let textTertiary       = UIColor(red: 86.0 / 255.0, green: 92.0 / 255.0, blue: 106.0 / 255.0, alpha: 1.0) // #565C6A
+    
+    // MARK: - Backward-Compatible Aliases
+    public static var studioVoidBg: UIColor       { obsidianVoid }
+    public static var rackChassisSurface: UIColor { obsidianSurface }
+    public static var oscilloscopeWellBg: UIColor { obsidianVoid }
+    public static var rackElevatedControl: UIColor{ obsidianElevated }
+    public static var bezelBorderStroke: UIColor  { obsidianElevated }
+    public static var bezelTopHighlight: UIColor  { obsidianPressed }
+    public static var auralCyan: UIColor          { auralPhosphor }
+    public static var vocalCoral: UIColor         { vocalWarmth }
+    public static var pitchLockedEmerald: UIColor { pitchLockEmerald }
+    public static var crimsonError: UIColor       { crimsonAlert }
+    public static var textMuted: UIColor          { textTertiary }
+    
+    // MARK: - Typography Scales (DESIGN.md)
+    // SF Pro Display / Text Scale (Structure & Direction)
+    public static let displayLargeFont        = UIFont.systemFont(ofSize: 28, weight: .heavy)    // 28pt / Heavy (-0.02em)
+    public static let title1Font              = UIFont.systemFont(ofSize: 22, weight: .bold)     // 22pt / Bold (-0.015em)
+    public static let headlineFont            = UIFont.systemFont(ofSize: 17, weight: .semibold) // 17pt / Semibold (-0.01em)
+    public static let bodyFont                = UIFont.systemFont(ofSize: 15, weight: .regular)  // 15pt / Regular (0.0em)
+    public static let subheadlineFont         = UIFont.systemFont(ofSize: 13, weight: .medium)   // 13pt / Medium (0.0em)
+    public static let footnoteFont            = UIFont.systemFont(ofSize: 11, weight: .regular)  // 11pt / Regular (0.01em)
+    public static let captionFont             = footnoteFont
+    
+    // SF Mono Scale (Acoustic Instrumentation & Anti-Jitter Telemetry)
+    public static let heroPitchMonoFont       = UIFont.monospacedSystemFont(ofSize: 52, weight: .heavy)    // 52pt / Heavy (-0.03em)
+    public static let telemetryMediumMonoFont = UIFont.monospacedSystemFont(ofSize: 13, weight: .semibold) // 13pt / Semibold (0.02em)
+    public static let telemetryMicroMonoFont  = UIFont.monospacedSystemFont(ofSize: 11, weight: .bold)     // 11pt / Bold (0.04em)
+    
+    // Backward-Compatible Typography Aliases
+    public static var heroPitchFont: UIFont       { heroPitchMonoFont }
+    public static var screenHeaderFont: UIFont    { title1Font }
+    public static var moduleHeaderFont: UIFont    { telemetryMicroMonoFont }
+    public static var bodyPromptFont: UIFont      { bodyFont }
+    public static var hardwarePadFont: UIFont     { headlineFont }
+    public static var hardwarePadSubFont: UIFont  { telemetryMicroMonoFont }
+    public static var telemetryMonoFont: UIFont   { telemetryMediumMonoFont }
+    public static var subHeaderFont: UIFont       { subheadlineFont }
+    
+    // Tracking Constants
+    public static let displayTracking: CGFloat        = -0.02
+    public static let title1Tracking: CGFloat         = -0.015
+    public static let headlineTracking: CGFloat       = -0.01
+    public static let bodyTracking: CGFloat           = 0.0
+    public static let telemetryMonoTracking: CGFloat  = 0.02
+    public static let heroPitchMonoTracking: CGFloat  = -0.03
+    public static let telemetryMicroTracking: CGFloat = 0.04
+    
+    // Corner Radii Tokens
+    public static let cornerRadiusSm: CGFloat   = 8.0
+    public static let cornerRadiusMd: CGFloat   = 14.0
+    public static let cornerRadiusLg: CGFloat   = 18.0
+    public static let cornerRadiusPill: CGFloat = 9999.0
+    public static let cardCornerRadius: CGFloat = 16.0
+    
+    // Spacing Rhythm Tokens
+    public static let spacingXs: CGFloat = 6.0
+    public static let spacingSm: CGFloat = 10.0
+    public static let spacingMd: CGFloat = 16.0
+    public static let spacingLg: CGFloat = 24.0
+    public static let spacingXl: CGFloat = 32.0
+    
+    // Ergonomic Touch Heights
+    public static let minTouchTargetHeight: CGFloat = 50.0
+    public static let primaryCtaHeight: CGFloat     = 54.0
+    
+    // Letter Spacing / Kerning Helper
+    public static func kerning(for font: UIFont, tracking: CGFloat) -> CGFloat {
+        return font.pointSize * tracking
+    }
 }
 
-// MARK: - Hardware Chassis Rack Panel View
+// MARK: - Obsidian Frosted Plaque Card View
+open class AvsObsidianCardView: UIView {
+    
+    public let blurEffectView: UIVisualEffectView
+    public let tintOverlayView: UIView
+    public let contentView: UIView
+    
+    public init(frame: CGRect = .zero, cornerRadius: CGFloat = AvsTheme.cardCornerRadius) {
+        let blur = UIBlurEffect(style: .systemUltraThinMaterialDark)
+        self.blurEffectView = UIVisualEffectView(effect: blur)
+        self.tintOverlayView = UIView()
+        self.contentView = UIView()
+        super.init(frame: frame)
+        setupCard(cornerRadius: cornerRadius)
+    }
+    
+    public required init?(coder: NSCoder) {
+        fatalError("Programmatic UI Only")
+    }
+    
+    private func setupCard(cornerRadius: CGFloat) {
+        backgroundColor = .clear
+        layer.cornerRadius = cornerRadius
+        layer.cornerCurve = .continuous
+        layer.borderWidth = 0.5
+        layer.borderColor = AvsTheme.borderInnerGlow.cgColor
+        clipsToBounds = true
+        
+        blurEffectView.translatesAutoresizingMaskIntoConstraints = false
+        blurEffectView.layer.cornerRadius = cornerRadius
+        blurEffectView.layer.cornerCurve = .continuous
+        blurEffectView.clipsToBounds = true
+        blurEffectView.isUserInteractionEnabled = false
+        addSubview(blurEffectView)
+        
+        tintOverlayView.translatesAutoresizingMaskIntoConstraints = false
+        tintOverlayView.backgroundColor = AvsTheme.obsidianSurface.withAlphaComponent(0.70)
+        tintOverlayView.layer.cornerRadius = cornerRadius
+        tintOverlayView.layer.cornerCurve = .continuous
+        tintOverlayView.clipsToBounds = true
+        tintOverlayView.isUserInteractionEnabled = false
+        addSubview(tintOverlayView)
+        
+        contentView.translatesAutoresizingMaskIntoConstraints = false
+        contentView.backgroundColor = .clear
+        addSubview(contentView)
+        
+        NSLayoutConstraint.activate([
+            blurEffectView.topAnchor.constraint(equalTo: topAnchor),
+            blurEffectView.leadingAnchor.constraint(equalTo: leadingAnchor),
+            blurEffectView.trailingAnchor.constraint(equalTo: trailingAnchor),
+            blurEffectView.bottomAnchor.constraint(equalTo: bottomAnchor),
+            
+            tintOverlayView.topAnchor.constraint(equalTo: topAnchor),
+            tintOverlayView.leadingAnchor.constraint(equalTo: leadingAnchor),
+            tintOverlayView.trailingAnchor.constraint(equalTo: trailingAnchor),
+            tintOverlayView.bottomAnchor.constraint(equalTo: bottomAnchor),
+            
+            contentView.topAnchor.constraint(equalTo: topAnchor),
+            contentView.leadingAnchor.constraint(equalTo: leadingAnchor),
+            contentView.trailingAnchor.constraint(equalTo: trailingAnchor),
+            contentView.bottomAnchor.constraint(equalTo: bottomAnchor)
+        ])
+    }
+    
+    public func setAccentBorder(color: UIColor, width: CGFloat = 1.0) {
+        layer.borderColor = color.cgColor
+        layer.borderWidth = width
+    }
+    
+    public func resetBorder() {
+        layer.borderColor = AvsTheme.borderInnerGlow.cgColor
+        layer.borderWidth = 0.5
+    }
+}
+
+// MARK: - Hardware Chassis Rack Panel View (Legacy / Deprecated)
 public class AvsRackPanelView: UIView {
     
     private let cornerScrewInset: CGFloat = 8.0
+    
+    @available(*, deprecated, message: "Mechanical corner screw layers are deprecated in the Obsidian Deep Space design system. Use AvsObsidianCardView instead.")
     public private(set) var screwLayers: [CAShapeLayer] = [CAShapeLayer(), CAShapeLayer(), CAShapeLayer(), CAShapeLayer()]
     
+    @available(*, deprecated, message: "Mechanical corner screws are deprecated in the Obsidian Deep Space design system. Use AvsObsidianCardView instead.")
     public var showsCornerScrews: Bool = false {
         didSet {
             screwLayers.forEach { $0.isHidden = !showsCornerScrews }
@@ -58,6 +199,7 @@ public class AvsRackPanelView: UIView {
     private func setupChassis() {
         backgroundColor = AvsTheme.rackChassisSurface
         layer.cornerRadius = 14
+        layer.cornerCurve = .continuous
         layer.borderWidth = 1.0
         layer.borderColor = AvsTheme.bezelBorderStroke.cgColor
         layer.masksToBounds = false
@@ -115,6 +257,7 @@ public class AvsLedBadgeView: UIView {
     private func setupView(title: String, ledColor: UIColor) {
         backgroundColor = AvsTheme.rackElevatedControl
         layer.cornerRadius = 12
+        layer.cornerCurve = .continuous
         layer.borderWidth = 1.0
         layer.borderColor = AvsTheme.bezelBorderStroke.cgColor
         clipsToBounds = false
@@ -172,6 +315,7 @@ public class AvsHardwarePadButton: UIButton {
     private func setupPad() {
         backgroundColor = AvsTheme.rackElevatedControl
         layer.cornerRadius = 12
+        layer.cornerCurve = .continuous
         layer.borderWidth = 1.2
         layer.borderColor = AvsTheme.bezelBorderStroke.cgColor
         setTitleColor(AvsTheme.textPrimary, for: .normal)
