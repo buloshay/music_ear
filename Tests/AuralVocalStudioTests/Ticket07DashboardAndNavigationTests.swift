@@ -93,7 +93,7 @@ final class Ticket07DashboardAndNavigationTests: XCTestCase {
         let dashboardVC = DailyStudioDashboardVC(persistenceStore: testStore)
         _ = dashboardVC.view
         
-        XCTAssertEqual(dashboardVC.title, "AURALVOCAL STUDIO")
+        XCTAssertEqual(dashboardVC.title, "Daily Studio")
         XCTAssertEqual(dashboardVC.view.backgroundColor, AvsTheme.studioVoidBg)
     }
     
@@ -114,6 +114,8 @@ final class Ticket07DashboardAndNavigationTests: XCTestCase {
         XCTAssertEqual(dashboardVC.metricTagLabel.text, "EAR-VOICE SYNC: 82.3% (+2.1%)  ·  STREAK: 12 DAYS")
         XCTAssertEqual(dashboardVC.metricTagLabel.textColor, AvsTheme.textSecondary)
         XCTAssertEqual(dashboardVC.recalibrateButton.title(for: .normal), "Recalibrate")
+        let recalibrateHeight = dashboardVC.recalibrateButton.constraints.first { $0.firstAttribute == .height }?.constant
+        XCTAssertEqual(recalibrateHeight, 50.0)
     }
     
     func testDashboard_dynamicEarVoiceSyncMetric_updatesWithNewRecords() {
@@ -187,8 +189,10 @@ final class Ticket07DashboardAndNavigationTests: XCTestCase {
         XCTAssertEqual(step3.titleLabel.text, "03. Melodic Solfège: 4-Note Dictation & Echo (4 min)")
         
         // Primary CTA Button
-        XCTAssertEqual(dashboardVC.continueRoutineButton.title(for: .normal), "Continue Daily Session ->")
+        XCTAssertEqual(dashboardVC.continueRoutineButton.title(for: .normal), "Continue Daily Workout →")
         XCTAssertEqual(dashboardVC.continueRoutineButton.backgroundColor, AvsTheme.auralCyan)
+        let continueHeight = dashboardVC.continueRoutineButton.constraints.first { $0.firstAttribute == .height }?.constant
+        XCTAssertEqual(continueHeight, 54.0)
     }
     
     func testDashboard_continueDailySessionButton_pushesIntervalsSession() {
