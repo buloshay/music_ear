@@ -6,6 +6,142 @@ public enum MatrixPlaybackPreference: String {
     case harmonic = "Harmonic"
 }
 
+// MARK: - Obsidian Skill Progression Tree Card View
+public final class AvsSkillProgressionCardView: AvsObsidianCardView {
+    
+    public let indexBadgeLabel = UILabel()
+    public let statusBadgeLabel = UILabel()
+    public let titleLabel = UILabel()
+    public let telemetryLabel = UILabel()
+    public let actionButton = AvsTactilePadButton(style: .standardTactile)
+    
+    public var onActionTapped: (() -> Void)?
+    
+    public init(
+        indexText: String,
+        statusText: String,
+        statusColor: UIColor,
+        title: String,
+        telemetry: String,
+        buttonTitle: String,
+        isLocked: Bool,
+        accentBorderColor: UIColor? = nil
+    ) {
+        super.init(cornerRadius: AvsTheme.cardCornerRadius)
+        setupProgressionCard(
+            indexText: indexText,
+            statusText: statusText,
+            statusColor: statusColor,
+            title: title,
+            telemetry: telemetry,
+            buttonTitle: buttonTitle,
+            isLocked: isLocked,
+            accentBorderColor: accentBorderColor
+        )
+    }
+    
+    public required init?(coder: NSCoder) {
+        fatalError("Programmatic UI Only")
+    }
+    
+    private func setupProgressionCard(
+        indexText: String,
+        statusText: String,
+        statusColor: UIColor,
+        title: String,
+        telemetry: String,
+        buttonTitle: String,
+        isLocked: Bool,
+        accentBorderColor: UIColor?
+    ) {
+        if let accent = accentBorderColor {
+            setAccentBorder(color: accent, width: 1.0)
+        } else {
+            resetBorder()
+        }
+        
+        indexBadgeLabel.translatesAutoresizingMaskIntoConstraints = false
+        indexBadgeLabel.text = indexText.uppercased()
+        indexBadgeLabel.font = AvsTheme.telemetryMicroMonoFont
+        indexBadgeLabel.textColor = AvsTheme.textTertiary
+        
+        statusBadgeLabel.translatesAutoresizingMaskIntoConstraints = false
+        statusBadgeLabel.text = statusText
+        statusBadgeLabel.font = AvsTheme.telemetryMicroMonoFont
+        statusBadgeLabel.textColor = statusColor
+        statusBadgeLabel.setContentHuggingPriority(.required, for: .horizontal)
+        
+        let headerStack = UIStackView(arrangedSubviews: [indexBadgeLabel, statusBadgeLabel])
+        headerStack.translatesAutoresizingMaskIntoConstraints = false
+        headerStack.axis = .horizontal
+        headerStack.distribution = .equalSpacing
+        headerStack.alignment = .center
+        
+        titleLabel.translatesAutoresizingMaskIntoConstraints = false
+        titleLabel.text = title
+        titleLabel.font = AvsTheme.headlineFont
+        titleLabel.textColor = AvsTheme.textPrimary
+        titleLabel.numberOfLines = 1
+        
+        telemetryLabel.translatesAutoresizingMaskIntoConstraints = false
+        telemetryLabel.text = telemetry
+        telemetryLabel.font = AvsTheme.telemetryMicroMonoFont
+        telemetryLabel.textColor = isLocked ? AvsTheme.textMuted : AvsTheme.textSecondary
+        telemetryLabel.numberOfLines = 1
+        
+        actionButton.translatesAutoresizingMaskIntoConstraints = false
+        actionButton.configure(title: buttonTitle)
+        actionButton.isEnabled = !isLocked
+        actionButton.addTarget(self, action: #selector(handleActionTapped), for: .touchUpInside)
+        
+        if isLocked {
+            actionButton.alpha = 0.55
+            actionButton.setTitleColor(AvsTheme.textMuted, for: .disabled)
+            actionButton.primaryTitleLabel.textColor = AvsTheme.textMuted
+        } else if statusText == "Active" {
+            actionButton.primaryTitleLabel.textColor = AvsTheme.auralPhosphor
+            actionButton.setTitleColor(AvsTheme.auralPhosphor, for: .normal)
+            actionButton.layer.borderColor = AvsTheme.auralPhosphor.withAlphaComponent(0.6).cgColor
+            actionButton.layer.borderWidth = 1.0
+        } else {
+            actionButton.primaryTitleLabel.textColor = AvsTheme.pitchLockEmerald
+            actionButton.setTitleColor(AvsTheme.pitchLockEmerald, for: .normal)
+            actionButton.layer.borderColor = AvsTheme.pitchLockEmerald.withAlphaComponent(0.5).cgColor
+            actionButton.layer.borderWidth = 1.0
+        }
+        
+        let contentStack = UIStackView(arrangedSubviews: [headerStack, titleLabel, telemetryLabel, actionButton])
+        contentStack.translatesAutoresizingMaskIntoConstraints = false
+        contentStack.axis = .vertical
+        contentStack.spacing = 10
+        contentStack.alignment = .fill
+        contentView.addSubview(contentStack)
+        
+        let tapGesture = UITapGestureRecognizer(target: self, action: #selector(handleCardTapped))
+        contentView.addGestureRecognizer(tapGesture)
+        
+        NSLayoutConstraint.activate([
+            contentStack.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 14),
+            contentStack.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 16),
+            contentStack.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -16),
+            contentStack.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -14),
+            
+            actionButton.heightAnchor.constraint(equalToConstant: 50.0)
+        ])
+    }
+    
+    @objc private func handleActionTapped() {
+        guard actionButton.isEnabled else { return }
+        onActionTapped?()
+    }
+    
+    @objc private func handleCardTapped() {
+        guard actionButton.isEnabled else { return }
+        onActionTapped?()
+    }
+}
+
+// MARK: - Main Listen & Sing Matrix View Controller
 public class ListenSingMatrixVC: UIViewController {
     
     public let persistenceStore: AvsAcousticPersistenceStore
@@ -13,12 +149,27 @@ public class ListenSingMatrixVC: UIViewController {
     public private(set) var userProfile: UserAcousticProfile
     public private(set) var selectedPlaybackMode: MatrixPlaybackPreference = .melodic
     
-    // MARK: - Component 1: Top Synth & Acoustic Modulator Rack
-    public let modulatorRackView = AvsRackPanelView()
-    public let timbreSegment = UISegmentedControl(items: ["Warm EP", "Acoustic Git", "Synth Pad"])
-    public let playbackSegment = UISegmentedControl(items: ["Melodic", "Harmonic"])
-    public let droneToggleButton = UIButton(type: .system)
+    // MARK: - Component 1: Top Acoustic Synthesizer Engine Panel (Obsidian Card View)
+    public let modulatorCardView = AvsObsidianCardView()
+    public var modulatorRackView: AvsObsidianCardView { modulatorCardView }
+    
+    public let timbreHeaderLabel = UILabel()
     public let rangeReadoutLabel = UILabel()
+    
+    public let warmPianoButton = AvsTactilePadButton(style: .standardTactile)
+    public let acousticGuitarButton = AvsTactilePadButton(style: .standardTactile)
+    public let warmSynthPadButton = AvsTactilePadButton(style: .standardTactile)
+    public private(set) lazy var timbreButtons: [AvsTactilePadButton] = [
+        warmPianoButton,
+        acousticGuitarButton,
+        warmSynthPadButton
+    ]
+    
+    public let playbackSegment = UISegmentedControl(items: ["Melodic", "Harmonic"])
+    public let droneToggleButton = AvsTactilePadButton(style: .standardTactile)
+    
+    /// Synchronized segmented control retained for backward compatibility
+    public let timbreSegment = UISegmentedControl(items: ["Warm Piano", "Acoustic Guitar", "Warm Synth Pad"])
     
     // MARK: - Component 2: 4-Category Segment Bar
     public let categorySegment = UISegmentedControl(items: [
@@ -31,6 +182,7 @@ public class ListenSingMatrixVC: UIViewController {
     // MARK: - Component 3: Skill Tree Nodes
     public let scrollView = UIScrollView()
     public let nodesStack = UIStackView()
+    public private(set) var skillCards: [AvsSkillProgressionCardView] = []
     public private(set) var nodeButtons: [UIButton] = []
     
     private var isDroneActive = false
@@ -56,12 +208,14 @@ public class ListenSingMatrixVC: UIViewController {
     // MARK: - Lifecycle
     public override func viewDidLoad() {
         super.viewDidLoad()
-        title = "LISTEN & SING MATRIX"
-        view.backgroundColor = AvsTheme.studioVoidBg
+        title = "Skill Matrix"
+        navigationItem.title = "Skill Matrix"
+        view.backgroundColor = AvsTheme.obsidianVoid
         
         setupUI()
         rebuildSkillTreeNodes()
         updateProfileRangeDisplay()
+        selectTimbre(pitchEngine.activeTimbre)
     }
     
     public override func viewWillAppear(_ animated: Bool) {
@@ -81,119 +235,136 @@ public class ListenSingMatrixVC: UIViewController {
     
     // MARK: - UI Layout Setup
     private func setupUI() {
-        setupModulatorRack()
+        setupModulatorPanel()
         setupCategorySegment()
         setupScrollViewAndNodes()
     }
     
-    private func setupModulatorRack() {
-        modulatorRackView.translatesAutoresizingMaskIntoConstraints = false
-        modulatorRackView.showsCornerScrews = true
-        view.addSubview(modulatorRackView)
+    private func setupModulatorPanel() {
+        modulatorCardView.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(modulatorCardView)
         
-        // Row 1: Timbre selector
-        let timbreTitle = UILabel()
-        timbreTitle.text = "TIMBRE:"
-        timbreTitle.font = AvsTheme.moduleHeaderFont
-        timbreTitle.textColor = AvsTheme.textSecondary
-        timbreTitle.translatesAutoresizingMaskIntoConstraints = false
+        // Header Row: Title & Range Telemetry
+        timbreHeaderLabel.translatesAutoresizingMaskIntoConstraints = false
+        timbreHeaderLabel.text = "ACOUSTIC SYNTHESIZER ENGINE"
+        timbreHeaderLabel.font = AvsTheme.subheadlineFont
+        timbreHeaderLabel.textColor = AvsTheme.textSecondary
         
-        timbreSegment.selectedSegmentIndex = 0
-        timbreSegment.selectedSegmentTintColor = AvsTheme.auralCyan
-        timbreSegment.setTitleTextAttributes([
-            .foregroundColor: UIColor.black,
-            .font: UIFont.systemFont(ofSize: 11, weight: .bold)
-        ], for: .selected)
-        timbreSegment.setTitleTextAttributes([
-            .foregroundColor: AvsTheme.textSecondary,
-            .font: UIFont.systemFont(ofSize: 11, weight: .medium)
-        ], for: .normal)
-        timbreSegment.addTarget(self, action: #selector(timbreChanged), for: .valueChanged)
-        timbreSegment.translatesAutoresizingMaskIntoConstraints = false
+        rangeReadoutLabel.translatesAutoresizingMaskIntoConstraints = false
+        rangeReadoutLabel.font = AvsTheme.telemetryMonoFont
+        rangeReadoutLabel.textColor = AvsTheme.auralPhosphor
+        rangeReadoutLabel.textAlignment = .right
         
-        let row1Stack = UIStackView(arrangedSubviews: [timbreTitle, timbreSegment])
-        row1Stack.axis = .horizontal
-        row1Stack.spacing = 8
-        row1Stack.alignment = .center
-        row1Stack.translatesAutoresizingMaskIntoConstraints = false
+        let headerRowStack = UIStackView(arrangedSubviews: [timbreHeaderLabel, rangeReadoutLabel])
+        headerRowStack.translatesAutoresizingMaskIntoConstraints = false
+        headerRowStack.axis = .horizontal
+        headerRowStack.distribution = .equalSpacing
+        headerRowStack.alignment = .center
         
-        // Row 2: Playback mode + Cello Drone + Range
+        // Row 2: 3 Instrument Tactile Pad Buttons (>= 50pt Floor)
+        warmPianoButton.translatesAutoresizingMaskIntoConstraints = false
+        warmPianoButton.configure(title: "Warm Piano")
+        warmPianoButton.addTarget(self, action: #selector(warmPianoTapped), for: .touchUpInside)
+        
+        acousticGuitarButton.translatesAutoresizingMaskIntoConstraints = false
+        acousticGuitarButton.configure(title: "Acoustic Guitar")
+        acousticGuitarButton.addTarget(self, action: #selector(acousticGuitarTapped), for: .touchUpInside)
+        
+        warmSynthPadButton.translatesAutoresizingMaskIntoConstraints = false
+        warmSynthPadButton.configure(title: "Warm Synth Pad")
+        warmSynthPadButton.addTarget(self, action: #selector(warmSynthPadTapped), for: .touchUpInside)
+        
+        let instrumentButtonsStack = UIStackView(arrangedSubviews: [
+            warmPianoButton,
+            acousticGuitarButton,
+            warmSynthPadButton
+        ])
+        instrumentButtonsStack.translatesAutoresizingMaskIntoConstraints = false
+        instrumentButtonsStack.axis = .horizontal
+        instrumentButtonsStack.spacing = 10
+        instrumentButtonsStack.distribution = .fillEqually
+        instrumentButtonsStack.alignment = .fill
+        
+        // Row 3: Playback Mode (50pt) + Cello Tonic Drone Active Toggle (50pt)
         playbackSegment.selectedSegmentIndex = 0
-        playbackSegment.selectedSegmentTintColor = AvsTheme.rackElevatedControl
+        playbackSegment.selectedSegmentTintColor = AvsTheme.obsidianElevated
+        playbackSegment.backgroundColor = AvsTheme.obsidianSurface
         playbackSegment.setTitleTextAttributes([
-            .foregroundColor: AvsTheme.auralCyan,
-            .font: UIFont.systemFont(ofSize: 10, weight: .bold)
+            .foregroundColor: AvsTheme.auralPhosphor,
+            .font: AvsTheme.subheadlineFont
         ], for: .selected)
         playbackSegment.setTitleTextAttributes([
             .foregroundColor: AvsTheme.textMuted,
-            .font: UIFont.systemFont(ofSize: 10, weight: .medium)
+            .font: AvsTheme.subheadlineFont
         ], for: .normal)
         playbackSegment.addTarget(self, action: #selector(playbackSegmentChanged), for: .valueChanged)
         playbackSegment.translatesAutoresizingMaskIntoConstraints = false
         
-        droneToggleButton.setTitle("CELLO DRONE: OFF ○", for: .normal)
-        droneToggleButton.titleLabel?.font = AvsTheme.telemetryMonoFont
-        droneToggleButton.setTitleColor(AvsTheme.textSecondary, for: .normal)
-        droneToggleButton.backgroundColor = AvsTheme.rackElevatedControl
-        droneToggleButton.layer.cornerRadius = 6
-        droneToggleButton.layer.borderWidth = 1.0
-        droneToggleButton.layer.borderColor = AvsTheme.bezelBorderStroke.cgColor
-        droneToggleButton.contentEdgeInsets = UIEdgeInsets(top: 4, left: 8, bottom: 4, right: 8)
-        droneToggleButton.addTarget(self, action: #selector(toggleDroneTapped), for: .touchUpInside)
         droneToggleButton.translatesAutoresizingMaskIntoConstraints = false
+        droneToggleButton.configure(title: "Cello Drone: Off ○")
+        droneToggleButton.addTarget(self, action: #selector(toggleDroneTapped), for: .touchUpInside)
         
-        rangeReadoutLabel.font = AvsTheme.telemetryMonoFont
-        rangeReadoutLabel.textColor = AvsTheme.auralCyan
-        rangeReadoutLabel.textAlignment = .right
-        rangeReadoutLabel.translatesAutoresizingMaskIntoConstraints = false
+        let row3Stack = UIStackView(arrangedSubviews: [playbackSegment, droneToggleButton])
+        row3Stack.translatesAutoresizingMaskIntoConstraints = false
+        row3Stack.axis = .horizontal
+        row3Stack.spacing = 10
+        row3Stack.distribution = .fillEqually
+        row3Stack.alignment = .fill
         
-        let row2Stack = UIStackView(arrangedSubviews: [playbackSegment, droneToggleButton, rangeReadoutLabel])
-        row2Stack.axis = .horizontal
-        row2Stack.spacing = 8
-        row2Stack.distribution = .equalSpacing
-        row2Stack.alignment = .center
-        row2Stack.translatesAutoresizingMaskIntoConstraints = false
+        // Synchronized hidden segment control for test compatibility
+        timbreSegment.selectedSegmentIndex = 0
+        timbreSegment.addTarget(self, action: #selector(timbreSegmentChanged), for: .valueChanged)
+        timbreSegment.isHidden = true
+        timbreSegment.translatesAutoresizingMaskIntoConstraints = false
         
-        let rackContentStack = UIStackView(arrangedSubviews: [row1Stack, row2Stack])
-        rackContentStack.axis = .vertical
-        rackContentStack.spacing = 10
-        rackContentStack.distribution = .fillEqually
-        rackContentStack.translatesAutoresizingMaskIntoConstraints = false
-        modulatorRackView.addSubview(rackContentStack)
+        let panelContentStack = UIStackView(arrangedSubviews: [headerRowStack, instrumentButtonsStack, row3Stack, timbreSegment])
+        panelContentStack.translatesAutoresizingMaskIntoConstraints = false
+        panelContentStack.axis = .vertical
+        panelContentStack.spacing = 12
+        panelContentStack.distribution = .fill
+        panelContentStack.alignment = .fill
+        modulatorCardView.contentView.addSubview(panelContentStack)
         
         NSLayoutConstraint.activate([
-            modulatorRackView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 10),
-            modulatorRackView.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 16),
-            modulatorRackView.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -16),
-            modulatorRackView.heightAnchor.constraint(equalToConstant: 86),
+            modulatorCardView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 10),
+            modulatorCardView.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 16),
+            modulatorCardView.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -16),
             
-            rackContentStack.topAnchor.constraint(equalTo: modulatorRackView.topAnchor, constant: 10),
-            rackContentStack.leadingAnchor.constraint(equalTo: modulatorRackView.leadingAnchor, constant: 14),
-            rackContentStack.trailingAnchor.constraint(equalTo: modulatorRackView.trailingAnchor, constant: -14),
-            rackContentStack.bottomAnchor.constraint(equalTo: modulatorRackView.bottomAnchor, constant: -10)
+            panelContentStack.topAnchor.constraint(equalTo: modulatorCardView.contentView.topAnchor, constant: 14),
+            panelContentStack.leadingAnchor.constraint(equalTo: modulatorCardView.contentView.leadingAnchor, constant: 14),
+            panelContentStack.trailingAnchor.constraint(equalTo: modulatorCardView.contentView.trailingAnchor, constant: -14),
+            panelContentStack.bottomAnchor.constraint(equalTo: modulatorCardView.contentView.bottomAnchor, constant: -14),
+            
+            warmPianoButton.heightAnchor.constraint(equalToConstant: 50.0),
+            acousticGuitarButton.heightAnchor.constraint(equalToConstant: 50.0),
+            warmSynthPadButton.heightAnchor.constraint(equalToConstant: 50.0),
+            
+            playbackSegment.heightAnchor.constraint(equalToConstant: 50.0),
+            droneToggleButton.heightAnchor.constraint(equalToConstant: 50.0)
         ])
     }
     
     private func setupCategorySegment() {
         categorySegment.selectedSegmentIndex = 0
-        categorySegment.selectedSegmentTintColor = AvsTheme.auralCyan
+        categorySegment.selectedSegmentTintColor = AvsTheme.obsidianElevated
+        categorySegment.backgroundColor = AvsTheme.obsidianSurface
         categorySegment.setTitleTextAttributes([
-            .foregroundColor: UIColor.black,
-            .font: UIFont.systemFont(ofSize: 12, weight: .bold)
+            .foregroundColor: AvsTheme.auralPhosphor,
+            .font: AvsTheme.subheadlineFont
         ], for: .selected)
         categorySegment.setTitleTextAttributes([
             .foregroundColor: AvsTheme.textSecondary,
-            .font: UIFont.systemFont(ofSize: 12, weight: .medium)
+            .font: AvsTheme.subheadlineFont
         ], for: .normal)
         categorySegment.addTarget(self, action: #selector(categorySegmentChanged), for: .valueChanged)
         categorySegment.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(categorySegment)
         
         NSLayoutConstraint.activate([
-            categorySegment.topAnchor.constraint(equalTo: modulatorRackView.bottomAnchor, constant: 14),
+            categorySegment.topAnchor.constraint(equalTo: modulatorCardView.bottomAnchor, constant: 12),
             categorySegment.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 16),
             categorySegment.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -16),
-            categorySegment.heightAnchor.constraint(equalToConstant: 38)
+            categorySegment.heightAnchor.constraint(equalToConstant: 50.0)
         ])
     }
     
@@ -208,7 +379,7 @@ public class ListenSingMatrixVC: UIViewController {
         scrollView.addSubview(nodesStack)
         
         NSLayoutConstraint.activate([
-            scrollView.topAnchor.constraint(equalTo: categorySegment.bottomAnchor, constant: 14),
+            scrollView.topAnchor.constraint(equalTo: categorySegment.bottomAnchor, constant: 12),
             scrollView.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 16),
             scrollView.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -16),
             scrollView.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -12),
@@ -221,17 +392,67 @@ public class ListenSingMatrixVC: UIViewController {
         ])
     }
     
-    // MARK: - Actions & Updates
+    // MARK: - Actions & Timbre Controls
     @objc public func playbackSegmentChanged() {
         selectedPlaybackMode = playbackSegment.selectedSegmentIndex == 1 ? .harmonic : .melodic
     }
     
-    @objc private func timbreChanged() {
+    @objc private func warmPianoTapped() {
+        selectTimbre(.warmElectricPiano)
+    }
+    
+    @objc private func acousticGuitarTapped() {
+        selectTimbre(.acousticGuitar)
+    }
+    
+    @objc private func warmSynthPadTapped() {
+        selectTimbre(.warmSynthPad)
+    }
+    
+    public func selectTimbre(_ timbre: AvsSynthTimbre) {
+        pitchEngine.activeTimbre = timbre
+        switch timbre {
+        case .warmElectricPiano:
+            timbreSegment.selectedSegmentIndex = 0
+        case .acousticGuitar:
+            timbreSegment.selectedSegmentIndex = 1
+        case .warmSynthPad:
+            timbreSegment.selectedSegmentIndex = 2
+        }
+        updateTimbreButtonsVisualState()
+    }
+    
+    @objc private func timbreSegmentChanged() {
         switch timbreSegment.selectedSegmentIndex {
-        case 0: pitchEngine.activeTimbre = .warmElectricPiano
-        case 1: pitchEngine.activeTimbre = .acousticGuitar
-        case 2: pitchEngine.activeTimbre = .warmSynthPad
+        case 0: selectTimbre(.warmElectricPiano)
+        case 1: selectTimbre(.acousticGuitar)
+        case 2: selectTimbre(.warmSynthPad)
         default: break
+        }
+    }
+    
+    private func updateTimbreButtonsVisualState() {
+        let active = pitchEngine.activeTimbre
+        let pairs: [(AvsTactilePadButton, AvsSynthTimbre)] = [
+            (warmPianoButton, .warmElectricPiano),
+            (acousticGuitarButton, .acousticGuitar),
+            (warmSynthPadButton, .warmSynthPad)
+        ]
+        
+        for (button, timbre) in pairs {
+            if timbre == active {
+                button.layer.borderColor = AvsTheme.auralPhosphor.cgColor
+                button.layer.borderWidth = 1.5
+                button.backgroundColor = AvsTheme.obsidianPressed
+                button.primaryTitleLabel.textColor = AvsTheme.auralPhosphor
+                button.setTitleColor(AvsTheme.auralPhosphor, for: .normal)
+            } else {
+                button.layer.borderColor = AvsTheme.borderInnerGlow.cgColor
+                button.layer.borderWidth = 0.5
+                button.backgroundColor = AvsTheme.obsidianElevated
+                button.primaryTitleLabel.textColor = AvsTheme.textSecondary
+                button.setTitleColor(AvsTheme.textSecondary, for: .normal)
+            }
         }
     }
     
@@ -243,20 +464,28 @@ public class ListenSingMatrixVC: UIViewController {
     
     private func updateDroneButtonTitle() {
         if isDroneActive {
-            droneToggleButton.setTitle("CELLO DRONE: ON ●", for: .normal)
-            droneToggleButton.setTitleColor(AvsTheme.pitchLockedEmerald, for: .normal)
-            droneToggleButton.layer.borderColor = AvsTheme.pitchLockedEmerald.withAlphaComponent(0.6).cgColor
+            droneToggleButton.configure(title: "Cello Drone: On ●")
+            droneToggleButton.primaryTitleLabel.textColor = AvsTheme.pitchLockEmerald
+            droneToggleButton.setTitleColor(AvsTheme.pitchLockEmerald, for: .normal)
+            droneToggleButton.layer.borderColor = AvsTheme.pitchLockEmerald.withAlphaComponent(0.8).cgColor
+            droneToggleButton.layer.borderWidth = 1.5
+            droneToggleButton.layer.shadowColor = AvsTheme.pitchLockEmerald.cgColor
+            droneToggleButton.layer.shadowOpacity = 0.35
+            droneToggleButton.layer.shadowRadius = 8.0
         } else {
-            droneToggleButton.setTitle("CELLO DRONE: OFF ○", for: .normal)
+            droneToggleButton.configure(title: "Cello Drone: Off ○")
+            droneToggleButton.primaryTitleLabel.textColor = AvsTheme.textSecondary
             droneToggleButton.setTitleColor(AvsTheme.textSecondary, for: .normal)
-            droneToggleButton.layer.borderColor = AvsTheme.bezelBorderStroke.cgColor
+            droneToggleButton.layer.borderColor = AvsTheme.borderInnerGlow.cgColor
+            droneToggleButton.layer.borderWidth = 0.5
+            droneToggleButton.layer.shadowOpacity = 0.0
         }
     }
     
     private func updateProfileRangeDisplay() {
         let lowName = AcousticMath.noteName(forMidi: userProfile.lowestMidi)
         let highName = AcousticMath.noteName(forMidi: userProfile.highestMidi)
-        rangeReadoutLabel.text = "RANGE: \(lowName)–\(highName)"
+        rangeReadoutLabel.text = "Range: \(lowName) – \(highName)"
     }
     
     @objc private func categorySegmentChanged() {
@@ -266,102 +495,71 @@ public class ListenSingMatrixVC: UIViewController {
     // MARK: - Skill Tree Nodes Generation
     private func rebuildSkillTreeNodes() {
         nodesStack.arrangedSubviews.forEach { $0.removeFromSuperview() }
+        skillCards.removeAll()
         nodeButtons.removeAll()
         
         let selectedIndex = categorySegment.selectedSegmentIndex
         let selectedCategory = DrillCategory.allCases[min(selectedIndex, DrillCategory.allCases.count - 1)]
-        
         let descriptors = categoryDescriptors(for: selectedCategory)
         
         for (idx, descriptor) in descriptors.enumerated() {
-            let button = UIButton(type: .system)
-            button.titleLabel?.numberOfLines = 2
-            button.contentHorizontalAlignment = .left
-            button.contentEdgeInsets = UIEdgeInsets(top: 14, left: 16, bottom: 14, right: 16)
-            button.layer.cornerRadius = 12
-            button.layer.borderWidth = 1.2
-            button.translatesAutoresizingMaskIntoConstraints = false
+            let card: AvsSkillProgressionCardView
             
-            if idx == 0 {
-                // Node 01: Passed
-                let fullTitle = "★ NODE 01 · PASSED — \(descriptor.title)\nEar Acc: 98%  |  Vocal Error: ±5c"
-                button.setTitle(fullTitle, for: .normal)
-                button.setAttributedTitle(createNodeAttributedText(
-                    title: fullTitle,
-                    accentColor: AvsTheme.pitchLockedEmerald
-                ), for: .normal)
-                button.backgroundColor = AvsTheme.rackChassisSurface
-                button.layer.borderColor = AvsTheme.pitchLockedEmerald.withAlphaComponent(0.8).cgColor
-                button.isEnabled = true
-                button.addAction(UIAction { [weak self] _ in
-                    self?.launchSession(category: selectedCategory)
-                }, for: .touchUpInside)
-            } else if idx == 1 {
-                // Node 02: Passed
-                let fullTitle = "★ NODE 02 · PASSED — \(descriptor.title)\nEar Acc: 92%  |  Vocal Error: ±9c"
-                button.setTitle(fullTitle, for: .normal)
-                button.setAttributedTitle(createNodeAttributedText(
-                    title: fullTitle,
-                    accentColor: AvsTheme.pitchLockedEmerald
-                ), for: .normal)
-                button.backgroundColor = AvsTheme.rackChassisSurface
-                button.layer.borderColor = AvsTheme.pitchLockedEmerald.withAlphaComponent(0.8).cgColor
-                button.isEnabled = true
-                button.addAction(UIAction { [weak self] _ in
-                    self?.launchSession(category: selectedCategory)
-                }, for: .touchUpInside)
-            } else if idx == 2 {
-                // Node 03: Active Challenge
-                let fullTitle = "● NODE 03 · ACTIVE CHALLENGE — \(descriptor.title)\n[ 🎯 Launch Closed-Loop Drill -> ]"
-                button.setTitle(fullTitle, for: .normal)
-                button.setAttributedTitle(createNodeAttributedText(
-                    title: fullTitle,
-                    accentColor: AvsTheme.auralCyan
-                ), for: .normal)
-                button.backgroundColor = UIColor(red: 26.0 / 255.0, green: 40.0 / 255.0, blue: 60.0 / 255.0, alpha: 1.0)
-                button.layer.borderColor = AvsTheme.auralCyan.cgColor
-                button.isEnabled = true
-                button.addAction(UIAction { [weak self] _ in
-                    self?.launchSession(category: selectedCategory)
-                }, for: .touchUpInside)
-            } else {
-                // Node 04: Locked
-                let fullTitle = "🔒 NODE 04 · LOCKED — \(descriptor.title)\nRequires 85% Ear-Voice Sync on Node 03"
-                button.setTitle(fullTitle, for: .normal)
-                button.setAttributedTitle(createNodeAttributedText(
-                    title: fullTitle,
-                    accentColor: AvsTheme.textMuted
-                ), for: .normal)
-                button.backgroundColor = UIColor(white: 0.08, alpha: 1.0)
-                button.layer.borderColor = AvsTheme.bezelBorderStroke.cgColor
-                button.isEnabled = false
+            switch idx {
+            case 0:
+                card = AvsSkillProgressionCardView(
+                    indexText: "NODE 01",
+                    statusText: "Mastered 100% ✓",
+                    statusColor: AvsTheme.pitchLockEmerald,
+                    title: descriptor.title,
+                    telemetry: "Ear Acc: 98% · Vocal Error: ±5c",
+                    buttonTitle: "Node 01: Mastered 100% ✓ · Review Drill",
+                    isLocked: false,
+                    accentBorderColor: AvsTheme.pitchLockEmerald.withAlphaComponent(0.4)
+                )
+            case 1:
+                card = AvsSkillProgressionCardView(
+                    indexText: "NODE 02",
+                    statusText: "Mastered 100% ✓",
+                    statusColor: AvsTheme.pitchLockEmerald,
+                    title: descriptor.title,
+                    telemetry: "Ear Acc: 92% · Vocal Error: ±9c",
+                    buttonTitle: "Node 02: Mastered 100% ✓ · Review Drill",
+                    isLocked: false,
+                    accentBorderColor: AvsTheme.pitchLockEmerald.withAlphaComponent(0.4)
+                )
+            case 2:
+                card = AvsSkillProgressionCardView(
+                    indexText: "NODE 03",
+                    statusText: "Active",
+                    statusColor: AvsTheme.auralPhosphor,
+                    title: descriptor.title,
+                    telemetry: "Active Challenge · Target Ear-Voice Sync 85%",
+                    buttonTitle: "Node 03: Active · Launch Drill →",
+                    isLocked: false,
+                    accentBorderColor: AvsTheme.auralPhosphor
+                )
+            default:
+                card = AvsSkillProgressionCardView(
+                    indexText: "NODE 04",
+                    statusText: "Locked 🔒",
+                    statusColor: AvsTheme.textMuted,
+                    title: descriptor.title,
+                    telemetry: "Requires 85% Ear-Voice Sync on Node 03",
+                    buttonTitle: "Node 04: Locked 🔒",
+                    isLocked: true,
+                    accentBorderColor: nil
+                )
             }
             
-            nodeButtons.append(button)
-            nodesStack.addArrangedSubview(button)
+            card.onActionTapped = { [weak self] in
+                self?.launchSession(category: selectedCategory)
+            }
+            
+            skillCards.append(card)
+            nodeButtons.append(card.actionButton)
+            nodesStack.addArrangedSubview(card)
         }
-    }
-    
-    private func createNodeAttributedText(title: String, accentColor: UIColor) -> NSAttributedString {
-        let lines = title.components(separatedBy: "\n")
-        let firstLine = lines.first ?? ""
-        let secondLine = lines.count > 1 ? lines[1] : ""
-        
-        let attr = NSMutableAttributedString(
-            string: firstLine + "\n",
-            attributes: [
-                .font: UIFont.monospacedSystemFont(ofSize: 13, weight: .bold),
-                .foregroundColor: accentColor
-            ]
-        )
-        attr.append(NSAttributedString(
-            string: secondLine,
-            attributes: [
-                .font: UIFont.monospacedSystemFont(ofSize: 11, weight: .medium),
-                .foregroundColor: accentColor == AvsTheme.textMuted ? AvsTheme.textMuted : AvsTheme.textSecondary
-            ]
-        ))
-        return attr
     }
     
     private struct NodeDescriptor {
