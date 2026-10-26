@@ -36,6 +36,8 @@ final class ObsidianDailyStudioDashboardTests: XCTestCase {
         
         // Section headers & badge copy
         XCTAssertEqual(vc.modulesHeaderLabel.text, "CORE DUAL-MODE MODULES")
+        XCTAssertEqual(vc.modulesHeaderLabel.font, AvsTheme.subheadlineFont, "Section header must use SF Pro subheadline font")
+        XCTAssertFalse(vc.modulesHeaderLabel.font.fontDescriptor.symbolicTraits.contains(.traitMonoSpace), "Section header must be SF Pro, not monospaced")
         XCTAssertEqual(vc.routineBadgeView.currentTitle, "DAILY ROUTINE · 10-MIN CLOSED-LOOP WORKOUT")
         
         // 3 Step Rows
@@ -88,6 +90,7 @@ final class ObsidianDailyStudioDashboardTests: XCTestCase {
         if let tactileBtn = vc.recalibrateButton as? AvsTactilePadButton {
             XCTAssertEqual(tactileBtn.style, .standardTactile)
             XCTAssertEqual(tactileBtn.backgroundColor, AvsTheme.obsidianElevated)
+            XCTAssertEqual(tactileBtn.primaryTitleLabel.font, AvsTheme.subheadlineFont, "Recalibrate button title must use AvsTheme.subheadlineFont token")
         }
         
         XCTAssertEqual(vc.recalibrateButton.title(for: .normal), "Recalibrate")
@@ -130,6 +133,12 @@ final class ObsidianDailyStudioDashboardTests: XCTestCase {
                 XCTFail("Missing launcher button for category: \(category)")
                 continue
             }
+            
+            // Must inherit from AvsTactilePadButton (eliminating duplicated spring/haptics code)
+            XCTAssertTrue(button is AvsTactilePadButton, "AvsModuleLauncherPadButton must inherit from AvsTactilePadButton")
+            
+            // Name label typography token
+            XCTAssertEqual(button.nameLabel.font, AvsTheme.headlineFont, "nameLabel must use AvsTheme.headlineFont token")
             
             // 100pt height constraint
             let heightConstraint = button.constraints.first { $0.firstAttribute == .height }
@@ -202,7 +211,28 @@ final class ObsidianDailyStudioDashboardTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(row1ToRow2Gutter, 10.0, "Vertical launcher row gutter must be >= 10pt")
     }
     
-    // MARK: - 6. Interactive Actions & Navigation Routing
+    // MARK: - 6. ModulePadConfig Architecture
+    
+    func testModulePadConfig_bundlesParameters_andAvoidsDataClump() {
+        let config = ModulePadConfig(
+            category: .intervals,
+            index: "01",
+            iconName: "arrow.up.and.down.and.sparkles",
+            title: "INTERVALS",
+            subtitle: "Identify Distance + Sing Root & Peak",
+            telemetry: "Ear 91% · ±8c"
+        )
+        
+        let button = AvsModuleLauncherPadButton(config: config)
+        XCTAssertEqual(button.category, .intervals)
+        XCTAssertEqual(button.indexText, "01")
+        XCTAssertEqual(button.titleText, "INTERVALS")
+        XCTAssertEqual(button.subtitleText, "Identify Distance + Sing Root & Peak")
+        XCTAssertEqual(button.telemetryText, "Ear 91% · ±8c")
+        XCTAssertTrue(button is AvsTactilePadButton)
+    }
+    
+    // MARK: - 7. Interactive Actions & Navigation Routing
     
     func testDashboard_interactiveActions_behaveCorrectly() {
         let vc = DailyStudioDashboardVC(persistenceStore: testStore)

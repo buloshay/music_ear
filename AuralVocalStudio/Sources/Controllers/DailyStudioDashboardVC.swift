@@ -48,21 +48,14 @@ public final class AvsRoutineStepRowView: UIView {
     }
 }
 
-// MARK: - Module Launcher Pad Button (2x2 Grid)
-public final class AvsModuleLauncherPadButton: UIButton {
-    
+// MARK: - Module Launcher Pad Configuration
+public struct ModulePadConfig: Equatable {
     public let category: DrillCategory
-    public let indexText: String
-    public let titleText: String
-    public let subtitleText: String
-    public let telemetryText: String
-    
-    public let indexLabel = UILabel()
-    public let iconImageView = UIImageView()
-    public let nameLabel = UILabel()
-    public let descriptionLabel = UILabel()
-    public let telemetryLabelView = UILabel()
-    private let feedback = UIImpactFeedbackGenerator(style: .medium)
+    public let index: String
+    public let iconName: String
+    public let title: String
+    public let subtitle: String
+    public let telemetry: String
     
     public init(
         category: DrillCategory,
@@ -73,40 +66,77 @@ public final class AvsModuleLauncherPadButton: UIButton {
         telemetry: String
     ) {
         self.category = category
-        self.indexText = index
-        self.titleText = title
-        self.subtitleText = subtitle
-        self.telemetryText = telemetry
-        super.init(frame: .zero)
-        setupPad(iconName: iconName)
+        self.index = index
+        self.iconName = iconName
+        self.title = title
+        self.subtitle = subtitle
+        self.telemetry = telemetry
+    }
+}
+
+// MARK: - Module Launcher Pad Button (2x2 Grid)
+public final class AvsModuleLauncherPadButton: AvsTactilePadButton {
+    
+    public let config: ModulePadConfig
+    
+    public var category: DrillCategory { config.category }
+    public var indexText: String { config.index }
+    public var titleText: String { config.title }
+    public var subtitleText: String { config.subtitle }
+    public var telemetryText: String { config.telemetry }
+    
+    public let indexLabel = UILabel()
+    public let iconImageView = UIImageView()
+    public let nameLabel = UILabel()
+    public let descriptionLabel = UILabel()
+    public let telemetryLabelView = UILabel()
+    
+    public init(config: ModulePadConfig) {
+        self.config = config
+        super.init(style: .standardTactile)
+        setupLauncherContent()
+    }
+    
+    public convenience init(
+        category: DrillCategory,
+        index: String,
+        iconName: String,
+        title: String,
+        subtitle: String,
+        telemetry: String
+    ) {
+        let config = ModulePadConfig(
+            category: category,
+            index: index,
+            iconName: iconName,
+            title: title,
+            subtitle: subtitle,
+            telemetry: telemetry
+        )
+        self.init(config: config)
     }
     
     public required init?(coder: NSCoder) {
         fatalError("Programmatic UI Only")
     }
     
-    private func setupPad(iconName: String) {
+    private func setupLauncherContent() {
         translatesAutoresizingMaskIntoConstraints = false
-        backgroundColor = AvsTheme.obsidianElevated
-        layer.cornerRadius = AvsTheme.cornerRadiusMd
-        layer.cornerCurve = .continuous
-        layer.borderWidth = 0.5
-        layer.borderColor = AvsTheme.borderInnerGlow.cgColor
-        clipsToBounds = false
-        
-        layer.shadowColor = UIColor.black.cgColor
-        layer.shadowOpacity = 0.35
-        layer.shadowRadius = 4.0
-        layer.shadowOffset = CGSize(width: 0, height: 2)
+        // Suppress default two-line layout stack in favor of rich launcher card contents
+        labelsStackView.isHidden = true
+        minHeightConstraint?.isActive = false
+        let height100 = heightAnchor.constraint(equalToConstant: 100)
+        height100.priority = .required
+        height100.isActive = true
         
         indexLabel.translatesAutoresizingMaskIntoConstraints = false
-        indexLabel.text = indexText
+        indexLabel.text = config.index
         indexLabel.font = AvsTheme.telemetryMicroMonoFont
         indexLabel.textColor = AvsTheme.textTertiary
         
-        let config = UIImage.SymbolConfiguration(pointSize: 14, weight: .semibold)
+        let symbolConfig = UIImage.SymbolConfiguration(pointSize: 14, weight: .semibold)
         iconImageView.translatesAutoresizingMaskIntoConstraints = false
-        iconImageView.image = UIImage(systemName: iconName, withConfiguration: config)
+        iconImageView.image = UIImage(systemName: config.iconName, withConfiguration: symbolConfig)
         iconImageView.tintColor = AvsTheme.auralPhosphor
         iconImageView.contentMode = .scaleAspectFit
         
@@ -117,18 +147,18 @@ public final class AvsModuleLauncherPadButton: UIButton {
         headerStack.alignment = .center
         
         nameLabel.translatesAutoresizingMaskIntoConstraints = false
-        nameLabel.text = titleText
-        nameLabel.font = UIFont.systemFont(ofSize: 15, weight: .bold)
+        nameLabel.text = config.title
+        nameLabel.font = AvsTheme.headlineFont
         nameLabel.textColor = AvsTheme.textPrimary
         
         descriptionLabel.translatesAutoresizingMaskIntoConstraints = false
-        descriptionLabel.text = subtitleText
+        descriptionLabel.text = config.subtitle
         descriptionLabel.font = AvsTheme.footnoteFont
         descriptionLabel.textColor = AvsTheme.textSecondary
         descriptionLabel.numberOfLines = 2
         
         telemetryLabelView.translatesAutoresizingMaskIntoConstraints = false
-        telemetryLabelView.text = telemetryText
+        telemetryLabelView.text = config.telemetry
         telemetryLabelView.font = AvsTheme.telemetryMicroMonoFont
         telemetryLabelView.textColor = AvsTheme.auralPhosphor
         
@@ -152,33 +182,6 @@ public final class AvsModuleLauncherPadButton: UIButton {
             mainStack.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -12),
             mainStack.bottomAnchor.constraint(lessThanOrEqualTo: bottomAnchor, constant: -8)
         ])
-        
-        feedback.prepare()
-    }
-    
-    public override var isHighlighted: Bool {
-        didSet {
-            UIView.animate(
-                withDuration: 0.15,
-                delay: 0,
-                usingSpringWithDamping: 0.65,
-                initialSpringVelocity: 0.5,
-                options: [.curveEaseInOut, .beginFromCurrentState]
-            ) {
-                self.transform = self.isHighlighted ? CGAffineTransform(scaleX: 0.96, y: 0.96) : .identity
-                self.backgroundColor = self.isHighlighted ? AvsTheme.obsidianPressed : AvsTheme.obsidianElevated
-            }
-            if isHighlighted {
-                feedback.impactOccurred()
-            }
-        }
-    }
-    
-    public override func layoutSubviews() {
-        super.layoutSubviews()
-        if bounds.width > 0 && bounds.height > 0 {
-            layer.shadowPath = UIBezierPath(roundedRect: bounds, cornerRadius: layer.cornerRadius).cgPath
-        }
     }
 }
 
@@ -262,10 +265,14 @@ public final class DailyStudioDashboardVC: UIViewController {
         rangeTagLabel.translatesAutoresizingMaskIntoConstraints = false
         rangeTagLabel.font = AvsTheme.telemetryMediumMonoFont
         rangeTagLabel.textColor = AvsTheme.auralPhosphor
+        rangeTagLabel.adjustsFontSizeToFitWidth = true
+        rangeTagLabel.minimumScaleFactor = 0.8
         
         metricTagLabel.translatesAutoresizingMaskIntoConstraints = false
         metricTagLabel.font = AvsTheme.telemetryMicroMonoFont
         metricTagLabel.textColor = AvsTheme.textSecondary
+        metricTagLabel.adjustsFontSizeToFitWidth = true
+        metricTagLabel.minimumScaleFactor = 0.75
         
         let textStack = UIStackView(arrangedSubviews: [rangeTagLabel, metricTagLabel])
         textStack.translatesAutoresizingMaskIntoConstraints = false
@@ -275,8 +282,8 @@ public final class DailyStudioDashboardVC: UIViewController {
         telemetryPlaqueView.contentView.addSubview(textStack)
         
         recalibrateButton.translatesAutoresizingMaskIntoConstraints = false
-        recalibrateButton.setTitle("Recalibrate", for: .normal)
-        recalibrateButton.primaryTitleLabel.font = UIFont.systemFont(ofSize: 13, weight: .bold)
+        recalibrateButton.configure(title: "Recalibrate")
+        recalibrateButton.primaryTitleLabel.font = AvsTheme.subheadlineFont
         recalibrateButton.addTarget(self, action: #selector(handleRecalibrateTapped), for: .touchUpInside)
         telemetryPlaqueView.contentView.addSubview(recalibrateButton)
         
@@ -326,7 +333,7 @@ public final class DailyStudioDashboardVC: UIViewController {
         routineCardView.contentView.addSubview(stepsStack)
         
         continueRoutineButton.translatesAutoresizingMaskIntoConstraints = false
-        continueRoutineButton.setTitle("Continue Daily Workout →", for: .normal)
+        continueRoutineButton.configure(title: "Continue Daily Workout →")
         continueRoutineButton.addTarget(self, action: #selector(handleContinueDailySession), for: .touchUpInside)
         routineCardView.contentView.addSubview(continueRoutineButton)
         
@@ -350,11 +357,11 @@ public final class DailyStudioDashboardVC: UIViewController {
     private func setupComponent3DrillModulesGrid() {
         modulesHeaderLabel.translatesAutoresizingMaskIntoConstraints = false
         modulesHeaderLabel.text = "CORE DUAL-MODE MODULES"
-        modulesHeaderLabel.font = AvsTheme.moduleHeaderFont
+        modulesHeaderLabel.font = AvsTheme.subheadlineFont
         modulesHeaderLabel.textColor = AvsTheme.textTertiary
         contentView.addSubview(modulesHeaderLabel)
         
-        let intervalsBtn = AvsModuleLauncherPadButton(
+        let intervalsConfig = ModulePadConfig(
             category: .intervals,
             index: "01",
             iconName: "arrow.up.and.down.and.sparkles",
@@ -362,9 +369,10 @@ public final class DailyStudioDashboardVC: UIViewController {
             subtitle: "Identify Distance + Sing Root & Peak",
             telemetry: "Ear 91% · ±8c"
         )
+        let intervalsBtn = AvsModuleLauncherPadButton(config: intervalsConfig)
         intervalsBtn.addTarget(self, action: #selector(handleModuleLauncherTapped(_:)), for: .touchUpInside)
         
-        let chordsBtn = AvsModuleLauncherPadButton(
+        let chordsConfig = ModulePadConfig(
             category: .chords,
             index: "02",
             iconName: "pianokeys",
@@ -372,9 +380,10 @@ public final class DailyStudioDashboardVC: UIViewController {
             subtitle: "Identify Quality + Vocal Arpeggio",
             telemetry: "Ear 84% · ±14c"
         )
+        let chordsBtn = AvsModuleLauncherPadButton(config: chordsConfig)
         chordsBtn.addTarget(self, action: #selector(handleModuleLauncherTapped(_:)), for: .touchUpInside)
         
-        let melodyBtn = AvsModuleLauncherPadButton(
+        let melodyConfig = ModulePadConfig(
             category: .melody,
             index: "03",
             iconName: "music.quarternote.3",
@@ -382,9 +391,10 @@ public final class DailyStudioDashboardVC: UIViewController {
             subtitle: "7-Key Dictation + Phrase Echo",
             telemetry: "Ear 79% · ±16c"
         )
+        let melodyBtn = AvsModuleLauncherPadButton(config: melodyConfig)
         melodyBtn.addTarget(self, action: #selector(handleModuleLauncherTapped(_:)), for: .touchUpInside)
         
-        let notesBtn = AvsModuleLauncherPadButton(
+        let notesConfig = ModulePadConfig(
             category: .notes,
             index: "04",
             iconName: "tuningfork",
@@ -392,6 +402,7 @@ public final class DailyStudioDashboardVC: UIViewController {
             subtitle: "Cello Drone + Scale Degree Lock",
             telemetry: "Ear 95% · ±6c"
         )
+        let notesBtn = AvsModuleLauncherPadButton(config: notesConfig)
         notesBtn.addTarget(self, action: #selector(handleModuleLauncherTapped(_:)), for: .touchUpInside)
         
         moduleLaunchButtons[.intervals] = intervalsBtn
@@ -423,12 +434,7 @@ public final class DailyStudioDashboardVC: UIViewController {
             gridStack.topAnchor.constraint(equalTo: modulesHeaderLabel.bottomAnchor, constant: 12),
             gridStack.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 16),
             gridStack.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -16),
-            gridStack.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -24),
-            
-            intervalsBtn.heightAnchor.constraint(equalToConstant: 100),
-            chordsBtn.heightAnchor.constraint(equalToConstant: 100),
-            melodyBtn.heightAnchor.constraint(equalToConstant: 100),
-            notesBtn.heightAnchor.constraint(equalToConstant: 100)
+            gridStack.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -24)
         ])
     }
     
@@ -462,7 +468,7 @@ public final class DailyStudioDashboardVC: UIViewController {
         let profile = persistenceStore.currentProfile
         let lowNote = AcousticMath.noteName(forMidi: profile.lowestMidi)
         let highNote = AcousticMath.noteName(forMidi: profile.highestMidi)
-        rangeTagLabel.text = "VOCAL RANGE: \(lowNote) – \(highNote)"
+        rangeTagLabel.text = "CALIBRATED RANGE: \(lowNote) – \(highNote)"
         
         let records = persistenceStore.loadDiscrepancyRecords()
         let syncPct: Double
@@ -475,7 +481,7 @@ public final class DailyStudioDashboardVC: UIViewController {
         } else {
             syncPct = 88.4
         }
-        metricTagLabel.text = String(format: "EAR-VOICE SYNC: %.1f%% (+2.1%%)  ·  STREAK: 12 DAYS", syncPct)
+        metricTagLabel.text = String(format: "EAR-VOICE DISCREPANCY INDEX: %.1f%% (+2.1%%)  ·  STREAK: 12 DAYS", syncPct)
     }
     
     // MARK: - Actions

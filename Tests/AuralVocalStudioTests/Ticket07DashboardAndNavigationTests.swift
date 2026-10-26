@@ -109,9 +109,9 @@ final class Ticket07DashboardAndNavigationTests: XCTestCase {
         _ = dashboardVC.view
         dashboardVC.updateTelemetryLabels()
         
-        XCTAssertEqual(dashboardVC.rangeTagLabel.text, "VOCAL RANGE: A2 – E4")
+        XCTAssertEqual(dashboardVC.rangeTagLabel.text, "CALIBRATED RANGE: A2 – E4")
         XCTAssertEqual(dashboardVC.rangeTagLabel.textColor, AvsTheme.auralCyan)
-        XCTAssertEqual(dashboardVC.metricTagLabel.text, "EAR-VOICE SYNC: 82.3% (+2.1%)  ·  STREAK: 12 DAYS")
+        XCTAssertEqual(dashboardVC.metricTagLabel.text, "EAR-VOICE DISCREPANCY INDEX: 82.3% (+2.1%)  ·  STREAK: 12 DAYS")
         XCTAssertEqual(dashboardVC.metricTagLabel.textColor, AvsTheme.textSecondary)
         XCTAssertEqual(dashboardVC.recalibrateButton.title(for: .normal), "Recalibrate")
         let recalibrateHeight = dashboardVC.recalibrateButton.constraints.first { $0.firstAttribute == .height }?.constant
@@ -130,7 +130,7 @@ final class Ticket07DashboardAndNavigationTests: XCTestCase {
         let avgEar = records.map { Double($0.earAccuracy) }.reduce(0, +) / Double(records.count)
         let avgVoc = records.map { Double($0.vocalAccuracy) }.reduce(0, +) / Double(records.count)
         let expectedSync = (avgEar + avgVoc) / 2.0 * 100.0
-        let expectedFormatted = String(format: "EAR-VOICE SYNC: %.1f%% (+2.1%%)  ·  STREAK: 12 DAYS", expectedSync)
+        let expectedFormatted = String(format: "EAR-VOICE DISCREPANCY INDEX: %.1f%% (+2.1%%)  ·  STREAK: 12 DAYS", expectedSync)
         XCTAssertEqual(dashboardVC.metricTagLabel.text, expectedFormatted)
     }
     
@@ -146,7 +146,7 @@ final class Ticket07DashboardAndNavigationTests: XCTestCase {
         _ = dashboardVC.view
         dashboardVC.updateTelemetryLabels()
         
-        XCTAssertEqual(dashboardVC.rangeTagLabel.text, "VOCAL RANGE: C3 – G4")
+        XCTAssertEqual(dashboardVC.rangeTagLabel.text, "CALIBRATED RANGE: C3 – G4")
         
         // Simulate recalibration with new profile
         let newProfile = UserAcousticProfile(
@@ -157,7 +157,7 @@ final class Ticket07DashboardAndNavigationTests: XCTestCase {
         testStore.currentProfile = newProfile
         dashboardVC.updateTelemetryLabels()
         
-        XCTAssertEqual(dashboardVC.rangeTagLabel.text, "VOCAL RANGE: E2 – C4")
+        XCTAssertEqual(dashboardVC.rangeTagLabel.text, "CALIBRATED RANGE: E2 – C4")
     }
     
     func testDashboard_dailyRoutineCard_showsSectionBadgeAndThreeStructuredSteps() {
