@@ -25,6 +25,7 @@
 		91C9EECD486BC1E8B4AC5BB0 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48FA3BAEE2527A0DC04DC6D9 /* SceneDelegate.swift */; };
 		942DAF01634AA2B8ADC9D77F /* Ticket04OnboardingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F744BEAB7FB3BF69282AE3B /* Ticket04OnboardingTests.swift */; };
 		99B456F4236E7C8567557361 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 9ECB70D24D015E75D65DE1E6 /* Assets.xcassets */; };
+		AA7FC0A4C778CDF702A67F50 /* ObsidianTactilePadButtonTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F12CF6061D26F69EA050C00B /* ObsidianTactilePadButtonTests.swift */; };
 		B79C9862C7DCF88C0EFB125D /* PitchDetectorEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0FBFCC18BCB842675AC8501 /* PitchDetectorEngine.swift */; };
 		C1985B6031758F91BE5ECDF8 /* VocalRangeOnboardingVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0635BFF66ADB8F563BBFEC2 /* VocalRangeOnboardingVC.swift */; };
 		C7D2A2E5F548588926AB43A6 /* AvsSplashViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9252946556DF1C3C7C01A136 /* AvsSplashViewController.swift */; };
@@ -80,6 +81,7 @@
 		D3C33159EFBF4BEDAD5767B0 /* Ticket05SessionWorkbenchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Ticket05SessionWorkbenchTests.swift; sourceTree = "<group>"; };
 		DAC3B2A4596088109DE00A31 /* VocalPitchSandboxVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocalPitchSandboxVC.swift; sourceTree = "<group>"; };
 		E8DBA027D3D738740EAB60C6 /* ListenSingMatrixVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListenSingMatrixVC.swift; sourceTree = "<group>"; };
+		F12CF6061D26F69EA050C00B /* ObsidianTactilePadButtonTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ObsidianTactilePadButtonTests.swift; sourceTree = "<group>"; };
 		FA0262A5B9A123595351E0F7 /* AvsDesignTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AvsDesignTheme.swift; sourceTree = "<group>"; };
 		FAF8467BC6586640A24F6CAC /* Ticket01AcousticEngineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Ticket01AcousticEngineTests.swift; sourceTree = "<group>"; };
 		FD95D4DEEAB287156427F627 /* AvsAcousticCanvasViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AvsAcousticCanvasViews.swift; sourceTree = "<group>"; };
@@ -154,6 +156,7 @@
 			children = (
 				0DFBE7A8B30CBA6EA2BBDF45 /* AvsSplashViewControllerTests.swift */,
 				4190BABABD27DB7B6B8CDC41 /* ObsidianDesignTokensAndCardTests.swift */,
+				F12CF6061D26F69EA050C00B /* ObsidianTactilePadButtonTests.swift */,
 				B178524AD060FC1970867B09 /* SmokeTests.swift */,
 				FAF8467BC6586640A24F6CAC /* Ticket01AcousticEngineTests.swift */,
 				64A9BDD2B69E0C76B9CE3DCA /* Ticket02PersistenceStoreTests.swift */,
@@ -348,6 +351,7 @@
 			files = (
 				0D24B443883F4DC1F75E3BC7 /* AvsSplashViewControllerTests.swift in Sources */,
 				2370A0FE777F082EAECCB517 /* ObsidianDesignTokensAndCardTests.swift in Sources */,
+				AA7FC0A4C778CDF702A67F50 /* ObsidianTactilePadButtonTests.swift in Sources */,
 				4DB9A57C6195C41FEC7C7C2C /* SmokeTests.swift in Sources */,
 				D759D25D515B2D66C972EF0F /* Ticket01AcousticEngineTests.swift in Sources */,
 				52BC2892A69034D9B5FE1536 /* Ticket02PersistenceStoreTests.swift in Sources */,

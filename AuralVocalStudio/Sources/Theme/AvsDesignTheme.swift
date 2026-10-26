@@ -298,34 +298,165 @@ public class AvsLedBadgeView: UIView {
     }
 }
 
-// MARK: - Tactile Synthesizer Pad Button
-public class AvsHardwarePadButton: UIButton {
+// MARK: - Tactile Pad Button & Primary Workout CTA (Tactile Pad Floor)
+open class AvsTactilePadButton: UIButton {
     
-    private let impactFeedback = UIImpactFeedbackGenerator(style: .light)
+    public enum Style: Equatable {
+        case standardTactile  // min 50pt height, resting #1A1D24, pressed #242834, 0.5pt hairline
+        case primaryWorkout   // min 54pt height, Aural Phosphor #00F5D4, obsidian void text, luminous bloom
+        
+        public var minHeight: CGFloat {
+            switch self {
+            case .standardTactile:
+                return AvsTheme.minTouchTargetHeight // 50.0
+            case .primaryWorkout:
+                return AvsTheme.primaryCtaHeight     // 54.0
+            }
+        }
+    }
+    
+    public private(set) var style: Style
+    
+    public let primaryTitleLabel = UILabel()
+    public let telemetryCaptionLabel = UILabel()
+    private let labelsStackView = UIStackView()
+    
+    private let impactFeedback = UIImpactFeedbackGenerator(style: .medium)
+    private var minHeightConstraint: NSLayoutConstraint?
+    
+    public init(style: Style = .standardTactile) {
+        self.style = style
+        super.init(frame: .zero)
+        setupPadButton()
+    }
     
     public override init(frame: CGRect) {
+        self.style = .standardTactile
         super.init(frame: frame)
-        setupPad()
+        setupPadButton()
+    }
+    
+    public init(frame: CGRect = .zero, style: Style = .standardTactile) {
+        self.style = style
+        super.init(frame: frame)
+        setupPadButton()
     }
     
     public required init?(coder: NSCoder) {
-        fatalError("Programmatic UI Only")
+        self.style = .standardTactile
+        super.init(coder: coder)
+        setupPadButton()
     }
     
-    private func setupPad() {
-        backgroundColor = AvsTheme.rackElevatedControl
-        layer.cornerRadius = 12
+    private func setupPadButton() {
+        layer.cornerRadius = AvsTheme.cornerRadiusMd // 14.0
         layer.cornerCurve = .continuous
-        layer.borderWidth = 1.2
-        layer.borderColor = AvsTheme.bezelBorderStroke.cgColor
-        setTitleColor(AvsTheme.textPrimary, for: .normal)
-        titleLabel?.font = AvsTheme.hardwarePadFont
-        titleLabel?.numberOfLines = 2
-        titleLabel?.textAlignment = .center
+        clipsToBounds = false
+        
+        setupLabels()
+        applyStyleAppearance()
+        enforceMinHeightConstraint()
         impactFeedback.prepare()
     }
     
-    public override var isHighlighted: Bool {
+    private func setupLabels() {
+        labelsStackView.axis = .vertical
+        labelsStackView.alignment = .center
+        labelsStackView.distribution = .fill
+        labelsStackView.spacing = 2.0
+        labelsStackView.isUserInteractionEnabled = false
+        labelsStackView.translatesAutoresizingMaskIntoConstraints = false
+        
+        primaryTitleLabel.translatesAutoresizingMaskIntoConstraints = false
+        primaryTitleLabel.textAlignment = .center
+        primaryTitleLabel.font = AvsTheme.headlineFont
+        primaryTitleLabel.numberOfLines = 1
+        
+        telemetryCaptionLabel.translatesAutoresizingMaskIntoConstraints = false
+        telemetryCaptionLabel.textAlignment = .center
+        telemetryCaptionLabel.font = AvsTheme.telemetryMicroMonoFont
+        telemetryCaptionLabel.numberOfLines = 1
+        telemetryCaptionLabel.isHidden = true
+        
+        labelsStackView.addArrangedSubview(primaryTitleLabel)
+        labelsStackView.addArrangedSubview(telemetryCaptionLabel)
+        
+        addSubview(labelsStackView)
+        
+        NSLayoutConstraint.activate([
+            labelsStackView.centerXAnchor.constraint(equalTo: centerXAnchor),
+            labelsStackView.centerYAnchor.constraint(equalTo: centerYAnchor),
+            labelsStackView.leadingAnchor.constraint(greaterThanOrEqualTo: leadingAnchor, constant: 12),
+            labelsStackView.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor, constant: -12),
+            labelsStackView.topAnchor.constraint(greaterThanOrEqualTo: topAnchor, constant: 4),
+            labelsStackView.bottomAnchor.constraint(lessThanOrEqualTo: bottomAnchor, constant: -4)
+        ])
+    }
+    
+    private func applyStyleAppearance() {
+        switch style {
+        case .standardTactile:
+            backgroundColor = AvsTheme.obsidianElevated
+            layer.borderWidth = 0.5
+            layer.borderColor = AvsTheme.borderInnerGlow.cgColor
+            
+            layer.shadowColor = UIColor.black.cgColor
+            layer.shadowOpacity = 0.35
+            layer.shadowRadius = 4.0
+            layer.shadowOffset = CGSize(width: 0, height: 2)
+            
+            primaryTitleLabel.textColor = AvsTheme.textPrimary
+            telemetryCaptionLabel.textColor = AvsTheme.textSecondary
+            super.setTitleColor(AvsTheme.textPrimary, for: .normal)
+            
+        case .primaryWorkout:
+            backgroundColor = AvsTheme.auralPhosphor
+            layer.borderWidth = 0.0
+            layer.borderColor = UIColor.clear.cgColor
+            
+            layer.shadowColor = AvsTheme.auralPhosphor.cgColor
+            layer.shadowOpacity = 0.30
+            layer.shadowRadius = 10.0
+            layer.shadowOffset = .zero
+            
+            primaryTitleLabel.textColor = AvsTheme.obsidianVoid
+            telemetryCaptionLabel.textColor = AvsTheme.obsidianVoid.withAlphaComponent(0.75)
+            super.setTitleColor(AvsTheme.obsidianVoid, for: .normal)
+        }
+    }
+    
+    private func enforceMinHeightConstraint() {
+        minHeightConstraint?.isActive = false
+        minHeightConstraint = heightAnchor.constraint(greaterThanOrEqualToConstant: style.minHeight)
+        minHeightConstraint?.priority = .required
+        minHeightConstraint?.isActive = true
+        
+        setContentHuggingPriority(.defaultHigh, for: .vertical)
+        setContentCompressionResistancePriority(.required, for: .vertical)
+    }
+    
+    open override var intrinsicContentSize: CGSize {
+        let base = super.intrinsicContentSize
+        let calculated = labelsStackView.systemLayoutSizeFitting(UIView.layoutFittingCompressedSize)
+        let w = max(base.width, calculated.width + 32.0, style == .primaryWorkout ? 120.0 : 60.0)
+        let h = max(base.height, calculated.height + 16.0, style.minHeight)
+        return CGSize(width: w, height: h)
+    }
+    
+    open override func sizeThatFits(_ size: CGSize) -> CGSize {
+        var s = super.sizeThatFits(size)
+        s.height = max(s.height, style.minHeight)
+        return s
+    }
+    
+    open override func layoutSubviews() {
+        super.layoutSubviews()
+        if bounds.width > 0 && bounds.height > 0 {
+            layer.shadowPath = UIBezierPath(roundedRect: bounds, cornerRadius: layer.cornerRadius).cgPath
+        }
+    }
+    
+    open override var isHighlighted: Bool {
         didSet {
             UIView.animate(
                 withDuration: 0.15,
@@ -335,7 +466,7 @@ public class AvsHardwarePadButton: UIButton {
                 options: [.curveEaseInOut, .beginFromCurrentState]
             ) {
                 self.transform = self.isHighlighted ? CGAffineTransform(scaleX: 0.96, y: 0.96) : .identity
-                self.backgroundColor = self.isHighlighted ? AvsTheme.bezelTopHighlight : AvsTheme.rackElevatedControl
+                self.updateHighlightedBackground(isHighlighted: self.isHighlighted)
             }
             if isHighlighted {
                 impactFeedback.impactOccurred()
@@ -343,12 +474,127 @@ public class AvsHardwarePadButton: UIButton {
         }
     }
     
-    public func setAccentBorder(color: UIColor, width: CGFloat = 1.5) {
+    private func updateHighlightedBackground(isHighlighted: Bool) {
+        switch style {
+        case .standardTactile:
+            backgroundColor = isHighlighted ? AvsTheme.obsidianPressed : AvsTheme.obsidianElevated
+        case .primaryWorkout:
+            backgroundColor = isHighlighted ? AvsTheme.auralPhosphor.withAlphaComponent(0.85) : AvsTheme.auralPhosphor
+        }
+    }
+    
+    open func configure(title: String, telemetry: String? = nil) {
+        primaryTitleLabel.text = title
+        if let telemetry = telemetry, !telemetry.isEmpty {
+            telemetryCaptionLabel.text = telemetry
+            telemetryCaptionLabel.isHidden = false
+            super.setTitle("\(title)\n\(telemetry)", for: .normal)
+        } else {
+            telemetryCaptionLabel.text = nil
+            telemetryCaptionLabel.isHidden = true
+            super.setTitle(title, for: .normal)
+        }
+        titleLabel?.isHidden = true
+        titleLabel?.alpha = 0.0
+        invalidateIntrinsicContentSize()
+        setNeedsLayout()
+    }
+    
+    open override func setTitle(_ title: String?, for state: UIControl.State) {
+        super.setTitle(title, for: state)
+        titleLabel?.isHidden = true
+        titleLabel?.alpha = 0.0
+        guard let title = title else {
+            primaryTitleLabel.text = nil
+            telemetryCaptionLabel.text = nil
+            telemetryCaptionLabel.isHidden = true
+            return
+        }
+        if title.contains("\n") {
+            let parts = title.components(separatedBy: "\n")
+            primaryTitleLabel.text = parts.first ?? ""
+            let rest = parts.dropFirst().joined(separator: "\n")
+            telemetryCaptionLabel.text = rest
+            telemetryCaptionLabel.isHidden = false
+        } else {
+            primaryTitleLabel.text = title
+            telemetryCaptionLabel.text = nil
+            telemetryCaptionLabel.isHidden = true
+        }
+        invalidateIntrinsicContentSize()
+        setNeedsLayout()
+    }
+    
+    open override func setTitleColor(_ color: UIColor?, for state: UIControl.State) {
+        super.setTitleColor(color, for: state)
+        if state == .normal, let color = color {
+            primaryTitleLabel.textColor = color
+        }
+    }
+    
+    open func setAccentBorder(color: UIColor, width: CGFloat = 1.0) {
         layer.borderColor = color.cgColor
         layer.borderWidth = width
     }
     
-    public func resetBorder() {
+    open func resetBorder() {
+        switch style {
+        case .standardTactile:
+            layer.borderColor = AvsTheme.borderInnerGlow.cgColor
+            layer.borderWidth = 0.5
+        case .primaryWorkout:
+            layer.borderColor = UIColor.clear.cgColor
+            layer.borderWidth = 0.0
+        }
+    }
+    
+    open func setStyle(_ style: Style) {
+        self.style = style
+        applyStyleAppearance()
+        enforceMinHeightConstraint()
+        invalidateIntrinsicContentSize()
+        setNeedsLayout()
+    }
+}
+
+// MARK: - Tactile Synthesizer Pad Button (Backward-Compatible Subclass)
+open class AvsHardwarePadButton: AvsTactilePadButton {
+    
+    private let hardwareFeedback = UIImpactFeedbackGenerator(style: .light)
+    
+    public override init(frame: CGRect) {
+        super.init(frame: frame, style: .standardTactile)
+        setupLegacyPad()
+    }
+    
+    public init() {
+        super.init(frame: .zero, style: .standardTactile)
+        setupLegacyPad()
+    }
+    
+    public required init?(coder: NSCoder) {
+        fatalError("Programmatic UI Only")
+    }
+    
+    private func setupLegacyPad() {
+        backgroundColor = AvsTheme.rackElevatedControl
+        layer.cornerRadius = 12
+        layer.cornerCurve = .continuous
+        layer.borderWidth = 1.2
+        layer.borderColor = AvsTheme.bezelBorderStroke.cgColor
+        super.setTitleColor(AvsTheme.textPrimary, for: .normal)
+        primaryTitleLabel.font = AvsTheme.hardwarePadFont
+        primaryTitleLabel.numberOfLines = 2
+        primaryTitleLabel.textAlignment = .center
+        hardwareFeedback.prepare()
+    }
+    
+    open override func setAccentBorder(color: UIColor, width: CGFloat = 1.5) {
+        layer.borderColor = color.cgColor
+        layer.borderWidth = width
+    }
+    
+    open override func resetBorder() {
         layer.borderColor = AvsTheme.bezelBorderStroke.cgColor
         layer.borderWidth = 1.2
     }
