@@ -65,6 +65,9 @@ public final class AuralVocalSessionVC: UIViewController, PitchDetectorEngineDel
     public internal(set) var currentDrill: IntegratedDrillItem!
     public internal(set) var vocalNoteStepIndex: Int = 0
     public internal(set) var vocalHoldFrames: Int = 0
+    public internal(set) var pitchLockStartTime: Date?
+    public var requiredPitchHoldDuration: TimeInterval = 0.6
+    public var requiredPitchHoldFrames: Int = 12
     public internal(set) var earFirstTrySuccess: Bool = true
     public internal(set) var vocalFirstTrySuccess: Bool = true
     public internal(set) var inputtedMelodyDegrees: [Int] = []
@@ -82,7 +85,7 @@ public final class AuralVocalSessionVC: UIViewController, PitchDetectorEngineDel
     // MARK: - UI Components
     public let stageBannerBadge = AvsLedBadgeView(
         title: "STAGE A (01/02) · EAR RECOGNITION MODE",
-        ledColor: AvsTheme.auralCyan
+        ledColor: AvsTheme.auralPhosphor
     )
     public let promptLabel = UILabel()
     public let pitchCanvasView = RealTimePitchCanvasView()
@@ -94,7 +97,7 @@ public final class AuralVocalSessionVC: UIViewController, PitchDetectorEngineDel
     
     // Bottom Panel A: 2x2 Tactile Hardware Pad Matrix
     public let matrixContainerStack = UIStackView()
-    public private(set) var optionButtons: [UIButton] = []
+    public private(set) var optionButtons: [AvsTactilePadButton] = []
     
     // Bottom Panel B: Melody 4-Slot Dictation + 7 Solfège Piano Keys
     public let melodyPanelContainer = UIView()
@@ -140,7 +143,7 @@ public final class AuralVocalSessionVC: UIViewController, PitchDetectorEngineDel
     // MARK: - Lifecycle
     public override func viewDidLoad() {
         super.viewDidLoad()
-        view.backgroundColor = AvsTheme.studioVoidBg
+        view.backgroundColor = AvsTheme.obsidianVoid
         title = activeCategory.rawValue
         pitchEngine.delegate = self
         setupWorkbenchHierarchy()
@@ -182,20 +185,20 @@ public final class AuralVocalSessionVC: UIViewController, PitchDetectorEngineDel
         replayAudioButton.setTitle("🔊 Replay Target Audio", for: .normal)
         replayAudioButton.setTitleColor(AvsTheme.textPrimary, for: .normal)
         replayAudioButton.titleLabel?.font = AvsTheme.subHeaderFont
-        replayAudioButton.backgroundColor = AvsTheme.rackElevatedControl
-        replayAudioButton.layer.cornerRadius = 10
-        replayAudioButton.layer.borderWidth = 1.0
-        replayAudioButton.layer.borderColor = AvsTheme.bezelBorderStroke.cgColor
+        replayAudioButton.backgroundColor = AvsTheme.obsidianElevated
+        replayAudioButton.layer.cornerRadius = AvsTheme.cornerRadiusMd
+        replayAudioButton.layer.borderWidth = 0.5
+        replayAudioButton.layer.borderColor = AvsTheme.borderInnerGlow.cgColor
         replayAudioButton.addTarget(self, action: #selector(replayTargetAudioTapped), for: .touchUpInside)
         
         // Cello Drone Toggle Button
         droneToggleButton.setTitle("🎻 Cello Drone: OFF", for: .normal)
-        droneToggleButton.setTitleColor(AvsTheme.auralCyan, for: .normal)
+        droneToggleButton.setTitleColor(AvsTheme.auralPhosphor, for: .normal)
         droneToggleButton.titleLabel?.font = AvsTheme.subHeaderFont
-        droneToggleButton.backgroundColor = AvsTheme.rackElevatedControl
-        droneToggleButton.layer.cornerRadius = 10
-        droneToggleButton.layer.borderWidth = 1.0
-        droneToggleButton.layer.borderColor = AvsTheme.bezelBorderStroke.cgColor
+        droneToggleButton.backgroundColor = AvsTheme.obsidianElevated
+        droneToggleButton.layer.cornerRadius = AvsTheme.cornerRadiusMd
+        droneToggleButton.layer.borderWidth = 0.5
+        droneToggleButton.layer.borderColor = AvsTheme.borderInnerGlow.cgColor
         droneToggleButton.addTarget(self, action: #selector(toggleDroneTapped), for: .touchUpInside)
         
         controlBarStack.axis = .horizontal
@@ -262,7 +265,7 @@ public final class AuralVocalSessionVC: UIViewController, PitchDetectorEngineDel
             
             for col in 0..<2 {
                 let idx = row * 2 + col
-                let btn = AvsHardwarePadButton()
+                let btn = AvsTactilePadButton(style: .standardTactile)
                 btn.tag = idx
                 btn.addTarget(self, action: #selector(matrixOptionTapped(_:)), for: .touchUpInside)
                 optionButtons.append(btn)
@@ -275,21 +278,21 @@ public final class AuralVocalSessionVC: UIViewController, PitchDetectorEngineDel
     // MARK: - Panel B: 7-Key Solfege Keyboard & 4-Slot Dictation
     private func setupMelodyPanel() {
         melodySlotsLabel.font = UIFont.monospacedSystemFont(ofSize: 13, weight: .bold)
-        melodySlotsLabel.textColor = AvsTheme.auralCyan
+        melodySlotsLabel.textColor = AvsTheme.auralPhosphor
         melodySlotsLabel.textAlignment = .center
-        melodySlotsLabel.backgroundColor = AvsTheme.oscilloscopeWellBg
+        melodySlotsLabel.backgroundColor = AvsTheme.obsidianVoid
         melodySlotsLabel.layer.cornerRadius = 8
-        melodySlotsLabel.layer.borderWidth = 1.0
-        melodySlotsLabel.layer.borderColor = AvsTheme.bezelBorderStroke.cgColor
+        melodySlotsLabel.layer.borderWidth = 0.5
+        melodySlotsLabel.layer.borderColor = AvsTheme.borderInnerGlow.cgColor
         melodySlotsLabel.clipsToBounds = true
         
         metronomeReadoutLabel.font = UIFont.monospacedSystemFont(ofSize: 13, weight: .bold)
-        metronomeReadoutLabel.textColor = AvsTheme.vocalCoral
+        metronomeReadoutLabel.textColor = AvsTheme.vocalWarmth
         metronomeReadoutLabel.textAlignment = .center
-        metronomeReadoutLabel.backgroundColor = AvsTheme.oscilloscopeWellBg
+        metronomeReadoutLabel.backgroundColor = AvsTheme.obsidianVoid
         metronomeReadoutLabel.layer.cornerRadius = 8
-        metronomeReadoutLabel.layer.borderWidth = 1.0
-        metronomeReadoutLabel.layer.borderColor = AvsTheme.vocalCoral.withAlphaComponent(0.4).cgColor
+        metronomeReadoutLabel.layer.borderWidth = 0.5
+        metronomeReadoutLabel.layer.borderColor = AvsTheme.vocalWarmth.withAlphaComponent(0.4).cgColor
         metronomeReadoutLabel.clipsToBounds = true
         metronomeReadoutLabel.isHidden = true
         metronomeReadoutLabel.text = "TEMPO: 72 BPM · BEAT ● ○ ○ ○"
@@ -307,17 +310,17 @@ public final class AuralVocalSessionVC: UIViewController, PitchDetectorEngineDel
             keyBtn.titleLabel?.textAlignment = .center
             keyBtn.titleLabel?.font = UIFont.monospacedSystemFont(ofSize: 13, weight: .bold)
             keyBtn.setTitleColor(AvsTheme.textPrimary, for: .normal)
-            keyBtn.backgroundColor = AvsTheme.rackElevatedControl
+            keyBtn.backgroundColor = AvsTheme.obsidianElevated
             keyBtn.layer.cornerRadius = 10
-            keyBtn.layer.borderWidth = 1.0
-            keyBtn.layer.borderColor = AvsTheme.bezelBorderStroke.cgColor
+            keyBtn.layer.borderWidth = 0.5
+            keyBtn.layer.borderColor = AvsTheme.borderInnerGlow.cgColor
             keyBtn.clipsToBounds = true
             keyBtn.addTarget(self, action: #selector(solfegeKeyTapped(_:)), for: .touchUpInside)
             
-            // Bottom cyan accent strip
+            // Bottom phosphor accent strip
             let accentStrip = UIView()
             accentStrip.translatesAutoresizingMaskIntoConstraints = false
-            accentStrip.backgroundColor = AvsTheme.auralCyan
+            accentStrip.backgroundColor = AvsTheme.auralPhosphor
             accentStrip.layer.cornerRadius = 1.5
             keyBtn.addSubview(accentStrip)
             
@@ -359,6 +362,7 @@ public final class AuralVocalSessionVC: UIViewController, PitchDetectorEngineDel
         
         vocalNoteStepIndex = 0
         vocalHoldFrames = 0
+        pitchLockStartTime = nil
         earFirstTrySuccess = true
         vocalFirstTrySuccess = true
         inputtedMelodyDegrees.removeAll()
@@ -509,7 +513,7 @@ public final class AuralVocalSessionVC: UIViewController, PitchDetectorEngineDel
         }
         
         // Stage A Display Configuration
-        stageBannerBadge.update(title: "STAGE A (01/02) · EAR RECOGNITION MODE", ledColor: AvsTheme.auralCyan)
+        stageBannerBadge.update(title: "STAGE A (01/02) · EAR RECOGNITION MODE", ledColor: AvsTheme.auralPhosphor)
         promptLabel.text = currentDrill.questionPrompt
         let rootNoteName = AcousticMath.noteName(forMidi: currentDrill.rootMidi)
         statusReadoutLabel.text = "Active Key Center: \(rootNoteName) · Clamped to Calibrated Range"
@@ -530,10 +534,9 @@ public final class AuralVocalSessionVC: UIViewController, PitchDetectorEngineDel
             for (i, btn) in optionButtons.enumerated() {
                 btn.setTitle(currentDrill.options[i], for: .normal)
                 btn.isUserInteractionEnabled = true
-                btn.backgroundColor = AvsTheme.rackElevatedControl
-                if let pad = btn as? AvsHardwarePadButton {
-                    pad.resetBorder()
-                }
+                btn.backgroundColor = AvsTheme.obsidianElevated
+                btn.layer.borderWidth = 0.5
+                btn.layer.borderColor = AvsTheme.borderInnerGlow.cgColor
             }
         }
         
@@ -586,15 +589,15 @@ public final class AuralVocalSessionVC: UIViewController, PitchDetectorEngineDel
         
         if index == currentDrill.correctOptionIndex {
             UIImpactFeedbackGenerator(style: .medium).impactOccurred()
-            button.backgroundColor = AvsTheme.pitchLockedEmerald
+            button.backgroundColor = AvsTheme.pitchLockEmerald
             optionButtons.forEach { $0.isUserInteractionEnabled = false }
             
             statusReadoutLabel.text = "Ear Confirmed ✓ Transitioning to Vocal Reproduction..."
-            statusReadoutLabel.textColor = AvsTheme.pitchLockedEmerald
+            statusReadoutLabel.textColor = AvsTheme.pitchLockEmerald
             
             if stageTransitionDelay > 0 {
                 UIView.animate(withDuration: stageTransitionDelay) {
-                    self.stageBannerBadge.update(title: "PREPARING VOCAL STAGE...", ledColor: AvsTheme.vocalCoral)
+                    self.stageBannerBadge.update(title: "PREPARING VOCAL STAGE...", ledColor: AvsTheme.vocalWarmth)
                 }
                 DispatchQueue.main.asyncAfter(deadline: .now() + stageTransitionDelay) { [weak self] in
                     self?.enterStageBVocalImitation()
@@ -605,9 +608,9 @@ public final class AuralVocalSessionVC: UIViewController, PitchDetectorEngineDel
         } else {
             earFirstTrySuccess = false
             UINotificationFeedbackGenerator().notificationOccurred(.error)
-            button.backgroundColor = AvsTheme.crimsonError
+            button.backgroundColor = AvsTheme.crimsonAlert
             statusReadoutLabel.text = "Incorrect identification. Tap Replay to listen again."
-            statusReadoutLabel.textColor = AvsTheme.crimsonError
+            statusReadoutLabel.textColor = AvsTheme.crimsonAlert
         }
     }
     
@@ -635,11 +638,11 @@ public final class AuralVocalSessionVC: UIViewController, PitchDetectorEngineDel
             if inputtedMelodyDegrees.count == currentDrill.melodyDegreeSequence.count {
                 solfegeKeyButtons.forEach { $0.isUserInteractionEnabled = false }
                 statusReadoutLabel.text = "Phrase transcribed! Transitioning to Vocal Reproduction..."
-                statusReadoutLabel.textColor = AvsTheme.pitchLockedEmerald
+                statusReadoutLabel.textColor = AvsTheme.pitchLockEmerald
                 
                 if stageTransitionDelay > 0 {
                     UIView.animate(withDuration: stageTransitionDelay) {
-                        self.stageBannerBadge.update(title: "PREPARING VOCAL STAGE...", ledColor: AvsTheme.vocalCoral)
+                        self.stageBannerBadge.update(title: "PREPARING VOCAL STAGE...", ledColor: AvsTheme.vocalWarmth)
                     }
                     DispatchQueue.main.asyncAfter(deadline: .now() + stageTransitionDelay) { [weak self] in
                         self?.enterStageBVocalImitation()
@@ -652,15 +655,15 @@ public final class AuralVocalSessionVC: UIViewController, PitchDetectorEngineDel
             earFirstTrySuccess = false
             UINotificationFeedbackGenerator().notificationOccurred(.error)
             statusReadoutLabel.text = "Degree \(degree) does not match. Tap Replay Target Audio to listen again."
-            statusReadoutLabel.textColor = AvsTheme.crimsonError
+            statusReadoutLabel.textColor = AvsTheme.crimsonAlert
             
             // Pulse replay button to guide ear recovery
             UIView.animate(withDuration: 0.15, animations: {
-                self.replayAudioButton.layer.borderColor = AvsTheme.crimsonError.cgColor
+                self.replayAudioButton.layer.borderColor = AvsTheme.crimsonAlert.cgColor
                 self.replayAudioButton.transform = CGAffineTransform(scaleX: 1.04, y: 1.04)
             }) { _ in
                 UIView.animate(withDuration: 0.25) {
-                    self.replayAudioButton.layer.borderColor = AvsTheme.bezelBorderStroke.cgColor
+                    self.replayAudioButton.layer.borderColor = AvsTheme.borderInnerGlow.cgColor
                     self.replayAudioButton.transform = .identity
                 }
             }
@@ -687,19 +690,21 @@ public final class AuralVocalSessionVC: UIViewController, PitchDetectorEngineDel
         currentStage = .stageB_VocalImitation
         vocalNoteStepIndex = 0
         vocalHoldFrames = 0
+        pitchLockStartTime = nil
         
         stageBannerBadge.update(
             title: "STAGE B (02/02) · VOCAL REPRODUCTION ACTIVE ●",
-            ledColor: AvsTheme.vocalCoral
+            ledColor: AvsTheme.vocalWarmth
         )
-        
-        let noteNames = currentDrill.targetMidiSequence.map { AcousticMath.noteName(forMidi: $0) }.joined(separator: " -> ")
-        promptLabel.text = "Ear Confirmed ✓ Sing Active Notes: \(noteNames)"
         
         pitchCanvasView.configureTargets(midiSequence: currentDrill.targetMidiSequence, currentStepIndex: 0)
         
         let firstNote = currentDrill.targetMidiSequence[0]
         let targetName = AcousticMath.noteName(forMidi: firstNote)
+        let targetFreq = AcousticMath.frequency(forMidi: firstNote)
+        let targetTelemetry = String(format: "%@ (%.1f Hz)", targetName, targetFreq)
+        
+        promptLabel.text = "Ear Confirmed ✓ Sing Target: \(targetTelemetry)"
         
         if activeCategory == .notes {
             // Notes Mode: Bypass prompt pitch cue tone!
@@ -711,30 +716,30 @@ public final class AuralVocalSessionVC: UIViewController, PitchDetectorEngineDel
                 pitchEngine.toggleTonicDrone(rootMidi: currentDrill.rootMidi, enable: true)
                 droneToggleButton.setTitle("🎻 Cello Drone: ON ●", for: .normal)
             }
-            statusReadoutLabel.text = "Drone Active · Audiate and sing target: \(targetName)"
-            statusReadoutLabel.textColor = AvsTheme.auralCyan
+            statusReadoutLabel.text = "Drone Active · Sing Target: \(targetTelemetry)"
+            statusReadoutLabel.textColor = AvsTheme.auralPhosphor
             pitchEngine.startVocalPitchCapture()
         } else if activeCategory == .melody {
             // Melody Mode: Echo Mode with visual metronome guidance
             startVisualMetronome(bpm: metronomeBPM)
             pianoKeysStack.alpha = 0.4
             
-            statusReadoutLabel.text = "Playing pitch cue... Sing target: \(targetName)"
-            statusReadoutLabel.textColor = AvsTheme.auralCyan
+            statusReadoutLabel.text = "Playing pitch cue... Sing Target: \(targetTelemetry)"
+            statusReadoutLabel.textColor = AvsTheme.auralPhosphor
             
             pitchEngine.playReferenceSequence(midiNotes: [firstNote], noteDuration: 0.45) { [weak self] in
                 guard let self = self else { return }
                 self.pitchEngine.startVocalPitchCapture()
-                self.statusReadoutLabel.text = "Listening... Sing active target: \(targetName)"
+                self.statusReadoutLabel.text = "Listening... Sing Target: \(targetTelemetry)"
             }
         } else {
-            statusReadoutLabel.text = "Playing pitch cue... Sing target: \(targetName)"
-            statusReadoutLabel.textColor = AvsTheme.auralCyan
+            statusReadoutLabel.text = "Playing pitch cue... Sing Target: \(targetTelemetry)"
+            statusReadoutLabel.textColor = AvsTheme.auralPhosphor
             
             pitchEngine.playReferenceSequence(midiNotes: [firstNote], noteDuration: 0.45) { [weak self] in
                 guard let self = self else { return }
                 self.pitchEngine.startVocalPitchCapture()
-                self.statusReadoutLabel.text = "Listening... Sing active target: \(targetName)"
+                self.statusReadoutLabel.text = "Listening... Sing Target: \(targetTelemetry)"
             }
         }
     }
@@ -746,11 +751,13 @@ public final class AuralVocalSessionVC: UIViewController, PitchDetectorEngineDel
         
         let targetMidi = currentDrill.targetMidiSequence[vocalNoteStepIndex]
         let targetName = AcousticMath.noteName(forMidi: targetMidi)
+        let targetFreq = AcousticMath.frequency(forMidi: targetMidi)
         
         guard let snap = snapshot else {
             pitchCanvasView.appendDetectedMidiFloat(nil)
             centsGaugeView.updateCents(nil, isMatched: false)
             vocalHoldFrames = 0
+            pitchLockStartTime = nil
             return
         }
         
@@ -761,18 +768,32 @@ public final class AuralVocalSessionVC: UIViewController, PitchDetectorEngineDel
         centsGaugeView.updateCents(snap.centsDeviation, isMatched: isPitchMatched)
         
         if isPitchMatched {
+            let now = Date()
+            if pitchLockStartTime == nil {
+                pitchLockStartTime = now
+            }
             vocalHoldFrames += 1
-            let percent = min(100, Int(Double(vocalHoldFrames) / 12.0 * 100.0))
-            statusReadoutLabel.text = String(
-                format: "🎯 Target Locked: %@ | Error: %+.0fc (Hold: %d%%)",
-                targetName, snap.centsDeviation, percent
-            )
-            statusReadoutLabel.textColor = AvsTheme.pitchLockedEmerald
             
-            if vocalHoldFrames >= 12 {
+            let elapsed = now.timeIntervalSince(pitchLockStartTime ?? now)
+            let isDurationReached = elapsed >= requiredPitchHoldDuration
+            let isFramesReached = vocalHoldFrames >= requiredPitchHoldFrames
+            
+            let frameProgress = Double(vocalHoldFrames) / Double(requiredPitchHoldFrames)
+            let timeProgress = requiredPitchHoldDuration > 0 ? (elapsed / requiredPitchHoldDuration) : 1.0
+            let progress = min(1.0, max(frameProgress, timeProgress))
+            let percent = min(100, Int(progress * 100.0))
+            
+            statusReadoutLabel.text = String(
+                format: "🎯 Target Locked: %@ (%.1f Hz) | Error: %+.0fc (Hold: %d%%)",
+                targetName, targetFreq, snap.centsDeviation, percent
+            )
+            statusReadoutLabel.textColor = AvsTheme.pitchLockEmerald
+            
+            if isFramesReached || isDurationReached {
                 UINotificationFeedbackGenerator().notificationOccurred(.success)
                 vocalNoteStepIndex += 1
                 vocalHoldFrames = 0
+                pitchLockStartTime = nil
                 pitchCanvasView.configureTargets(midiSequence: currentDrill.targetMidiSequence, currentStepIndex: vocalNoteStepIndex)
                 
                 if vocalNoteStepIndex >= currentDrill.targetMidiSequence.count {
@@ -785,16 +806,26 @@ public final class AuralVocalSessionVC: UIViewController, PitchDetectorEngineDel
                     )
                     completeIntegratedDrill()
                 } else {
-                    let nextTarget = AcousticMath.noteName(forMidi: currentDrill.targetMidiSequence[vocalNoteStepIndex])
-                    statusReadoutLabel.text = "✓ Target Locked! Sing Next Note: \(nextTarget)"
+                    let nextMidi = currentDrill.targetMidiSequence[vocalNoteStepIndex]
+                    let nextTarget = AcousticMath.noteName(forMidi: nextMidi)
+                    let nextFreq = AcousticMath.frequency(forMidi: nextMidi)
+                    statusReadoutLabel.text = String(
+                        format: "✓ Target Locked! Sing Target: %@ (%.1f Hz)",
+                        nextTarget, nextFreq
+                    )
+                    promptLabel.text = String(
+                        format: "Sing Target: %@ (%.1f Hz)",
+                        nextTarget, nextFreq
+                    )
                 }
             }
         } else {
             vocalFirstTrySuccess = false
-            vocalHoldFrames = max(0, vocalHoldFrames - 1)
+            vocalHoldFrames = 0
+            pitchLockStartTime = nil
             statusReadoutLabel.text = String(
-                format: "Current Voice: %@ (%+.0fc) · Adjust Pitch Towards: %@",
-                snap.noteName, snap.centsDeviation, targetName
+                format: "Current Voice: %@ (%+.0fc) · Adjust Pitch Towards: %@ (%.1f Hz)",
+                snap.noteName, snap.centsDeviation, targetName, targetFreq
             )
             statusReadoutLabel.textColor = AvsTheme.amberWarning
         }
@@ -805,14 +836,16 @@ public final class AuralVocalSessionVC: UIViewController, PitchDetectorEngineDel
         currentStage = .stageC_CompletedItem
         stopVisualMetronome()
         pitchEngine.stopVocalPitchCapture()
+        pitchLockStartTime = nil
+        vocalHoldFrames = 0
         
         stageBannerBadge.update(
             title: "CLOSED-LOOP COMPLETE · EAR & VOICE LOCKED ✓",
-            ledColor: AvsTheme.pitchLockedEmerald
+            ledColor: AvsTheme.pitchLockEmerald
         )
         promptLabel.text = "Closed-loop locked! Loading next drill in 1.2s..."
         statusReadoutLabel.text = "✓ Session Telemetry Persisted"
-        statusReadoutLabel.textColor = AvsTheme.pitchLockedEmerald
+        statusReadoutLabel.textColor = AvsTheme.pitchLockEmerald
         
         if drillCompletionDelay > 0 {
             DispatchQueue.main.asyncAfter(deadline: .now() + drillCompletionDelay) { [weak self] in
