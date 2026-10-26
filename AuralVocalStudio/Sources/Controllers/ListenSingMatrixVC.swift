@@ -6,6 +6,78 @@ public enum MatrixPlaybackPreference: String {
     case harmonic = "Harmonic"
 }
 
+// MARK: - Skill Node Status & Typed Model
+public enum SkillNodeStatus: Equatable {
+    case mastered
+    case active
+    case locked
+    
+    public var badgeTitle: String {
+        switch self {
+        case .mastered: return "Mastered 100% ✓"
+        case .active:   return "Active"
+        case .locked:   return "Locked 🔒"
+        }
+    }
+    
+    public var statusColor: UIColor {
+        switch self {
+        case .mastered: return AvsTheme.pitchLockEmerald
+        case .active:   return AvsTheme.auralPhosphor
+        case .locked:   return AvsTheme.textMuted
+        }
+    }
+    
+    public var accentBorderColor: UIColor? {
+        switch self {
+        case .mastered: return AvsTheme.pitchLockEmerald.withAlphaComponent(0.4)
+        case .active:   return AvsTheme.auralPhosphor
+        case .locked:   return nil
+        }
+    }
+    
+    public var isLocked: Bool {
+        return self == .locked
+    }
+}
+
+public struct SkillNodeModel: Equatable {
+    public let nodeIndex: Int
+    public let title: String
+    public let status: SkillNodeStatus
+    public let telemetry: String
+    public let customButtonTitle: String?
+    
+    public init(
+        nodeIndex: Int,
+        title: String,
+        status: SkillNodeStatus,
+        telemetry: String,
+        customButtonTitle: String? = nil
+    ) {
+        self.nodeIndex = nodeIndex
+        self.title = title
+        self.status = status
+        self.telemetry = telemetry
+        self.customButtonTitle = customButtonTitle
+    }
+    
+    public var buttonTitle: String {
+        if let custom = customButtonTitle {
+            return custom
+        }
+        let formattedIndex = String(format: "Node %02d", nodeIndex)
+        switch status {
+        case .mastered:
+            return "\(formattedIndex): Mastered 100% ✓ · Review Drill"
+        case .active:
+            return "\(formattedIndex): Active · Launch Drill →"
+        case .locked:
+            return "\(formattedIndex): Locked 🔒"
+        }
+    }
+}
+
 // MARK: - Obsidian Skill Progression Tree Card View
 public final class AvsSkillProgressionCardView: AvsObsidianCardView {
     
@@ -15,9 +87,16 @@ public final class AvsSkillProgressionCardView: AvsObsidianCardView {
     public let telemetryLabel = UILabel()
     public let actionButton = AvsTactilePadButton(style: .standardTactile)
     
+    public private(set) var model: SkillNodeModel?
     public var onActionTapped: (() -> Void)?
     
-    public init(
+    public init(model: SkillNodeModel) {
+        self.model = model
+        super.init(cornerRadius: AvsTheme.cardCornerRadius)
+        setupWithModel(model)
+    }
+    
+    public convenience init(
         indexText: String,
         statusText: String,
         statusColor: UIColor,
@@ -27,48 +106,46 @@ public final class AvsSkillProgressionCardView: AvsObsidianCardView {
         isLocked: Bool,
         accentBorderColor: UIColor? = nil
     ) {
-        super.init(cornerRadius: AvsTheme.cardCornerRadius)
-        setupProgressionCard(
-            indexText: indexText,
-            statusText: statusText,
-            statusColor: statusColor,
+        let status: SkillNodeStatus
+        if isLocked {
+            status = .locked
+        } else if statusText.contains("Mastered") {
+            status = .mastered
+        } else {
+            status = .active
+        }
+        let digits = indexText.components(separatedBy: CharacterSet.decimalDigits.inverted).joined()
+        let idx = Int(digits) ?? 1
+        let model = SkillNodeModel(
+            nodeIndex: idx,
             title: title,
+            status: status,
             telemetry: telemetry,
-            buttonTitle: buttonTitle,
-            isLocked: isLocked,
-            accentBorderColor: accentBorderColor
+            customButtonTitle: buttonTitle
         )
+        self.init(model: model)
     }
     
     public required init?(coder: NSCoder) {
         fatalError("Programmatic UI Only")
     }
     
-    private func setupProgressionCard(
-        indexText: String,
-        statusText: String,
-        statusColor: UIColor,
-        title: String,
-        telemetry: String,
-        buttonTitle: String,
-        isLocked: Bool,
-        accentBorderColor: UIColor?
-    ) {
-        if let accent = accentBorderColor {
+    private func setupWithModel(_ model: SkillNodeModel) {
+        if let accent = model.status.accentBorderColor {
             setAccentBorder(color: accent, width: 1.0)
         } else {
             resetBorder()
         }
         
         indexBadgeLabel.translatesAutoresizingMaskIntoConstraints = false
-        indexBadgeLabel.text = indexText.uppercased()
+        indexBadgeLabel.text = String(format: "NODE %02d", model.nodeIndex)
         indexBadgeLabel.font = AvsTheme.telemetryMicroMonoFont
         indexBadgeLabel.textColor = AvsTheme.textTertiary
         
         statusBadgeLabel.translatesAutoresizingMaskIntoConstraints = false
-        statusBadgeLabel.text = statusText
+        statusBadgeLabel.text = model.status.badgeTitle
         statusBadgeLabel.font = AvsTheme.telemetryMicroMonoFont
-        statusBadgeLabel.textColor = statusColor
+        statusBadgeLabel.textColor = model.status.statusColor
         statusBadgeLabel.setContentHuggingPriority(.required, for: .horizontal)
         
         let headerStack = UIStackView(arrangedSubviews: [indexBadgeLabel, statusBadgeLabel])
@@ -78,32 +155,36 @@ public final class AvsSkillProgressionCardView: AvsObsidianCardView {
         headerStack.alignment = .center
         
         titleLabel.translatesAutoresizingMaskIntoConstraints = false
-        titleLabel.text = title
+        titleLabel.text = model.title
         titleLabel.font = AvsTheme.headlineFont
         titleLabel.textColor = AvsTheme.textPrimary
         titleLabel.numberOfLines = 1
         
         telemetryLabel.translatesAutoresizingMaskIntoConstraints = false
-        telemetryLabel.text = telemetry
+        telemetryLabel.text = model.telemetry
         telemetryLabel.font = AvsTheme.telemetryMicroMonoFont
-        telemetryLabel.textColor = isLocked ? AvsTheme.textMuted : AvsTheme.textSecondary
+        telemetryLabel.textColor = model.status.isLocked ? AvsTheme.textMuted : AvsTheme.textSecondary
         telemetryLabel.numberOfLines = 1
         
         actionButton.translatesAutoresizingMaskIntoConstraints = false
-        actionButton.configure(title: buttonTitle)
-        actionButton.isEnabled = !isLocked
+        actionButton.configure(title: model.buttonTitle)
+        actionButton.isEnabled = !model.status.isLocked
         actionButton.addTarget(self, action: #selector(handleActionTapped), for: .touchUpInside)
         
-        if isLocked {
+        switch model.status {
+        case .locked:
             actionButton.alpha = 0.55
             actionButton.setTitleColor(AvsTheme.textMuted, for: .disabled)
             actionButton.primaryTitleLabel.textColor = AvsTheme.textMuted
-        } else if statusText == "Active" {
+            actionButton.layer.borderWidth = 0.0
+        case .active:
+            actionButton.alpha = 1.0
             actionButton.primaryTitleLabel.textColor = AvsTheme.auralPhosphor
             actionButton.setTitleColor(AvsTheme.auralPhosphor, for: .normal)
             actionButton.layer.borderColor = AvsTheme.auralPhosphor.withAlphaComponent(0.6).cgColor
             actionButton.layer.borderWidth = 1.0
-        } else {
+        case .mastered:
+            actionButton.alpha = 1.0
             actionButton.primaryTitleLabel.textColor = AvsTheme.pitchLockEmerald
             actionButton.setTitleColor(AvsTheme.pitchLockEmerald, for: .normal)
             actionButton.layer.borderColor = AvsTheme.pitchLockEmerald.withAlphaComponent(0.5).cgColor
@@ -465,11 +546,11 @@ public class ListenSingMatrixVC: UIViewController {
     private func updateDroneButtonTitle() {
         if isDroneActive {
             droneToggleButton.configure(title: "Cello Drone: On ●")
-            droneToggleButton.primaryTitleLabel.textColor = AvsTheme.pitchLockEmerald
-            droneToggleButton.setTitleColor(AvsTheme.pitchLockEmerald, for: .normal)
-            droneToggleButton.layer.borderColor = AvsTheme.pitchLockEmerald.withAlphaComponent(0.8).cgColor
+            droneToggleButton.primaryTitleLabel.textColor = AvsTheme.auralPhosphor
+            droneToggleButton.setTitleColor(AvsTheme.auralPhosphor, for: .normal)
+            droneToggleButton.layer.borderColor = AvsTheme.auralPhosphor.withAlphaComponent(0.8).cgColor
             droneToggleButton.layer.borderWidth = 1.5
-            droneToggleButton.layer.shadowColor = AvsTheme.pitchLockEmerald.cgColor
+            droneToggleButton.layer.shadowColor = AvsTheme.auralPhosphor.cgColor
             droneToggleButton.layer.shadowOpacity = 0.35
             droneToggleButton.layer.shadowRadius = 8.0
         } else {
@@ -493,6 +574,39 @@ public class ListenSingMatrixVC: UIViewController {
     }
     
     // MARK: - Skill Tree Nodes Generation
+    private func nodeTemplate(forIndex index: Int, title: String) -> SkillNodeModel {
+        switch index {
+        case 1:
+            return SkillNodeModel(
+                nodeIndex: 1,
+                title: title,
+                status: .mastered,
+                telemetry: "Ear Acc: 98% · Vocal Error: ±5c"
+            )
+        case 2:
+            return SkillNodeModel(
+                nodeIndex: 2,
+                title: title,
+                status: .mastered,
+                telemetry: "Ear Acc: 92% · Vocal Error: ±9c"
+            )
+        case 3:
+            return SkillNodeModel(
+                nodeIndex: 3,
+                title: title,
+                status: .active,
+                telemetry: "Active Challenge · Target Ear-Voice Sync 85%"
+            )
+        default:
+            return SkillNodeModel(
+                nodeIndex: index,
+                title: title,
+                status: .locked,
+                telemetry: "Requires 85% Ear-Voice Sync on Node 03"
+            )
+        }
+    }
+    
     private func rebuildSkillTreeNodes() {
         nodesStack.arrangedSubviews.forEach { $0.removeFromSuperview() }
         skillCards.removeAll()
@@ -502,55 +616,9 @@ public class ListenSingMatrixVC: UIViewController {
         let selectedCategory = DrillCategory.allCases[min(selectedIndex, DrillCategory.allCases.count - 1)]
         let descriptors = categoryDescriptors(for: selectedCategory)
         
-        for (idx, descriptor) in descriptors.enumerated() {
-            let card: AvsSkillProgressionCardView
-            
-            switch idx {
-            case 0:
-                card = AvsSkillProgressionCardView(
-                    indexText: "NODE 01",
-                    statusText: "Mastered 100% ✓",
-                    statusColor: AvsTheme.pitchLockEmerald,
-                    title: descriptor.title,
-                    telemetry: "Ear Acc: 98% · Vocal Error: ±5c",
-                    buttonTitle: "Node 01: Mastered 100% ✓ · Review Drill",
-                    isLocked: false,
-                    accentBorderColor: AvsTheme.pitchLockEmerald.withAlphaComponent(0.4)
-                )
-            case 1:
-                card = AvsSkillProgressionCardView(
-                    indexText: "NODE 02",
-                    statusText: "Mastered 100% ✓",
-                    statusColor: AvsTheme.pitchLockEmerald,
-                    title: descriptor.title,
-                    telemetry: "Ear Acc: 92% · Vocal Error: ±9c",
-                    buttonTitle: "Node 02: Mastered 100% ✓ · Review Drill",
-                    isLocked: false,
-                    accentBorderColor: AvsTheme.pitchLockEmerald.withAlphaComponent(0.4)
-                )
-            case 2:
-                card = AvsSkillProgressionCardView(
-                    indexText: "NODE 03",
-                    statusText: "Active",
-                    statusColor: AvsTheme.auralPhosphor,
-                    title: descriptor.title,
-                    telemetry: "Active Challenge · Target Ear-Voice Sync 85%",
-                    buttonTitle: "Node 03: Active · Launch Drill →",
-                    isLocked: false,
-                    accentBorderColor: AvsTheme.auralPhosphor
-                )
-            default:
-                card = AvsSkillProgressionCardView(
-                    indexText: "NODE 04",
-                    statusText: "Locked 🔒",
-                    statusColor: AvsTheme.textMuted,
-                    title: descriptor.title,
-                    telemetry: "Requires 85% Ear-Voice Sync on Node 03",
-                    buttonTitle: "Node 04: Locked 🔒",
-                    isLocked: true,
-                    accentBorderColor: nil
-                )
-            }
+        for (offset, descriptor) in descriptors.enumerated() {
+            let model = nodeTemplate(forIndex: offset + 1, title: descriptor.title)
+            let card = AvsSkillProgressionCardView(model: model)
             
             card.onActionTapped = { [weak self] in
                 self?.launchSession(category: selectedCategory)

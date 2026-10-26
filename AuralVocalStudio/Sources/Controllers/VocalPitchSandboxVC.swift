@@ -11,6 +11,7 @@ public class VocalPitchSandboxVC: UIViewController, PitchDetectorEngineDelegate 
     
     // MARK: - UI Components
     public let patternRackView = AvsObsidianCardView()
+    public var patternCardView: AvsObsidianCardView { patternRackView }
     public let patternSegment = UISegmentedControl(items: ["5-Tone Scale", "Octave Arpeggio", "Sustain Hold"])
     public let transposeDownButton = AvsTactilePadButton(style: .standardTactile)
     public let transposeUpButton = AvsTactilePadButton(style: .standardTactile)
@@ -22,6 +23,12 @@ public class VocalPitchSandboxVC: UIViewController, PitchDetectorEngineDelegate 
     
     public let playGuideButton = AvsTactilePadButton(style: .standardTactile)
     public let toggleMicButton = AvsTactilePadButton(style: .primaryWorkout)
+    
+    // MARK: - 0.6s Pitch Lock Invariant State
+    public var currentTimeProvider: () -> TimeInterval = { CACurrentMediaTime() }
+    public var pitchLockThresholdSeconds: TimeInterval = 0.6
+    public private(set) var safeZoneHoldStartTime: TimeInterval?
+    public private(set) var isPitchLocked: Bool = false
     
     // MARK: - Pattern Offsets
     public var activePatternOffsets: [Int] {
@@ -85,6 +92,7 @@ public class VocalPitchSandboxVC: UIViewController, PitchDetectorEngineDelegate 
             updateMicButtonAppearance()
         }
         pitchEngine.stopReferencePlayback()
+        resetPitchLockHold()
         canvasView.resetTrace()
         gaugeView.updateCents(nil, isMatched: false)
         telemetryReadoutLabel.text = "LIVE F0: -- Hz (--)  |  LEVEL: -- dB  |  STABILITY: --%"
@@ -106,11 +114,11 @@ public class VocalPitchSandboxVC: UIViewController, PitchDetectorEngineDelegate 
         patternSegment.selectedSegmentTintColor = AvsTheme.auralPhosphor
         patternSegment.setTitleTextAttributes([
             .foregroundColor: AvsTheme.obsidianVoid,
-            .font: UIFont.systemFont(ofSize: 12, weight: .bold)
+            .font: AvsTheme.subheadlineFont
         ], for: .selected)
         patternSegment.setTitleTextAttributes([
             .foregroundColor: AvsTheme.textSecondary,
-            .font: UIFont.systemFont(ofSize: 12, weight: .medium)
+            .font: AvsTheme.subheadlineFont
         ], for: .normal)
         patternSegment.addTarget(self, action: #selector(patternSegmentChanged), for: .valueChanged)
         patternSegment.translatesAutoresizingMaskIntoConstraints = false
@@ -148,9 +156,9 @@ public class VocalPitchSandboxVC: UIViewController, PitchDetectorEngineDelegate 
             patternRackView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 10),
             patternRackView.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 16),
             patternRackView.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -16),
-            patternRackView.heightAnchor.constraint(equalToConstant: 120),
+            patternRackView.heightAnchor.constraint(equalToConstant: 134),
             
-            patternSegment.heightAnchor.constraint(equalToConstant: 36),
+            patternSegment.heightAnchor.constraint(equalToConstant: AvsTheme.minTouchTargetHeight),
             transposeDownButton.heightAnchor.constraint(equalToConstant: AvsTheme.minTouchTargetHeight),
             transposeUpButton.heightAnchor.constraint(equalToConstant: AvsTheme.minTouchTargetHeight),
             
@@ -217,7 +225,13 @@ public class VocalPitchSandboxVC: UIViewController, PitchDetectorEngineDelegate 
     }
     
     // MARK: - Pattern & Transpose Logic
+    public func resetPitchLockHold() {
+        safeZoneHoldStartTime = nil
+        isPitchLocked = false
+    }
+    
     private func updatePatternScale() {
+        resetPitchLockHold()
         let note = AcousticMath.noteName(forMidi: baseMidi)
         keyCenterLabel.text = "Key Center: \(note)"
         canvasView.resetTrace()
@@ -251,12 +265,14 @@ public class VocalPitchSandboxVC: UIViewController, PitchDetectorEngineDelegate 
             toggleMicButton.configure(title: "Microphone Active (Tap to Pause)")
             toggleMicButton.backgroundColor = AvsTheme.vocalWarmth
             toggleMicButton.layer.shadowColor = AvsTheme.vocalWarmth.cgColor
-            toggleMicButton.setTitleColor(.white, for: .normal)
+            toggleMicButton.setTitleColor(AvsTheme.textPrimary, for: .normal)
+            toggleMicButton.primaryTitleLabel.textColor = AvsTheme.textPrimary
         } else {
             toggleMicButton.configure(title: "Start Live Vocal Pitch Monitor")
             toggleMicButton.backgroundColor = AvsTheme.auralPhosphor
             toggleMicButton.layer.shadowColor = AvsTheme.auralPhosphor.cgColor
             toggleMicButton.setTitleColor(AvsTheme.obsidianVoid, for: .normal)
+            toggleMicButton.primaryTitleLabel.textColor = AvsTheme.obsidianVoid
         }
     }
     
@@ -266,6 +282,7 @@ public class VocalPitchSandboxVC: UIViewController, PitchDetectorEngineDelegate 
             pitchEngine.startVocalPitchCapture()
         } else {
             pitchEngine.stopVocalPitchCapture()
+            resetPitchLockHold()
         }
         updateMicButtonAppearance()
     }
@@ -273,6 +290,7 @@ public class VocalPitchSandboxVC: UIViewController, PitchDetectorEngineDelegate 
     // MARK: - PitchDetectorEngineDelegate
     public func pitchEngine(_ engine: PitchDetectorEngine, didDetectSnapshot snapshot: AcousticPitchSnapshot?) {
         guard let snap = snapshot else {
+            resetPitchLockHold()
             canvasView.appendDetectedMidiFloat(nil)
             gaugeView.updateCents(nil, isMatched: false)
             telemetryReadoutLabel.text = "LIVE F0: -- Hz (--)  |  LEVEL: -- dB  |  STABILITY: --%"
@@ -282,8 +300,31 @@ public class VocalPitchSandboxVC: UIViewController, PitchDetectorEngineDelegate 
         let exactMidi = CGFloat(snap.midiNote) + CGFloat(snap.centsDeviation / 100.0)
         canvasView.appendDetectedMidiFloat(exactMidi)
         
-        let matched = abs(snap.centsDeviation) <= 35.0
-        gaugeView.updateCents(snap.centsDeviation, isMatched: matched)
+        let inSafeZone = abs(snap.centsDeviation) <= 35.0
+        let now = currentTimeProvider()
+        
+        if inSafeZone {
+            if let startTime = safeZoneHoldStartTime {
+                if (now - startTime) >= pitchLockThresholdSeconds {
+                    isPitchLocked = true
+                }
+            } else {
+                safeZoneHoldStartTime = now
+                isPitchLocked = false
+            }
+        } else {
+            safeZoneHoldStartTime = nil
+            isPitchLocked = false
+        }
+        
+        if isPitchLocked {
+            gaugeView.updateCents(snap.centsDeviation, isMatched: true)
+        } else if inSafeZone {
+            let holdText = String(format: "%+.0fc IN TUNE (HOLD...)", snap.centsDeviation)
+            gaugeView.updateCents(snap.centsDeviation, isMatched: false, statusOverride: holdText)
+        } else {
+            gaugeView.updateCents(snap.centsDeviation, isMatched: false)
+        }
         
         let stability = max(0, min(100, Int(100.0 - abs(snap.centsDeviation) * 1.5)))
         telemetryReadoutLabel.text = String(

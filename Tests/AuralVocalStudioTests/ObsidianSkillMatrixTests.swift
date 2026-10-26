@@ -105,7 +105,8 @@ final class ObsidianSkillMatrixTests: XCTestCase {
         droneButton.sendActions(for: .touchUpInside)
         XCTAssertEqual(droneButton.title(for: .normal), "Cello Drone: On ●")
         XCTAssertEqual(droneButton.primaryTitleLabel.text, "Cello Drone: On ●")
-        XCTAssertEqual(droneButton.primaryTitleLabel.textColor, AvsTheme.pitchLockEmerald)
+        XCTAssertEqual(droneButton.primaryTitleLabel.textColor, AvsTheme.auralPhosphor)
+        XCTAssertEqual(droneButton.titleColor(for: .normal), AvsTheme.auralPhosphor)
         
         // Tap to disable
         droneButton.sendActions(for: .touchUpInside)
@@ -170,21 +171,25 @@ final class ObsidianSkillMatrixTests: XCTestCase {
         // Node 01: Mastered 100% ✓ (Pitch Lock Emerald)
         XCTAssertEqual(cards[0].statusBadgeLabel.text, "Mastered 100% ✓")
         XCTAssertEqual(cards[0].statusBadgeLabel.textColor, AvsTheme.pitchLockEmerald)
+        XCTAssertEqual(cards[0].model?.status, .mastered)
         XCTAssertTrue(cards[0].actionButton.isEnabled)
         
         // Node 02: Mastered 100% ✓ (Pitch Lock Emerald)
         XCTAssertEqual(cards[1].statusBadgeLabel.text, "Mastered 100% ✓")
         XCTAssertEqual(cards[1].statusBadgeLabel.textColor, AvsTheme.pitchLockEmerald)
+        XCTAssertEqual(cards[1].model?.status, .mastered)
         XCTAssertTrue(cards[1].actionButton.isEnabled)
         
         // Node 03: Active (Aural Phosphor)
         XCTAssertEqual(cards[2].statusBadgeLabel.text, "Active")
         XCTAssertEqual(cards[2].statusBadgeLabel.textColor, AvsTheme.auralPhosphor)
+        XCTAssertEqual(cards[2].model?.status, .active)
         XCTAssertTrue(cards[2].actionButton.isEnabled)
         
         // Node 04: Locked 🔒 (Muted Graphite)
         XCTAssertEqual(cards[3].statusBadgeLabel.text, "Locked 🔒")
         XCTAssertEqual(cards[3].statusBadgeLabel.textColor, AvsTheme.textMuted)
+        XCTAssertEqual(cards[3].model?.status, .locked)
         XCTAssertFalse(cards[3].actionButton.isEnabled, "Node 04 must be locked and disabled")
     }
     
