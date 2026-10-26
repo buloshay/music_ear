@@ -51,6 +51,13 @@ final class ObsidianVocalGymSandboxTests: XCTestCase {
         XCTAssertEqual(vc.patternSegment.titleForSegment(at: 1), "Octave Arpeggio")
         XCTAssertEqual(vc.patternSegment.titleForSegment(at: 2), "Sustain Hold")
         
+        // Verify 50pt height constraint for pattern segment & card view alias
+        let segmentHeight = vc.patternSegment.constraints.first { $0.firstAttribute == .height }?.constant
+        XCTAssertEqual(segmentHeight, 50.0, "patternSegment constraint must be >= 50pt to comply with Universal Height Floor")
+        XCTAssertTrue(vc.patternCardView === vc.patternRackView, "patternCardView alias must point to patternRackView")
+        let rackHeight = vc.patternRackView.constraints.first { $0.firstAttribute == .height }?.constant
+        XCTAssertGreaterThanOrEqual(rackHeight ?? 0, 134.0, "patternRackView height must accommodate 50pt segment and transpose controls")
+        
         // Pattern offsets
         vc.patternSegment.selectedSegmentIndex = 0
         vc.patternSegment.sendActions(for: .valueChanged)
@@ -251,5 +258,87 @@ final class ObsidianVocalGymSandboxTests: XCTestCase {
         XCTAssertFalse(vc.isRunningMic)
         XCTAssertNil(vc.gaugeView.currentCents)
         XCTAssertTrue(vc.toggleMicButton.title(for: .normal)?.contains("Start Live Vocal Pitch Monitor") == true)
+    }
+    
+    // MARK: - 9. 0.6s Pitch Lock Invariant
+    
+    func testVocalGym_pitchLockInvariant_requiresSustainedSafeZoneHoldForPointSixSeconds() {
+        let vc = VocalPitchSandboxVC(persistenceStore: testStore)
+        _ = vc.view
+        
+        var simulatedTime: TimeInterval = 100.0
+        vc.currentTimeProvider = { simulatedTime }
+        
+        // 1. Snapshot within ±35 cents but held for < 0.6s
+        let snap1 = AcousticPitchSnapshot(
+            frequency: 261.63,
+            midiNote: 60,
+            noteName: "C4",
+            centsDeviation: 12.0,
+            rmsDecibels: -18.0
+        )
+        vc.pitchEngine(vc.pitchEngine, didDetectSnapshot: snap1)
+        
+        XCTAssertTrue(vc.gaugeView.isWithinSafeZone)
+        XCTAssertFalse(vc.isPitchLocked, "Must not lock pitch on instantaneous arrival (< 0.6s)")
+        XCTAssertTrue(vc.gaugeView.centerLabel.text?.contains("HOLD...") == true, "Gauge label must indicate hold/in-tune state when < 0.6s")
+        XCTAssertEqual(vc.gaugeView.needleIndicator.backgroundColor, AvsTheme.vocalWarmth)
+        
+        // 2. Advance time by 0.3s (total 0.3s < 0.6s) -> still holding
+        simulatedTime += 0.30
+        let snap2 = AcousticPitchSnapshot(
+            frequency: 261.80,
+            midiNote: 60,
+            noteName: "C4",
+            centsDeviation: 8.0,
+            rmsDecibels: -17.5
+        )
+        vc.pitchEngine(vc.pitchEngine, didDetectSnapshot: snap2)
+        XCTAssertTrue(vc.gaugeView.isWithinSafeZone)
+        XCTAssertFalse(vc.isPitchLocked, "Must remain unlocked when held for only 0.30s")
+        XCTAssertTrue(vc.gaugeView.centerLabel.text?.contains("HOLD...") == true)
+        
+        // 3. Advance time to 0.65s (>= 0.6s sustained hold) -> locks in tune!
+        simulatedTime += 0.35 // total duration from start: 0.65s
+        let snap3 = AcousticPitchSnapshot(
+            frequency: 262.00,
+            midiNote: 60,
+            noteName: "C4",
+            centsDeviation: 5.0,
+            rmsDecibels: -17.0
+        )
+        vc.pitchEngine(vc.pitchEngine, didDetectSnapshot: snap3)
+        XCTAssertTrue(vc.gaugeView.isWithinSafeZone)
+        XCTAssertTrue(vc.isPitchLocked, "Must lock pitch after >= 0.6s sustained hold in safe zone")
+        XCTAssertTrue(vc.gaugeView.centerLabel.text?.contains("LOCKED ✓") == true)
+        XCTAssertEqual(vc.gaugeView.needleIndicator.backgroundColor, AvsTheme.pitchLockEmerald)
+        
+        // 4. Pitch deviation drops outside safe zone (e.g. +42 cents) -> immediately resets hold
+        simulatedTime += 0.10
+        let snapOut = AcousticPitchSnapshot(
+            frequency: 268.00,
+            midiNote: 60,
+            noteName: "C4",
+            centsDeviation: 42.0,
+            rmsDecibels: -16.0
+        )
+        vc.pitchEngine(vc.pitchEngine, didDetectSnapshot: snapOut)
+        XCTAssertFalse(vc.gaugeView.isWithinSafeZone)
+        XCTAssertFalse(vc.isPitchLocked, "Must break pitch lock when deviation exceeds ±35c")
+        XCTAssertNil(vc.safeZoneHoldStartTime, "Hold start time must be reset")
+        XCTAssertTrue(vc.gaugeView.centerLabel.text?.contains("ADJUSTING") == true)
+        
+        // 5. Returning to safe zone restarts the 0.6s timer
+        simulatedTime += 0.10
+        vc.pitchEngine(vc.pitchEngine, didDetectSnapshot: snap3)
+        XCTAssertTrue(vc.gaugeView.isWithinSafeZone)
+        XCTAssertFalse(vc.isPitchLocked, "Must restart hold duration timer from 0s")
+        XCTAssertTrue(vc.gaugeView.centerLabel.text?.contains("HOLD...") == true)
+        
+        // 6. Signal lost (nil snapshot) resets hold
+        vc.pitchEngine(vc.pitchEngine, didDetectSnapshot: nil)
+        XCTAssertFalse(vc.isPitchLocked)
+        XCTAssertNil(vc.safeZoneHoldStartTime)
+        XCTAssertNil(vc.gaugeView.currentCents)
     }
 }

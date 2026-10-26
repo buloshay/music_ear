@@ -97,7 +97,7 @@ public final class AvsCentsGaugeBarView: UIView {
         ])
     }
     
-    public func updateCents(_ cents: Float?, isMatched: Bool) {
+    public func updateCents(_ cents: Float?, isMatched: Bool, statusOverride: String? = nil) {
         currentCents = cents
         
         guard let c = cents else {
@@ -140,13 +140,13 @@ public final class AvsCentsGaugeBarView: UIView {
             needleIndicator.layer.shadowColor = AvsTheme.pitchLockEmerald.cgColor
             needleIndicator.layer.shadowRadius = 5
             needleIndicator.layer.shadowOpacity = 0.85
-            centerLabel.text = String(format: "%+.0fc LOCKED ✓", c)
+            centerLabel.text = statusOverride ?? String(format: "%+.0fc LOCKED ✓", c)
         } else {
             needleIndicator.backgroundColor = AvsTheme.vocalWarmth
             needleIndicator.layer.shadowColor = AvsTheme.vocalWarmth.cgColor
             needleIndicator.layer.shadowRadius = 4
             needleIndicator.layer.shadowOpacity = 0.60
-            centerLabel.text = String(format: "%+.0fc ADJUSTING", c)
+            centerLabel.text = statusOverride ?? String(format: "%+.0fc ADJUSTING", c)
         }
         
         UIView.animate(withDuration: 0.20, delay: 0, usingSpringWithDamping: 0.70, initialSpringVelocity: 0.50, options: [.beginFromCurrentState, .curveEaseOut], animations: {
