@@ -29,10 +29,11 @@ public class AvsDiscrepancyRowView: UIView {
         self.earAccuracy = record.earAccuracy
         self.vocalAccuracy = record.vocalAccuracy
         
-        backgroundColor = AvsTheme.rackChassisSurface
-        layer.cornerRadius = 10
-        layer.borderWidth = 1.0
-        layer.borderColor = AvsTheme.bezelBorderStroke.cgColor
+        backgroundColor = AvsTheme.obsidianSurface
+        layer.cornerRadius = AvsTheme.cornerRadiusMd
+        layer.cornerCurve = .continuous
+        layer.borderWidth = 0.5
+        layer.borderColor = AvsTheme.borderInnerGlow.cgColor
         translatesAutoresizingMaskIntoConstraints = false
         
         titleLabel.text = record.itemTitle
@@ -43,7 +44,7 @@ public class AvsDiscrepancyRowView: UIView {
         let earPct = Int(round(record.earAccuracy * 100))
         let vocPct = Int(round(record.vocalAccuracy * 100))
         let centsErr = Int(round(record.averageCentsError))
-        statsLabel.text = "Ear: \(earPct)%  |  Vocal: \(vocPct)% (±\(centsErr)c)"
+        statsLabel.text = "Ear: \(earPct)%  |  Sing: \(vocPct)% (±\(centsErr)c)"
         statsLabel.font = AvsTheme.telemetryMonoFont
         statsLabel.textColor = AvsTheme.textSecondary
         statsLabel.translatesAutoresizingMaskIntoConstraints = false
@@ -53,26 +54,26 @@ public class AvsDiscrepancyRowView: UIView {
             statusTagLabel.textColor = AvsTheme.amberWarning
         } else if record.averageCentsError >= 20.0 {
             statusTagLabel.text = "🚨 NEEDS DRILL"
-            statusTagLabel.textColor = AvsTheme.crimsonError
+            statusTagLabel.textColor = AvsTheme.crimsonAlert
         } else {
             statusTagLabel.text = "✓ BALANCED"
-            statusTagLabel.textColor = AvsTheme.pitchLockedEmerald
+            statusTagLabel.textColor = AvsTheme.pitchLockEmerald
         }
-        statusTagLabel.font = UIFont.monospacedSystemFont(ofSize: 11, weight: .bold)
+        statusTagLabel.font = AvsTheme.telemetryMicroMonoFont
         statusTagLabel.textAlignment = .right
         statusTagLabel.translatesAutoresizingMaskIntoConstraints = false
         
         // Mini Dual Progress Bar
-        barContainer.backgroundColor = AvsTheme.rackElevatedControl
+        barContainer.backgroundColor = AvsTheme.obsidianElevated
         barContainer.layer.cornerRadius = 3
         barContainer.clipsToBounds = true
         barContainer.translatesAutoresizingMaskIntoConstraints = false
         
-        earProgressBar.backgroundColor = AvsTheme.auralCyan
+        earProgressBar.backgroundColor = AvsTheme.auralPhosphor
         earProgressBar.layer.cornerRadius = 1.5
         earProgressBar.translatesAutoresizingMaskIntoConstraints = false
         
-        vocalProgressBar.backgroundColor = AvsTheme.vocalCoral
+        vocalProgressBar.backgroundColor = AvsTheme.vocalWarmth
         vocalProgressBar.layer.cornerRadius = 1.5
         vocalProgressBar.translatesAutoresizingMaskIntoConstraints = false
         
@@ -136,19 +137,27 @@ public class AcousticProfileAnalyticsVC: UIViewController {
     public let persistenceStore: AvsAcousticPersistenceStore
     
     // MARK: - Component 1: Dual KPI Summary Cards
-    public let earKpiCard = AvsRackPanelView()
+    public let earKpiCard = AvsObsidianCardView()
+    public let earKpiTitleLabel = UILabel()
     public let earKpiValueLabel = UILabel()
-    public let vocalKpiCard = AvsRackPanelView()
+    
+    public let vocalKpiCard = AvsObsidianCardView()
+    public let vocalKpiTitleLabel = UILabel()
     public let vocalKpiValueLabel = UILabel()
     
-    // MARK: - Component 2: Ear vs. Voice Discrepancy Matrix
+    // MARK: - Component 2: Formatted Diagnostic Finding Card
+    public let diagnosticCardView = AvsObsidianCardView()
+    public let diagnosticTitleLabel = UILabel()
+    public let diagnosticBodyLabel = UILabel()
+    
+    // MARK: - Component 3: Ear vs. Voice Discrepancy Matrix
     public let matrixHeaderLabel = UILabel()
     public let scrollView = UIScrollView()
     public let matrixStackView = UIStackView()
     public private(set) var discrepancyRowViews: [AvsDiscrepancyRowView] = []
     
-    // MARK: - Component 3: Remediation CTA
-    public let remediationButton = UIButton(type: .system)
+    // MARK: - Component 4: 54pt Remediation Primary CTA
+    public let remediationButton = AvsTactilePadButton(style: .primaryWorkout)
     
     // MARK: - Initializers
     public init(persistenceStore: AvsAcousticPersistenceStore = .shared) {
@@ -164,8 +173,9 @@ public class AcousticProfileAnalyticsVC: UIViewController {
     // MARK: - Lifecycle
     public override func viewDidLoad() {
         super.viewDidLoad()
-        title = "ACOUSTIC PROFILE"
-        view.backgroundColor = AvsTheme.studioVoidBg
+        title = "Acoustic Profile"
+        navigationItem.title = "Acoustic Profile"
+        view.backgroundColor = AvsTheme.obsidianVoid
         
         setupUI()
         reloadMatrixData()
@@ -179,52 +189,48 @@ public class AcousticProfileAnalyticsVC: UIViewController {
     // MARK: - UI Layout Setup
     private func setupUI() {
         setupKpiCards()
+        setupDiagnosticCard()
         setupMatrixHeaderAndScroll()
         setupRemediationButton()
     }
     
     private func setupKpiCards() {
-        earKpiCard.showsCornerScrews = false
         earKpiCard.translatesAutoresizingMaskIntoConstraints = false
-        
-        vocalKpiCard.showsCornerScrews = false
         vocalKpiCard.translatesAutoresizingMaskIntoConstraints = false
         
-        let earTitle = UILabel()
-        earTitle.text = "EAR RECOGNITION"
-        earTitle.font = AvsTheme.moduleHeaderFont
-        earTitle.textColor = AvsTheme.textSecondary
-        earTitle.translatesAutoresizingMaskIntoConstraints = false
+        earKpiTitleLabel.text = "PERCEPTUAL ACCURACY"
+        earKpiTitleLabel.font = AvsTheme.telemetryMicroMonoFont
+        earKpiTitleLabel.textColor = AvsTheme.textSecondary
+        earKpiTitleLabel.translatesAutoresizingMaskIntoConstraints = false
         
         earKpiValueLabel.font = UIFont.monospacedSystemFont(ofSize: 26, weight: .heavy)
-        earKpiValueLabel.textColor = AvsTheme.auralCyan
+        earKpiValueLabel.textColor = AvsTheme.auralPhosphor
         earKpiValueLabel.text = "--%"
         earKpiValueLabel.translatesAutoresizingMaskIntoConstraints = false
         
-        let earStack = UIStackView(arrangedSubviews: [earTitle, earKpiValueLabel])
+        let earStack = UIStackView(arrangedSubviews: [earKpiTitleLabel, earKpiValueLabel])
         earStack.axis = .vertical
         earStack.spacing = 6
         earStack.alignment = .leading
         earStack.translatesAutoresizingMaskIntoConstraints = false
-        earKpiCard.addSubview(earStack)
+        earKpiCard.contentView.addSubview(earStack)
         
-        let vocalTitle = UILabel()
-        vocalTitle.text = "VOCAL 1ST-TRY HIT"
-        vocalTitle.font = AvsTheme.moduleHeaderFont
-        vocalTitle.textColor = AvsTheme.textSecondary
-        vocalTitle.translatesAutoresizingMaskIntoConstraints = false
+        vocalKpiTitleLabel.text = "VOCAL HIT ACCURACY"
+        vocalKpiTitleLabel.font = AvsTheme.telemetryMicroMonoFont
+        vocalKpiTitleLabel.textColor = AvsTheme.textSecondary
+        vocalKpiTitleLabel.translatesAutoresizingMaskIntoConstraints = false
         
         vocalKpiValueLabel.font = UIFont.monospacedSystemFont(ofSize: 26, weight: .heavy)
-        vocalKpiValueLabel.textColor = AvsTheme.vocalCoral
+        vocalKpiValueLabel.textColor = AvsTheme.vocalWarmth
         vocalKpiValueLabel.text = "--%"
         vocalKpiValueLabel.translatesAutoresizingMaskIntoConstraints = false
         
-        let vocalStack = UIStackView(arrangedSubviews: [vocalTitle, vocalKpiValueLabel])
+        let vocalStack = UIStackView(arrangedSubviews: [vocalKpiTitleLabel, vocalKpiValueLabel])
         vocalStack.axis = .vertical
         vocalStack.spacing = 6
         vocalStack.alignment = .leading
         vocalStack.translatesAutoresizingMaskIntoConstraints = false
-        vocalKpiCard.addSubview(vocalStack)
+        vocalKpiCard.contentView.addSubview(vocalStack)
         
         let cardsStack = UIStackView(arrangedSubviews: [earKpiCard, vocalKpiCard])
         cardsStack.axis = .horizontal
@@ -239,20 +245,53 @@ public class AcousticProfileAnalyticsVC: UIViewController {
             cardsStack.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -16),
             cardsStack.heightAnchor.constraint(equalToConstant: 82),
             
-            earStack.centerYAnchor.constraint(equalTo: earKpiCard.centerYAnchor),
-            earStack.leadingAnchor.constraint(equalTo: earKpiCard.leadingAnchor, constant: 16),
-            earStack.trailingAnchor.constraint(equalTo: earKpiCard.trailingAnchor, constant: -10),
+            earStack.centerYAnchor.constraint(equalTo: earKpiCard.contentView.centerYAnchor),
+            earStack.leadingAnchor.constraint(equalTo: earKpiCard.contentView.leadingAnchor, constant: 16),
+            earStack.trailingAnchor.constraint(equalTo: earKpiCard.contentView.trailingAnchor, constant: -10),
             
-            vocalStack.centerYAnchor.constraint(equalTo: vocalKpiCard.centerYAnchor),
-            vocalStack.leadingAnchor.constraint(equalTo: vocalKpiCard.leadingAnchor, constant: 16),
-            vocalStack.trailingAnchor.constraint(equalTo: vocalKpiCard.trailingAnchor, constant: -10)
+            vocalStack.centerYAnchor.constraint(equalTo: vocalKpiCard.contentView.centerYAnchor),
+            vocalStack.leadingAnchor.constraint(equalTo: vocalKpiCard.contentView.leadingAnchor, constant: 16),
+            vocalStack.trailingAnchor.constraint(equalTo: vocalKpiCard.contentView.trailingAnchor, constant: -10)
+        ])
+    }
+    
+    private func setupDiagnosticCard() {
+        diagnosticCardView.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(diagnosticCardView)
+        
+        diagnosticTitleLabel.text = "DIAGNOSTIC TELEMETRY"
+        diagnosticTitleLabel.font = AvsTheme.telemetryMicroMonoFont
+        diagnosticTitleLabel.textColor = AvsTheme.auralPhosphor
+        diagnosticTitleLabel.translatesAutoresizingMaskIntoConstraints = false
+        
+        diagnosticBodyLabel.font = AvsTheme.subheadlineFont
+        diagnosticBodyLabel.textColor = AvsTheme.textPrimary
+        diagnosticBodyLabel.numberOfLines = 0
+        diagnosticBodyLabel.translatesAutoresizingMaskIntoConstraints = false
+        
+        let diagnosticStack = UIStackView(arrangedSubviews: [diagnosticTitleLabel, diagnosticBodyLabel])
+        diagnosticStack.axis = .vertical
+        diagnosticStack.spacing = 6
+        diagnosticStack.alignment = .leading
+        diagnosticStack.translatesAutoresizingMaskIntoConstraints = false
+        diagnosticCardView.contentView.addSubview(diagnosticStack)
+        
+        NSLayoutConstraint.activate([
+            diagnosticCardView.topAnchor.constraint(equalTo: earKpiCard.bottomAnchor, constant: 10),
+            diagnosticCardView.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 16),
+            diagnosticCardView.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -16),
+            
+            diagnosticStack.topAnchor.constraint(equalTo: diagnosticCardView.contentView.topAnchor, constant: 12),
+            diagnosticStack.leadingAnchor.constraint(equalTo: diagnosticCardView.contentView.leadingAnchor, constant: 16),
+            diagnosticStack.trailingAnchor.constraint(equalTo: diagnosticCardView.contentView.trailingAnchor, constant: -16),
+            diagnosticStack.bottomAnchor.constraint(equalTo: diagnosticCardView.contentView.bottomAnchor, constant: -12)
         ])
     }
     
     private func setupMatrixHeaderAndScroll() {
         matrixHeaderLabel.text = "EAR VS. VOICE DISCREPANCY MATRIX"
-        matrixHeaderLabel.font = AvsTheme.moduleHeaderFont
-        matrixHeaderLabel.textColor = AvsTheme.auralCyan
+        matrixHeaderLabel.font = AvsTheme.subheadlineFont
+        matrixHeaderLabel.textColor = AvsTheme.textSecondary
         matrixHeaderLabel.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(matrixHeaderLabel)
         
@@ -266,11 +305,11 @@ public class AcousticProfileAnalyticsVC: UIViewController {
         scrollView.addSubview(matrixStackView)
         
         NSLayoutConstraint.activate([
-            matrixHeaderLabel.topAnchor.constraint(equalTo: earKpiCard.bottomAnchor, constant: 16),
+            matrixHeaderLabel.topAnchor.constraint(equalTo: diagnosticCardView.bottomAnchor, constant: 14),
             matrixHeaderLabel.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 18),
             matrixHeaderLabel.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -18),
             
-            scrollView.topAnchor.constraint(equalTo: matrixHeaderLabel.bottomAnchor, constant: 10),
+            scrollView.topAnchor.constraint(equalTo: matrixHeaderLabel.bottomAnchor, constant: 8),
             scrollView.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 16),
             scrollView.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -16),
             
@@ -283,14 +322,12 @@ public class AcousticProfileAnalyticsVC: UIViewController {
     }
     
     private func setupRemediationButton() {
-        remediationButton.setTitle("🎯 Launch 5-Min Target Discrepancy Drill ->", for: .normal)
-        remediationButton.setTitleColor(.black, for: .normal)
-        remediationButton.titleLabel?.font = UIFont.systemFont(ofSize: 15, weight: .bold)
-        remediationButton.backgroundColor = AvsTheme.auralCyan
-        remediationButton.layer.cornerRadius = 14
+        remediationButton.setTitle("Launch 5-Min Remediation Drill →", for: .normal)
         remediationButton.addTarget(self, action: #selector(launchWeaknessDrill), for: .touchUpInside)
         remediationButton.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(remediationButton)
+        
+        let heightConstraint = remediationButton.heightAnchor.constraint(equalToConstant: 54)
         
         NSLayoutConstraint.activate([
             scrollView.bottomAnchor.constraint(equalTo: remediationButton.topAnchor, constant: -12),
@@ -298,7 +335,7 @@ public class AcousticProfileAnalyticsVC: UIViewController {
             remediationButton.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -16),
             remediationButton.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 16),
             remediationButton.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -16),
-            remediationButton.heightAnchor.constraint(equalToConstant: 52)
+            heightConstraint
         ])
     }
     
@@ -306,12 +343,37 @@ public class AcousticProfileAnalyticsVC: UIViewController {
     public func reloadMatrixData() {
         let records = persistenceStore.loadDiscrepancyRecords()
         
-        // Update KPI Cards
+        // Update KPI Cards and Diagnostic Finding
         if !records.isEmpty {
             let avgEar = records.map { $0.earAccuracy }.reduce(0, +) / Float(records.count)
             let avgVoc = records.map { $0.vocalAccuracy }.reduce(0, +) / Float(records.count)
+            let avgCents = records.map { $0.averageCentsError }.reduce(0, +) / Float(records.count)
+            let maxGap = records.map { $0.discrepancyGap }.max() ?? 0.0
+            let avgGap = Double(avgEar - avgVoc)
+            
             earKpiValueLabel.text = String(format: "%.1f%%", avgEar * 100)
             vocalKpiValueLabel.text = String(format: "%.1f%%", avgVoc * 100)
+            
+            if maxGap >= 0.18 || avgGap >= 0.15 {
+                let displayGap = Int(round(max(avgGap, maxGap) * 100))
+                diagnosticTitleLabel.text = "AUDIATION LEAD DETECTED"
+                diagnosticTitleLabel.textColor = AvsTheme.amberWarning
+                diagnosticBodyLabel.text = "Audiation Lead: Ear recognition outperforms vocal reproduction by \(displayGap)%. Vocal motor coordination requires targeted pitch anchoring."
+            } else if avgCents >= 20.0 || records.contains(where: { $0.averageCentsError >= 20.0 }) {
+                diagnosticTitleLabel.text = "INTONATION ALERT"
+                diagnosticTitleLabel.textColor = AvsTheme.crimsonAlert
+                diagnosticBodyLabel.text = "Intonation Alert: High microtonal drift detected. Practice sustained pitch holding with Cello Tonic Drone."
+            } else {
+                diagnosticTitleLabel.text = "ACOUSTIC EQUILIBRIUM"
+                diagnosticTitleLabel.textColor = AvsTheme.pitchLockEmerald
+                diagnosticBodyLabel.text = "Acoustic Equilibrium: Auditory comprehension and vocal reproduction are harmoniously aligned."
+            }
+        } else {
+            earKpiValueLabel.text = "--%"
+            vocalKpiValueLabel.text = "--%"
+            diagnosticTitleLabel.text = "DIAGNOSTIC TELEMETRY"
+            diagnosticTitleLabel.textColor = AvsTheme.auralPhosphor
+            diagnosticBodyLabel.text = "No telemetry recorded yet. Complete daily drills to analyze your acoustic profile."
         }
         
         // Rebuild Matrix Rows
@@ -326,7 +388,7 @@ public class AcousticProfileAnalyticsVC: UIViewController {
     }
     
     // MARK: - Actions
-    @objc private func launchWeaknessDrill() {
+    @objc public func launchWeaknessDrill() {
         let records = persistenceStore.loadDiscrepancyRecords()
         
         // Identify the diagnosed weakest item (highest discrepancy gap or lowest vocal hit accuracy)
