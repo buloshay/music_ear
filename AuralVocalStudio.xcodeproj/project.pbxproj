@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		0D24B443883F4DC1F75E3BC7 /* AvsSplashViewControllerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0DFBE7A8B30CBA6EA2BBDF45 /* AvsSplashViewControllerTests.swift */; };
 		177522BE8F2DFBF26CD6520F /* Ticket08SandboxAndAnalyticsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5840C324750A28F41907311 /* Ticket08SandboxAndAnalyticsTests.swift */; };
+		1B346744D8B401C908FCD45B /* ObsidianDailyStudioDashboardTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B52051E21E98BFE4026CA785 /* ObsidianDailyStudioDashboardTests.swift */; };
 		21795239A99CA6B603E62DE2 /* AcousticProfileAnalyticsVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8622123BBD03F445F07AD7AA /* AcousticProfileAnalyticsVC.swift */; };
 		2370A0FE777F082EAECCB517 /* ObsidianDesignTokensAndCardTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4190BABABD27DB7B6B8CDC41 /* ObsidianDesignTokensAndCardTests.swift */; };
 		238E29CA4F0B8D3669A21B21 /* StoreKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 0A164BDAB001EB2313742B46 /* StoreKit.framework */; };
@@ -75,6 +76,7 @@
 		A5840C324750A28F41907311 /* Ticket08SandboxAndAnalyticsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Ticket08SandboxAndAnalyticsTests.swift; sourceTree = "<group>"; };
 		B178524AD060FC1970867B09 /* SmokeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SmokeTests.swift; sourceTree = "<group>"; };
 		B4DE41ABE660E4D6F1AC45F4 /* DailyStudioDashboardVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyStudioDashboardVC.swift; sourceTree = "<group>"; };
+		B52051E21E98BFE4026CA785 /* ObsidianDailyStudioDashboardTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ObsidianDailyStudioDashboardTests.swift; sourceTree = "<group>"; };
 		B98CB1AE2E95850F6A968B3D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		C351615AB404466494AFD99F /* AuralVocalSessionVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuralVocalSessionVC.swift; sourceTree = "<group>"; };
 		D3304AC16C7DD87D42DDB188 /* Ticket06SpecializedModalitiesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Ticket06SpecializedModalitiesTests.swift; sourceTree = "<group>"; };
@@ -155,6 +157,7 @@
 			isa = PBXGroup;
 			children = (
 				0DFBE7A8B30CBA6EA2BBDF45 /* AvsSplashViewControllerTests.swift */,
+				B52051E21E98BFE4026CA785 /* ObsidianDailyStudioDashboardTests.swift */,
 				4190BABABD27DB7B6B8CDC41 /* ObsidianDesignTokensAndCardTests.swift */,
 				F12CF6061D26F69EA050C00B /* ObsidianTactilePadButtonTests.swift */,
 				B178524AD060FC1970867B09 /* SmokeTests.swift */,
@@ -350,6 +353,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				0D24B443883F4DC1F75E3BC7 /* AvsSplashViewControllerTests.swift in Sources */,
+				1B346744D8B401C908FCD45B /* ObsidianDailyStudioDashboardTests.swift in Sources */,
 				2370A0FE777F082EAECCB517 /* ObsidianDesignTokensAndCardTests.swift in Sources */,
 				AA7FC0A4C778CDF702A67F50 /* ObsidianTactilePadButtonTests.swift in Sources */,
 				4DB9A57C6195C41FEC7C7C2C /* SmokeTests.swift in Sources */,
