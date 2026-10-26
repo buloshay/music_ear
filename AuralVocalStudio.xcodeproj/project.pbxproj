@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		0080F56F9955DD991A0D6831 /* ObsidianSkillMatrixTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A8E1FCD2161AFFD50E91288 /* ObsidianSkillMatrixTests.swift */; };
+		05B0779DBB33CA45ED095E15 /* ObsidianVocalGymSandboxTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 79B0015B2673B3ACD54BA3B5 /* ObsidianVocalGymSandboxTests.swift */; };
 		0D24B443883F4DC1F75E3BC7 /* AvsSplashViewControllerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0DFBE7A8B30CBA6EA2BBDF45 /* AvsSplashViewControllerTests.swift */; };
 		177522BE8F2DFBF26CD6520F /* Ticket08SandboxAndAnalyticsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5840C324750A28F41907311 /* Ticket08SandboxAndAnalyticsTests.swift */; };
 		1B346744D8B401C908FCD45B /* ObsidianDailyStudioDashboardTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B52051E21E98BFE4026CA785 /* ObsidianDailyStudioDashboardTests.swift */; };
@@ -67,6 +68,7 @@
 		563E41F57518C514CD9451B5 /* Ticket07DashboardAndNavigationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Ticket07DashboardAndNavigationTests.swift; sourceTree = "<group>"; };
 		64A9BDD2B69E0C76B9CE3DCA /* Ticket02PersistenceStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Ticket02PersistenceStoreTests.swift; sourceTree = "<group>"; };
 		657DE958F5EFB0B9D4A5F868 /* LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = LaunchScreen.storyboard; sourceTree = "<group>"; };
+		79B0015B2673B3ACD54BA3B5 /* ObsidianVocalGymSandboxTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ObsidianVocalGymSandboxTests.swift; sourceTree = "<group>"; };
 		8453157387BA55276A81B23F /* AvsMainTabBarController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AvsMainTabBarController.swift; sourceTree = "<group>"; };
 		85351BA8A138D584CAE3AEE1 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		8622123BBD03F445F07AD7AA /* AcousticProfileAnalyticsVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AcousticProfileAnalyticsVC.swift; sourceTree = "<group>"; };
@@ -163,6 +165,7 @@
 				4190BABABD27DB7B6B8CDC41 /* ObsidianDesignTokensAndCardTests.swift */,
 				2A8E1FCD2161AFFD50E91288 /* ObsidianSkillMatrixTests.swift */,
 				F12CF6061D26F69EA050C00B /* ObsidianTactilePadButtonTests.swift */,
+				79B0015B2673B3ACD54BA3B5 /* ObsidianVocalGymSandboxTests.swift */,
 				B178524AD060FC1970867B09 /* SmokeTests.swift */,
 				FAF8467BC6586640A24F6CAC /* Ticket01AcousticEngineTests.swift */,
 				64A9BDD2B69E0C76B9CE3DCA /* Ticket02PersistenceStoreTests.swift */,
@@ -360,6 +363,7 @@
 				2370A0FE777F082EAECCB517 /* ObsidianDesignTokensAndCardTests.swift in Sources */,
 				0080F56F9955DD991A0D6831 /* ObsidianSkillMatrixTests.swift in Sources */,
 				AA7FC0A4C778CDF702A67F50 /* ObsidianTactilePadButtonTests.swift in Sources */,
+				05B0779DBB33CA45ED095E15 /* ObsidianVocalGymSandboxTests.swift in Sources */,
 				4DB9A57C6195C41FEC7C7C2C /* SmokeTests.swift in Sources */,
 				D759D25D515B2D66C972EF0F /* Ticket01AcousticEngineTests.swift in Sources */,
 				52BC2892A69034D9B5FE1536 /* Ticket02PersistenceStoreTests.swift in Sources */,
