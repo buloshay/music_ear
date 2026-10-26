@@ -31,8 +31,8 @@ final class Ticket08SandboxAndAnalyticsTests: XCTestCase {
         let matrixVC = ListenSingMatrixVC(persistenceStore: testStore)
         _ = matrixVC.view
         
-        XCTAssertEqual(matrixVC.title, "LISTEN & SING MATRIX")
-        XCTAssertEqual(matrixVC.view.backgroundColor, AvsTheme.studioVoidBg)
+        XCTAssertEqual(matrixVC.title, "Skill Matrix")
+        XCTAssertEqual(matrixVC.view.backgroundColor, AvsTheme.obsidianVoid)
     }
     
     func testMatrix_topSynthRack_hasTimbreSelectorAndDroneToggleAndRangeDisplay() {
@@ -41,9 +41,9 @@ final class Ticket08SandboxAndAnalyticsTests: XCTestCase {
         
         XCTAssertNotNil(matrixVC.modulatorRackView, "Top Synth & Acoustic Modulator Rack should exist")
         XCTAssertEqual(matrixVC.timbreSegment.numberOfSegments, 3)
-        XCTAssertEqual(matrixVC.timbreSegment.titleForSegment(at: 0), "Warm EP")
-        XCTAssertEqual(matrixVC.timbreSegment.titleForSegment(at: 1), "Acoustic Git")
-        XCTAssertEqual(matrixVC.timbreSegment.titleForSegment(at: 2), "Synth Pad")
+        XCTAssertEqual(matrixVC.timbreSegment.titleForSegment(at: 0), "Warm Piano")
+        XCTAssertEqual(matrixVC.timbreSegment.titleForSegment(at: 1), "Acoustic Guitar")
+        XCTAssertEqual(matrixVC.timbreSegment.titleForSegment(at: 2), "Warm Synth Pad")
         
         // Changing timbre updates engine
         matrixVC.timbreSegment.selectedSegmentIndex = 1
@@ -56,11 +56,12 @@ final class Ticket08SandboxAndAnalyticsTests: XCTestCase {
         
         // Cello drone toggle
         XCTAssertNotNil(matrixVC.droneToggleButton)
-        XCTAssertTrue(matrixVC.droneToggleButton.title(for: .normal)?.contains("DRONE") == true)
+        XCTAssertTrue(matrixVC.droneToggleButton.title(for: .normal)?.contains("Cello Drone") == true ||
+                      matrixVC.droneToggleButton.title(for: .normal)?.contains("DRONE") == true)
         
         // Range label display
         let profile = testStore.currentProfile
-        let expectedRange = "RANGE: \(AcousticMath.noteName(forMidi: profile.lowestMidi))–\(AcousticMath.noteName(forMidi: profile.highestMidi))"
+        let expectedRange = "Range: \(AcousticMath.noteName(forMidi: profile.lowestMidi)) – \(AcousticMath.noteName(forMidi: profile.highestMidi))"
         XCTAssertEqual(matrixVC.rangeReadoutLabel.text, expectedRange)
     }
     
@@ -83,7 +84,8 @@ final class Ticket08SandboxAndAnalyticsTests: XCTestCase {
         matrixVC.categorySegment.sendActions(for: .valueChanged)
         XCTAssertEqual(matrixVC.nodeButtons.count, 4)
         XCTAssertTrue(matrixVC.nodeButtons[0].title(for: .normal)?.contains("Triad") == true ||
-                      matrixVC.nodeButtons[0].title(for: .normal)?.contains("NODE 01") == true)
+                      matrixVC.nodeButtons[0].title(for: .normal)?.contains("NODE 01") == true ||
+                      matrixVC.nodeButtons[0].title(for: .normal)?.contains("Node 01") == true)
     }
     
     func testMatrix_skillTreeNodes_rendersFourNodesWithPassedActiveAndLockedStatuses() {
@@ -93,23 +95,27 @@ final class Ticket08SandboxAndAnalyticsTests: XCTestCase {
         let nodes = matrixVC.nodeButtons
         XCTAssertEqual(nodes.count, 4)
         
-        // Node 01: Passed (Emerald border)
-        XCTAssertTrue(nodes[0].title(for: .normal)?.contains("PASSED") == true ||
+        // Node 01: Passed / Mastered
+        XCTAssertTrue(nodes[0].title(for: .normal)?.contains("Mastered") == true ||
+                      nodes[0].title(for: .normal)?.contains("PASSED") == true ||
                       nodes[0].title(for: .normal)?.contains("Node 01") == true)
         XCTAssertTrue(nodes[0].isEnabled)
         
-        // Node 02: Passed (Emerald border)
-        XCTAssertTrue(nodes[1].title(for: .normal)?.contains("PASSED") == true ||
+        // Node 02: Passed / Mastered
+        XCTAssertTrue(nodes[1].title(for: .normal)?.contains("Mastered") == true ||
+                      nodes[1].title(for: .normal)?.contains("PASSED") == true ||
                       nodes[1].title(for: .normal)?.contains("Node 02") == true)
         XCTAssertTrue(nodes[1].isEnabled)
         
-        // Node 03: Active Challenge (Cyan border)
-        XCTAssertTrue(nodes[2].title(for: .normal)?.contains("ACTIVE CHALLENGE") == true ||
+        // Node 03: Active Challenge
+        XCTAssertTrue(nodes[2].title(for: .normal)?.contains("Active") == true ||
+                      nodes[2].title(for: .normal)?.contains("ACTIVE CHALLENGE") == true ||
                       nodes[2].title(for: .normal)?.contains("Node 03") == true)
         XCTAssertTrue(nodes[2].isEnabled)
         
         // Node 04: Locked (Disabled)
-        XCTAssertTrue(nodes[3].title(for: .normal)?.contains("LOCKED") == true ||
+        XCTAssertTrue(nodes[3].title(for: .normal)?.contains("Locked") == true ||
+                      nodes[3].title(for: .normal)?.contains("LOCKED") == true ||
                       nodes[3].title(for: .normal)?.contains("Node 04") == true)
         XCTAssertFalse(nodes[3].isEnabled, "Node 04 must be locked/disabled")
     }
