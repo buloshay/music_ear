@@ -268,8 +268,9 @@ final class Ticket08SandboxAndAnalyticsTests: XCTestCase {
         let analyticsVC = AcousticProfileAnalyticsVC(persistenceStore: testStore)
         _ = analyticsVC.view
         
-        XCTAssertEqual(analyticsVC.title, "ACOUSTIC PROFILE")
-        XCTAssertEqual(analyticsVC.view.backgroundColor, AvsTheme.studioVoidBg)
+        XCTAssertEqual(analyticsVC.title, "Acoustic Profile")
+        XCTAssertEqual(analyticsVC.navigationItem.title, "Acoustic Profile")
+        XCTAssertEqual(analyticsVC.view.backgroundColor, AvsTheme.obsidianVoid)
     }
     
     func testAnalytics_kpiCards_displayEarRecognitionAndVocalHitPercentages() {
