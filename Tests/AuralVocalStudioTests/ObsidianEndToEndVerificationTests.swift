@@ -286,6 +286,10 @@ final class ObsidianEndToEndVerificationTests: XCTestCase {
             XCTAssertEqual(btn.style, .standardTactile)
             XCTAssertGreaterThanOrEqual(btn.style.minHeight, 50.0)
         }
+        XCTAssertEqual(vc.replayAudioButton.style, .standardTactile)
+        XCTAssertGreaterThanOrEqual(vc.replayAudioButton.style.minHeight, 50.0)
+        XCTAssertEqual(vc.droneToggleButton.style, .standardTactile)
+        XCTAssertGreaterThanOrEqual(vc.droneToggleButton.style.minHeight, 50.0)
         
         // Audiation Gating: correct answer triggers Stage B
         vc.handleOptionSelection(at: vc.currentDrill.correctOptionIndex)

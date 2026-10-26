@@ -131,6 +131,123 @@ public class AvsDiscrepancyRowView: UIView {
     }
 }
 
+// MARK: - Diagnostic Report & Acoustic Analyzer
+public struct DiagnosticReport: Equatable {
+    public enum DiagnosisCategory: Equatable {
+        case audiationLead(displayGap: Int)
+        case intonationAlert
+        case acousticEquilibrium
+        case noData
+    }
+    
+    public let category: DiagnosisCategory
+    public let title: String
+    public let body: String
+    public let titleColor: UIColor
+    public let earAccuracyDisplay: String
+    public let vocalAccuracyDisplay: String
+    public let averageEarAccuracy: Float?
+    public let averageVocalAccuracy: Float?
+    public let averageCentsError: Float?
+    public let maxDiscrepancyGap: Double?
+    public let averageDiscrepancyGap: Double?
+    
+    public init(
+        category: DiagnosisCategory,
+        title: String,
+        body: String,
+        titleColor: UIColor,
+        earAccuracyDisplay: String,
+        vocalAccuracyDisplay: String,
+        averageEarAccuracy: Float? = nil,
+        averageVocalAccuracy: Float? = nil,
+        averageCentsError: Float? = nil,
+        maxDiscrepancyGap: Double? = nil,
+        averageDiscrepancyGap: Double? = nil
+    ) {
+        self.category = category
+        self.title = title
+        self.body = body
+        self.titleColor = titleColor
+        self.earAccuracyDisplay = earAccuracyDisplay
+        self.vocalAccuracyDisplay = vocalAccuracyDisplay
+        self.averageEarAccuracy = averageEarAccuracy
+        self.averageVocalAccuracy = averageVocalAccuracy
+        self.averageCentsError = averageCentsError
+        self.maxDiscrepancyGap = maxDiscrepancyGap
+        self.averageDiscrepancyGap = averageDiscrepancyGap
+    }
+}
+
+public struct AvsAcousticDiagnosticAnalyzer {
+    public static func diagnose(records: [AvsItemDiscrepancyRecord]) -> DiagnosticReport {
+        guard !records.isEmpty else {
+            return DiagnosticReport(
+                category: .noData,
+                title: "DIAGNOSTIC TELEMETRY",
+                body: "No telemetry recorded yet. Complete daily drills to analyze your acoustic profile.",
+                titleColor: AvsTheme.auralPhosphor,
+                earAccuracyDisplay: "--%",
+                vocalAccuracyDisplay: "--%"
+            )
+        }
+        
+        let avgEar = records.map { $0.earAccuracy }.reduce(0, +) / Float(records.count)
+        let avgVoc = records.map { $0.vocalAccuracy }.reduce(0, +) / Float(records.count)
+        let avgCents = records.map { $0.averageCentsError }.reduce(0, +) / Float(records.count)
+        let maxGap = records.map { $0.discrepancyGap }.max() ?? 0.0
+        let avgGap = Double(avgEar - avgVoc)
+        
+        let earDisplay = String(format: "%.1f%%", avgEar * 100)
+        let vocalDisplay = String(format: "%.1f%%", avgVoc * 100)
+        
+        if maxGap >= 0.18 || avgGap >= 0.15 {
+            let displayGap = Int(round(max(avgGap, maxGap) * 100))
+            return DiagnosticReport(
+                category: .audiationLead(displayGap: displayGap),
+                title: "AUDIATION LEAD DETECTED",
+                body: "Audiation Lead: Ear recognition outperforms vocal reproduction by \(displayGap)%. Vocal motor coordination requires targeted pitch anchoring.",
+                titleColor: AvsTheme.amberWarning,
+                earAccuracyDisplay: earDisplay,
+                vocalAccuracyDisplay: vocalDisplay,
+                averageEarAccuracy: avgEar,
+                averageVocalAccuracy: avgVoc,
+                averageCentsError: avgCents,
+                maxDiscrepancyGap: maxGap,
+                averageDiscrepancyGap: avgGap
+            )
+        } else if avgCents >= 20.0 || records.contains(where: { $0.averageCentsError >= 20.0 }) {
+            return DiagnosticReport(
+                category: .intonationAlert,
+                title: "INTONATION ALERT",
+                body: "Intonation Alert: High microtonal drift detected. Practice sustained pitch holding with Cello Tonic Drone.",
+                titleColor: AvsTheme.crimsonAlert,
+                earAccuracyDisplay: earDisplay,
+                vocalAccuracyDisplay: vocalDisplay,
+                averageEarAccuracy: avgEar,
+                averageVocalAccuracy: avgVoc,
+                averageCentsError: avgCents,
+                maxDiscrepancyGap: maxGap,
+                averageDiscrepancyGap: avgGap
+            )
+        } else {
+            return DiagnosticReport(
+                category: .acousticEquilibrium,
+                title: "ACOUSTIC EQUILIBRIUM",
+                body: "Acoustic Equilibrium: Auditory comprehension and vocal reproduction are harmoniously aligned.",
+                titleColor: AvsTheme.pitchLockEmerald,
+                earAccuracyDisplay: earDisplay,
+                vocalAccuracyDisplay: vocalDisplay,
+                averageEarAccuracy: avgEar,
+                averageVocalAccuracy: avgVoc,
+                averageCentsError: avgCents,
+                maxDiscrepancyGap: maxGap,
+                averageDiscrepancyGap: avgGap
+            )
+        }
+    }
+}
+
 // MARK: - Tab 4: Acoustic Profile & Weakness Analytics
 public class AcousticProfileAnalyticsVC: UIViewController {
     
@@ -144,6 +261,8 @@ public class AcousticProfileAnalyticsVC: UIViewController {
     public let vocalKpiCard = AvsObsidianCardView()
     public let vocalKpiTitleLabel = UILabel()
     public let vocalKpiValueLabel = UILabel()
+    
+    public let cardsStack = UIStackView()
     
     // MARK: - Component 2: Formatted Diagnostic Finding Card
     public let diagnosticCardView = AvsObsidianCardView()
@@ -232,7 +351,9 @@ public class AcousticProfileAnalyticsVC: UIViewController {
         vocalStack.translatesAutoresizingMaskIntoConstraints = false
         vocalKpiCard.contentView.addSubview(vocalStack)
         
-        let cardsStack = UIStackView(arrangedSubviews: [earKpiCard, vocalKpiCard])
+        cardsStack.arrangedSubviews.forEach { $0.removeFromSuperview() }
+        cardsStack.addArrangedSubview(earKpiCard)
+        cardsStack.addArrangedSubview(vocalKpiCard)
         cardsStack.axis = .horizontal
         cardsStack.spacing = 12
         cardsStack.distribution = .fillEqually
@@ -277,7 +398,7 @@ public class AcousticProfileAnalyticsVC: UIViewController {
         diagnosticCardView.contentView.addSubview(diagnosticStack)
         
         NSLayoutConstraint.activate([
-            diagnosticCardView.topAnchor.constraint(equalTo: earKpiCard.bottomAnchor, constant: 10),
+            diagnosticCardView.topAnchor.constraint(equalTo: cardsStack.bottomAnchor, constant: 10),
             diagnosticCardView.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 16),
             diagnosticCardView.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -16),
             
@@ -343,38 +464,13 @@ public class AcousticProfileAnalyticsVC: UIViewController {
     public func reloadMatrixData() {
         let records = persistenceStore.loadDiscrepancyRecords()
         
-        // Update KPI Cards and Diagnostic Finding
-        if !records.isEmpty {
-            let avgEar = records.map { $0.earAccuracy }.reduce(0, +) / Float(records.count)
-            let avgVoc = records.map { $0.vocalAccuracy }.reduce(0, +) / Float(records.count)
-            let avgCents = records.map { $0.averageCentsError }.reduce(0, +) / Float(records.count)
-            let maxGap = records.map { $0.discrepancyGap }.max() ?? 0.0
-            let avgGap = Double(avgEar - avgVoc)
-            
-            earKpiValueLabel.text = String(format: "%.1f%%", avgEar * 100)
-            vocalKpiValueLabel.text = String(format: "%.1f%%", avgVoc * 100)
-            
-            if maxGap >= 0.18 || avgGap >= 0.15 {
-                let displayGap = Int(round(max(avgGap, maxGap) * 100))
-                diagnosticTitleLabel.text = "AUDIATION LEAD DETECTED"
-                diagnosticTitleLabel.textColor = AvsTheme.amberWarning
-                diagnosticBodyLabel.text = "Audiation Lead: Ear recognition outperforms vocal reproduction by \(displayGap)%. Vocal motor coordination requires targeted pitch anchoring."
-            } else if avgCents >= 20.0 || records.contains(where: { $0.averageCentsError >= 20.0 }) {
-                diagnosticTitleLabel.text = "INTONATION ALERT"
-                diagnosticTitleLabel.textColor = AvsTheme.crimsonAlert
-                diagnosticBodyLabel.text = "Intonation Alert: High microtonal drift detected. Practice sustained pitch holding with Cello Tonic Drone."
-            } else {
-                diagnosticTitleLabel.text = "ACOUSTIC EQUILIBRIUM"
-                diagnosticTitleLabel.textColor = AvsTheme.pitchLockEmerald
-                diagnosticBodyLabel.text = "Acoustic Equilibrium: Auditory comprehension and vocal reproduction are harmoniously aligned."
-            }
-        } else {
-            earKpiValueLabel.text = "--%"
-            vocalKpiValueLabel.text = "--%"
-            diagnosticTitleLabel.text = "DIAGNOSTIC TELEMETRY"
-            diagnosticTitleLabel.textColor = AvsTheme.auralPhosphor
-            diagnosticBodyLabel.text = "No telemetry recorded yet. Complete daily drills to analyze your acoustic profile."
-        }
+        // Update KPI Cards and Diagnostic Finding via Analyzer
+        let report = AvsAcousticDiagnosticAnalyzer.diagnose(records: records)
+        earKpiValueLabel.text = report.earAccuracyDisplay
+        vocalKpiValueLabel.text = report.vocalAccuracyDisplay
+        diagnosticTitleLabel.text = report.title
+        diagnosticTitleLabel.textColor = report.titleColor
+        diagnosticBodyLabel.text = report.body
         
         // Rebuild Matrix Rows
         matrixStackView.arrangedSubviews.forEach { $0.removeFromSuperview() }
