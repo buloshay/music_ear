@@ -1,6 +1,6 @@
 name: AuralVocalStudio
 options:
-  bundleIdPrefix: com.auralvocal
+  bundleIdPrefix: com.demo1
   deploymentTarget:
     iOS: "16.0"
 settings:
@@ -8,8 +8,8 @@ settings:
     SWIFT_VERSION: "5.0"
     IPHONEOS_DEPLOYMENT_TARGET: "16.0"
     TARGETED_DEVICE_FAMILY: "1"
-    CODE_SIGNING_ALLOWED: NO
-    CODE_SIGNING_REQUIRED: NO
+    DEVELOPMENT_TEAM: V392WV9KD5
+    CODE_SIGN_STYLE: Automatic
 targets:
   AuralVocalStudio:
     type: application
@@ -17,16 +17,25 @@ targets:
     sources:
       - path: AuralVocalStudio/Sources
       - path: AuralVocalStudio/Resources
+    dependencies:
+      - sdk: StoreKit.framework
+      - sdk: AVFoundation.framework
+      - sdk: Accelerate.framework
     settings:
       base:
         INFOPLIST_FILE: AuralVocalStudio/Resources/Info.plist
-        PRODUCT_BUNDLE_IDENTIFIER: com.auralvocal.studio
+        PRODUCT_BUNDLE_IDENTIFIER: com.demo1.studio
         GENERATE_INFOPLIST_FILE: NO
-        STRIP_SWIFT_SYMBOLS: YES
-        SWIFT_REFLECTION_METADATA_LEVEL: none
-        DEPLOYMENT_POSTPROCESSING: YES
-        STRIP_INSTALLED_PRODUCT: YES
-        STRIP_STYLE: all
+        DEVELOPMENT_TEAM: V392WV9KD5
+        CODE_SIGN_STYLE: Automatic
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+      configs:
+        Release:
+          STRIP_SWIFT_SYMBOLS: YES
+          SWIFT_REFLECTION_METADATA_LEVEL: none
+          DEPLOYMENT_POSTPROCESSING: YES
+          STRIP_INSTALLED_PRODUCT: YES
+          STRIP_STYLE: all
   AuralVocalStudioTests:
     type: bundle.unit-test
     platform: iOS
@@ -36,4 +45,7 @@ targets:
       - target: AuralVocalStudio
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.auralvocal.studio.tests
+        PRODUCT_BUNDLE_IDENTIFIER: com.demo1.studio.tests
+        GENERATE_INFOPLIST_FILE: YES
+        DEVELOPMENT_TEAM: V392WV9KD5
+        CODE_SIGN_STYLE: Automatic

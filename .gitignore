@@ -6,3 +6,5 @@ DerivedData/
 build/
 .DS_Store
 .worktrees/
+.scratch/
+.impeccable/

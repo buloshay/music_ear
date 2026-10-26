@@ -12,16 +12,18 @@ public class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         let window = UIWindow(windowScene: windowScene)
         window.backgroundColor = AvsTheme.studioVoidBg
         self.window = window
-        configureRootViewController(for: window, persistenceStore: .shared)
+        configureRootViewController(for: window, persistenceStore: .shared, showSplash: true)
         window.makeKeyAndVisible()
     }
 
     public func configureRootViewController(
         for window: UIWindow,
-        persistenceStore: AvsAcousticPersistenceStore = .shared
+        persistenceStore: AvsAcousticPersistenceStore = .shared,
+        showSplash: Bool = false
     ) {
+        let destinationVC: UIViewController
         if persistenceStore.hasCompletedOnboarding {
-            window.rootViewController = AvsMainTabBarController(persistenceStore: persistenceStore)
+            destinationVC = AvsMainTabBarController(persistenceStore: persistenceStore)
         } else {
             let onboardingVC = VocalRangeOnboardingVC(persistenceStore: persistenceStore)
             onboardingVC.onCalibrationFinished = { [weak window] _ in
@@ -37,7 +39,26 @@ public class SceneDelegate: UIResponder, UIWindowSceneDelegate {
                     completion: nil
                 )
             }
-            window.rootViewController = onboardingVC
+            destinationVC = onboardingVC
+        }
+
+        if showSplash {
+            let splashVC = AvsSplashViewController()
+            splashVC.onSplashCompleted = { [weak window] in
+                guard let window = window else { return }
+                UIView.transition(
+                    with: window,
+                    duration: 0.35,
+                    options: .transitionCrossDissolve,
+                    animations: {
+                        window.rootViewController = destinationVC
+                    },
+                    completion: nil
+                )
+            }
+            window.rootViewController = splashVC
+        } else {
+            window.rootViewController = destinationVC
         }
     }
 }

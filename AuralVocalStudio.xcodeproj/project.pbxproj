@@ -7,8 +7,10 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		0D24B443883F4DC1F75E3BC7 /* AvsSplashViewControllerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0DFBE7A8B30CBA6EA2BBDF45 /* AvsSplashViewControllerTests.swift */; };
 		177522BE8F2DFBF26CD6520F /* Ticket08SandboxAndAnalyticsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5840C324750A28F41907311 /* Ticket08SandboxAndAnalyticsTests.swift */; };
 		21795239A99CA6B603E62DE2 /* AcousticProfileAnalyticsVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8622123BBD03F445F07AD7AA /* AcousticProfileAnalyticsVC.swift */; };
+		238E29CA4F0B8D3669A21B21 /* StoreKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 0A164BDAB001EB2313742B46 /* StoreKit.framework */; };
 		2FB55161077961EB41BA7BA0 /* Ticket07DashboardAndNavigationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 563E41F57518C514CD9451B5 /* Ticket07DashboardAndNavigationTests.swift */; };
 		30DA631E6F7C2304269B9BCA /* DailyStudioDashboardVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4DE41ABE660E4D6F1AC45F4 /* DailyStudioDashboardVC.swift */; };
 		343E97E8C3BDBEBF020F33DD /* AvsDesignTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA0262A5B9A123595351E0F7 /* AvsDesignTheme.swift */; };
@@ -16,6 +18,7 @@
 		4CF2B0A0724FC01A0834ED57 /* Ticket06SpecializedModalitiesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3304AC16C7DD87D42DDB188 /* Ticket06SpecializedModalitiesTests.swift */; };
 		4DB9A57C6195C41FEC7C7C2C /* SmokeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B178524AD060FC1970867B09 /* SmokeTests.swift */; };
 		52BC2892A69034D9B5FE1536 /* Ticket02PersistenceStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 64A9BDD2B69E0C76B9CE3DCA /* Ticket02PersistenceStoreTests.swift */; };
+		5A8955CCA355EC00018D08CA /* Accelerate.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 557CEF6FCD8B724264A3CF6C /* Accelerate.framework */; };
 		68EDF68D68BCF728C1947421 /* AvsMainTabBarController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8453157387BA55276A81B23F /* AvsMainTabBarController.swift */; };
 		7ACC0DA5304E00E5ED22F42B /* VocalPitchSandboxVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAC3B2A4596088109DE00A31 /* VocalPitchSandboxVC.swift */; };
 		91C9EECD486BC1E8B4AC5BB0 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48FA3BAEE2527A0DC04DC6D9 /* SceneDelegate.swift */; };
@@ -23,10 +26,13 @@
 		99B456F4236E7C8567557361 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 9ECB70D24D015E75D65DE1E6 /* Assets.xcassets */; };
 		B79C9862C7DCF88C0EFB125D /* PitchDetectorEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0FBFCC18BCB842675AC8501 /* PitchDetectorEngine.swift */; };
 		C1985B6031758F91BE5ECDF8 /* VocalRangeOnboardingVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0635BFF66ADB8F563BBFEC2 /* VocalRangeOnboardingVC.swift */; };
+		C7D2A2E5F548588926AB43A6 /* AvsSplashViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9252946556DF1C3C7C01A136 /* AvsSplashViewController.swift */; };
 		C7F76855C55CC1EAF0966D44 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 85351BA8A138D584CAE3AEE1 /* AppDelegate.swift */; };
 		D2E0F3DA395739DD7118029E /* AvsAcousticCanvasViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD95D4DEEAB287156427F627 /* AvsAcousticCanvasViews.swift */; };
+		D5749F8E08F716934E824CC9 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 657DE958F5EFB0B9D4A5F868 /* LaunchScreen.storyboard */; };
 		D759D25D515B2D66C972EF0F /* Ticket01AcousticEngineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAF8467BC6586640A24F6CAC /* Ticket01AcousticEngineTests.swift */; };
 		E2DC88F25CFC18381A3B44AF /* Ticket03DesignTokensAndCanvasTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20652A1901E62765913136D2 /* Ticket03DesignTokensAndCanvasTests.swift */; };
+		EBB8D5484EF491E08B2E8F77 /* AVFoundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 3EA18BC11AA36C58CAEB70F4 /* AVFoundation.framework */; };
 		EE07EAFB5C3CEC37D2DBD81C /* Ticket05SessionWorkbenchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3C33159EFBF4BEDAD5767B0 /* Ticket05SessionWorkbenchTests.swift */; };
 		F59D4C5BE87A6A50E7599EAE /* AvsAcousticPersistenceStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 46CE6F375505E853AB7EEE04 /* AvsAcousticPersistenceStore.swift */; };
 		FF1F926F4A99FAABBD2BA723 /* AuralVocalSessionVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = C351615AB404466494AFD99F /* AuralVocalSessionVC.swift */; };
@@ -43,16 +49,22 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		0A164BDAB001EB2313742B46 /* StoreKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = StoreKit.framework; path = System/Library/Frameworks/StoreKit.framework; sourceTree = SDKROOT; };
+		0DFBE7A8B30CBA6EA2BBDF45 /* AvsSplashViewControllerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AvsSplashViewControllerTests.swift; sourceTree = "<group>"; };
 		0FD386D6C82EE64C5F840505 /* AuralVocalStudio.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = AuralVocalStudio.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		1F744BEAB7FB3BF69282AE3B /* Ticket04OnboardingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Ticket04OnboardingTests.swift; sourceTree = "<group>"; };
 		20652A1901E62765913136D2 /* Ticket03DesignTokensAndCanvasTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Ticket03DesignTokensAndCanvasTests.swift; sourceTree = "<group>"; };
+		3EA18BC11AA36C58CAEB70F4 /* AVFoundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AVFoundation.framework; path = System/Library/Frameworks/AVFoundation.framework; sourceTree = SDKROOT; };
 		46CE6F375505E853AB7EEE04 /* AvsAcousticPersistenceStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AvsAcousticPersistenceStore.swift; sourceTree = "<group>"; };
 		48FA3BAEE2527A0DC04DC6D9 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
+		557CEF6FCD8B724264A3CF6C /* Accelerate.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Accelerate.framework; path = System/Library/Frameworks/Accelerate.framework; sourceTree = SDKROOT; };
 		563E41F57518C514CD9451B5 /* Ticket07DashboardAndNavigationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Ticket07DashboardAndNavigationTests.swift; sourceTree = "<group>"; };
 		64A9BDD2B69E0C76B9CE3DCA /* Ticket02PersistenceStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Ticket02PersistenceStoreTests.swift; sourceTree = "<group>"; };
+		657DE958F5EFB0B9D4A5F868 /* LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = LaunchScreen.storyboard; sourceTree = "<group>"; };
 		8453157387BA55276A81B23F /* AvsMainTabBarController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AvsMainTabBarController.swift; sourceTree = "<group>"; };
 		85351BA8A138D584CAE3AEE1 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		8622123BBD03F445F07AD7AA /* AcousticProfileAnalyticsVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AcousticProfileAnalyticsVC.swift; sourceTree = "<group>"; };
+		9252946556DF1C3C7C01A136 /* AvsSplashViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AvsSplashViewController.swift; sourceTree = "<group>"; };
 		9D30E0ED6C4FC4E67E099C8A /* AuralVocalStudioTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = AuralVocalStudioTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		9ECB70D24D015E75D65DE1E6 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		A0635BFF66ADB8F563BBFEC2 /* VocalRangeOnboardingVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocalRangeOnboardingVC.swift; sourceTree = "<group>"; };
@@ -70,6 +82,19 @@
 		FAF8467BC6586640A24F6CAC /* Ticket01AcousticEngineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Ticket01AcousticEngineTests.swift; sourceTree = "<group>"; };
 		FD95D4DEEAB287156427F627 /* AvsAcousticCanvasViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AvsAcousticCanvasViews.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		AC50D38C27496CAED67F43D6 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				238E29CA4F0B8D3669A21B21 /* StoreKit.framework in Frameworks */,
+				EBB8D5484EF491E08B2E8F77 /* AVFoundation.framework in Frameworks */,
+				5A8955CCA355EC00018D08CA /* Accelerate.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
 		061619C15DD31679C3410B60 /* Storage */ = {
@@ -94,6 +119,7 @@
 				91004894F9C8C8B835F5757B /* AuralVocalStudioTests */,
 				992301D187256DDD26F9AC30 /* Resources */,
 				7A2E62D8E19AF98DF8B3E3DC /* Sources */,
+				D34FD303BE97368ED7DCF1DC /* Frameworks */,
 				8C2E20B8938D5CEA40F4B84A /* Products */,
 			);
 			sourceTree = "<group>";
@@ -124,6 +150,7 @@
 		91004894F9C8C8B835F5757B /* AuralVocalStudioTests */ = {
 			isa = PBXGroup;
 			children = (
+				0DFBE7A8B30CBA6EA2BBDF45 /* AvsSplashViewControllerTests.swift */,
 				B178524AD060FC1970867B09 /* SmokeTests.swift */,
 				FAF8467BC6586640A24F6CAC /* Ticket01AcousticEngineTests.swift */,
 				64A9BDD2B69E0C76B9CE3DCA /* Ticket02PersistenceStoreTests.swift */,
@@ -143,6 +170,7 @@
 			children = (
 				9ECB70D24D015E75D65DE1E6 /* Assets.xcassets */,
 				B98CB1AE2E95850F6A968B3D /* Info.plist */,
+				657DE958F5EFB0B9D4A5F868 /* LaunchScreen.storyboard */,
 			);
 			name = Resources;
 			path = AuralVocalStudio/Resources;
@@ -171,12 +199,23 @@
 				8622123BBD03F445F07AD7AA /* AcousticProfileAnalyticsVC.swift */,
 				C351615AB404466494AFD99F /* AuralVocalSessionVC.swift */,
 				8453157387BA55276A81B23F /* AvsMainTabBarController.swift */,
+				9252946556DF1C3C7C01A136 /* AvsSplashViewController.swift */,
 				B4DE41ABE660E4D6F1AC45F4 /* DailyStudioDashboardVC.swift */,
 				E8DBA027D3D738740EAB60C6 /* ListenSingMatrixVC.swift */,
 				DAC3B2A4596088109DE00A31 /* VocalPitchSandboxVC.swift */,
 				A0635BFF66ADB8F563BBFEC2 /* VocalRangeOnboardingVC.swift */,
 			);
 			path = Controllers;
+			sourceTree = "<group>";
+		};
+		D34FD303BE97368ED7DCF1DC /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				557CEF6FCD8B724264A3CF6C /* Accelerate.framework */,
+				3EA18BC11AA36C58CAEB70F4 /* AVFoundation.framework */,
+				0A164BDAB001EB2313742B46 /* StoreKit.framework */,
+			);
+			name = Frameworks;
 			sourceTree = "<group>";
 		};
 		DB637772BF5A0AB323444628 /* Audio */ = {
@@ -196,6 +235,7 @@
 			buildPhases = (
 				6F196FA8995C35C342ECB990 /* Sources */,
 				5EB7C55DFEB606AC08466C62 /* Resources */,
+				AC50D38C27496CAED67F43D6 /* Frameworks */,
 			);
 			buildRules = (
 			);
@@ -235,6 +275,14 @@
 				BuildIndependentTargetsInParallel = YES;
 				LastUpgradeCheck = 1430;
 				TargetAttributes = {
+					026A86ACAAAF73409CF947DE = {
+						DevelopmentTeam = V392WV9KD5;
+						ProvisioningStyle = Automatic;
+					};
+					2FCC3267C7338054E5A1795E = {
+						DevelopmentTeam = V392WV9KD5;
+						ProvisioningStyle = Automatic;
+					};
 				};
 			};
 			buildConfigurationList = CA48D2492581B88D0EB7798E /* Build configuration list for PBXProject "AuralVocalStudio" */;
@@ -263,6 +311,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				99B456F4236E7C8567557361 /* Assets.xcassets in Resources */,
+				D5749F8E08F716934E824CC9 /* LaunchScreen.storyboard in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -280,6 +329,7 @@
 				F59D4C5BE87A6A50E7599EAE /* AvsAcousticPersistenceStore.swift in Sources */,
 				343E97E8C3BDBEBF020F33DD /* AvsDesignTheme.swift in Sources */,
 				68EDF68D68BCF728C1947421 /* AvsMainTabBarController.swift in Sources */,
+				C7D2A2E5F548588926AB43A6 /* AvsSplashViewController.swift in Sources */,
 				30DA631E6F7C2304269B9BCA /* DailyStudioDashboardVC.swift in Sources */,
 				4069901A826DAA884FF50E21 /* ListenSingMatrixVC.swift in Sources */,
 				B79C9862C7DCF88C0EFB125D /* PitchDetectorEngine.swift in Sources */,
@@ -293,6 +343,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				0D24B443883F4DC1F75E3BC7 /* AvsSplashViewControllerTests.swift in Sources */,
 				4DB9A57C6195C41FEC7C7C2C /* SmokeTests.swift in Sources */,
 				D759D25D515B2D66C972EF0F /* Ticket01AcousticEngineTests.swift in Sources */,
 				52BC2892A69034D9B5FE1536 /* Ticket02PersistenceStoreTests.swift in Sources */,
@@ -320,12 +371,15 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = V392WV9KD5;
+				GENERATE_INFOPLIST_FILE = YES;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 					"@loader_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.auralvocal.studio.tests;
+				PRODUCT_BUNDLE_IDENTIFIER = com.demo1.studio.tests;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/AuralVocalStudio.app/AuralVocalStudio";
@@ -337,14 +391,16 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
 				DEPLOYMENT_POSTPROCESSING = YES;
+				DEVELOPMENT_TEAM = V392WV9KD5;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = AuralVocalStudio/Resources/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.auralvocal.studio;
+				PRODUCT_BUNDLE_IDENTIFIER = com.demo1.studio;
 				SDKROOT = iphoneos;
 				STRIP_INSTALLED_PRODUCT = YES;
 				STRIP_STYLE = all;
@@ -359,19 +415,16 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
-				DEPLOYMENT_POSTPROCESSING = YES;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = V392WV9KD5;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = AuralVocalStudio/Resources/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.auralvocal.studio;
+				PRODUCT_BUNDLE_IDENTIFIER = com.demo1.studio;
 				SDKROOT = iphoneos;
-				STRIP_INSTALLED_PRODUCT = YES;
-				STRIP_STYLE = all;
-				STRIP_SWIFT_SYMBOLS = YES;
-				SWIFT_REFLECTION_METADATA_LEVEL = none;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Debug;
@@ -380,12 +433,15 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = V392WV9KD5;
+				GENERATE_INFOPLIST_FILE = YES;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 					"@loader_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.auralvocal.studio.tests;
+				PRODUCT_BUNDLE_IDENTIFIER = com.demo1.studio.tests;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/AuralVocalStudio.app/AuralVocalStudio";
@@ -425,10 +481,10 @@
 				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
-				CODE_SIGNING_ALLOWED = NO;
-				CODE_SIGNING_REQUIRED = NO;
+				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = V392WV9KD5;
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
@@ -484,10 +540,10 @@
 				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
-				CODE_SIGNING_ALLOWED = NO;
-				CODE_SIGNING_REQUIRED = NO;
+				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
 				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = V392WV9KD5;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu11;

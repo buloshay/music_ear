@@ -269,12 +269,12 @@ public final class VocalRangeOnboardingVC: UIViewController, PitchDetectorEngine
         
         // Skip Pill Button
         skipButton.setTitle("Skip (Use Default)", for: .normal)
-        skipButton.setTitleColor(AvsTheme.textSecondary, for: .normal)
-        skipButton.titleLabel?.font = UIFont.systemFont(ofSize: 12, weight: .medium)
+        skipButton.setTitleColor(AvsTheme.auralCyan, for: .normal)
+        skipButton.titleLabel?.font = UIFont.systemFont(ofSize: 13, weight: .bold)
         skipButton.backgroundColor = AvsTheme.rackElevatedControl
         skipButton.layer.cornerRadius = 14
-        skipButton.layer.borderWidth = 1.0
-        skipButton.layer.borderColor = AvsTheme.bezelBorderStroke.cgColor
+        skipButton.layer.borderWidth = 1.2
+        skipButton.layer.borderColor = AvsTheme.auralCyan.withAlphaComponent(0.6).cgColor
         skipButton.contentEdgeInsets = UIEdgeInsets(top: 4, left: 12, bottom: 4, right: 12)
         skipButton.addTarget(self, action: #selector(handleSkipOnboarding), for: .touchUpInside)
         
