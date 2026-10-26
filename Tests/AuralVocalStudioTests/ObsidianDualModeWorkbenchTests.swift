@@ -67,10 +67,14 @@ final class ObsidianDualModeWorkbenchTests: XCTestCase {
         XCTAssertEqual(vc.replayAudioButton.backgroundColor, AvsTheme.obsidianElevated)
         XCTAssertEqual(vc.replayAudioButton.layer.borderWidth, 0.5)
         XCTAssertEqual(vc.replayAudioButton.layer.cornerRadius, AvsTheme.cornerRadiusMd)
+        XCTAssertEqual(vc.replayAudioButton.style, .standardTactile)
+        XCTAssertGreaterThanOrEqual(vc.replayAudioButton.style.minHeight, 50.0)
         
         XCTAssertEqual(vc.droneToggleButton.backgroundColor, AvsTheme.obsidianElevated)
         XCTAssertEqual(vc.droneToggleButton.layer.borderWidth, 0.5)
         XCTAssertEqual(vc.droneToggleButton.layer.cornerRadius, AvsTheme.cornerRadiusMd)
+        XCTAssertEqual(vc.droneToggleButton.style, .standardTactile)
+        XCTAssertGreaterThanOrEqual(vc.droneToggleButton.style.minHeight, 50.0)
         
         // Verify zero Chinese characters in displayed prompts and readouts
         func containsChinese(_ text: String) -> Bool {
@@ -278,11 +282,14 @@ final class ObsidianDualModeWorkbenchTests: XCTestCase {
             rmsDecibels: -20.0
         )
         
-        // 11 frames: accumulating hold
+        // 11 frames: accumulating hold (centsGauge needle reflects live deviation without premature lock)
         for f in 1...11 {
             vc.pitchEngine(pitchEngine, didDetectSnapshot: inTuneSnapshot)
             XCTAssertEqual(vc.vocalHoldFrames, f)
             XCTAssertEqual(vc.vocalNoteStepIndex, 0)
+            XCTAssertEqual(vc.statusReadoutLabel.textColor, AvsTheme.auralPhosphor)
+            XCTAssertTrue(vc.statusReadoutLabel.text?.contains("Target Acquired") == true)
+            XCTAssertEqual(vc.centsGaugeView.needleIndicator.backgroundColor, AvsTheme.vocalWarmth)
         }
         
         // 12th frame: triggers pitch lock!

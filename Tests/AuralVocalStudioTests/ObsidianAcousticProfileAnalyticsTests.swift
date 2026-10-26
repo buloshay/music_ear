@@ -214,4 +214,56 @@ final class ObsidianAcousticProfileAnalyticsTests: XCTestCase {
             }
         }
     }
+    
+    // MARK: - 7. Cards Stack & Diagnostic Analyzer Unit Tests
+    
+    func testAnalytics_cardsStack_containsKpiCards_andAnchorsDiagnosticCard() {
+        let analyticsVC = AcousticProfileAnalyticsVC(persistenceStore: testStore)
+        _ = analyticsVC.view
+        
+        XCTAssertEqual(analyticsVC.cardsStack.arrangedSubviews.count, 2)
+        XCTAssertTrue(analyticsVC.cardsStack.arrangedSubviews.contains(analyticsVC.earKpiCard))
+        XCTAssertTrue(analyticsVC.cardsStack.arrangedSubviews.contains(analyticsVC.vocalKpiCard))
+    }
+    
+    func testAvsAcousticDiagnosticAnalyzer_diagnoseCases() {
+        // Case 1: Empty records -> noData
+        let emptyReport = AvsAcousticDiagnosticAnalyzer.diagnose(records: [])
+        XCTAssertEqual(emptyReport.category, .noData)
+        XCTAssertEqual(emptyReport.title, "DIAGNOSTIC TELEMETRY")
+        XCTAssertEqual(emptyReport.titleColor, AvsTheme.auralPhosphor)
+        XCTAssertEqual(emptyReport.earAccuracyDisplay, "--%")
+        XCTAssertEqual(emptyReport.vocalAccuracyDisplay, "--%")
+        
+        // Case 2: Audiation lead (gap >= 0.18 or avgGap >= 0.15)
+        let leadRecords = [
+            AvsItemDiscrepancyRecord(itemTitle: "Interval Lead", earAttempts: 20, earCorrect: 19, vocalAttempts: 20, vocalFirstTryHit: 12, averageCentsError: 10.0)
+        ]
+        let leadReport = AvsAcousticDiagnosticAnalyzer.diagnose(records: leadRecords)
+        if case .audiationLead(let gap) = leadReport.category {
+            XCTAssertGreaterThanOrEqual(gap, 18)
+        } else {
+            XCTFail("Expected audiation lead category")
+        }
+        XCTAssertEqual(leadReport.title, "AUDIATION LEAD DETECTED")
+        XCTAssertEqual(leadReport.titleColor, AvsTheme.amberWarning)
+        
+        // Case 3: Intonation alert (cents >= 20.0)
+        let intonationRecords = [
+            AvsItemDiscrepancyRecord(itemTitle: "Chord Drift", earAttempts: 20, earCorrect: 19, vocalAttempts: 20, vocalFirstTryHit: 19, averageCentsError: 22.5)
+        ]
+        let intonationReport = AvsAcousticDiagnosticAnalyzer.diagnose(records: intonationRecords)
+        XCTAssertEqual(intonationReport.category, .intonationAlert)
+        XCTAssertEqual(intonationReport.title, "INTONATION ALERT")
+        XCTAssertEqual(intonationReport.titleColor, AvsTheme.crimsonAlert)
+        
+        // Case 4: Acoustic equilibrium
+        let balancedRecords = [
+            AvsItemDiscrepancyRecord(itemTitle: "Balanced P5", earAttempts: 20, earCorrect: 19, vocalAttempts: 20, vocalFirstTryHit: 19, averageCentsError: 5.0)
+        ]
+        let balancedReport = AvsAcousticDiagnosticAnalyzer.diagnose(records: balancedRecords)
+        XCTAssertEqual(balancedReport.category, .acousticEquilibrium)
+        XCTAssertEqual(balancedReport.title, "ACOUSTIC EQUILIBRIUM")
+        XCTAssertEqual(balancedReport.titleColor, AvsTheme.pitchLockEmerald)
+    }
 }

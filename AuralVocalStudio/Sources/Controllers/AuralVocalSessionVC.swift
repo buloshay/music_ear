@@ -92,8 +92,8 @@ public final class AuralVocalSessionVC: UIViewController, PitchDetectorEngineDel
     public let centsGaugeView = AvsCentsGaugeBarView()
     public let statusReadoutLabel = UILabel()
     public let controlBarStack = UIStackView()
-    public let replayAudioButton = UIButton(type: .system)
-    public let droneToggleButton = UIButton(type: .system)
+    public let replayAudioButton = AvsTactilePadButton(style: .standardTactile)
+    public let droneToggleButton = AvsTactilePadButton(style: .standardTactile)
     
     // Bottom Panel A: 2x2 Tactile Hardware Pad Matrix
     public let matrixContainerStack = UIStackView()
@@ -184,6 +184,7 @@ public final class AuralVocalSessionVC: UIViewController, PitchDetectorEngineDel
         // Replay Button
         replayAudioButton.setTitle("🔊 Replay Target Audio", for: .normal)
         replayAudioButton.setTitleColor(AvsTheme.textPrimary, for: .normal)
+        replayAudioButton.primaryTitleLabel.font = AvsTheme.subHeaderFont
         replayAudioButton.titleLabel?.font = AvsTheme.subHeaderFont
         replayAudioButton.backgroundColor = AvsTheme.obsidianElevated
         replayAudioButton.layer.cornerRadius = AvsTheme.cornerRadiusMd
@@ -194,6 +195,7 @@ public final class AuralVocalSessionVC: UIViewController, PitchDetectorEngineDel
         // Cello Drone Toggle Button
         droneToggleButton.setTitle("🎻 Cello Drone: OFF", for: .normal)
         droneToggleButton.setTitleColor(AvsTheme.auralPhosphor, for: .normal)
+        droneToggleButton.primaryTitleLabel.font = AvsTheme.subHeaderFont
         droneToggleButton.titleLabel?.font = AvsTheme.subHeaderFont
         droneToggleButton.backgroundColor = AvsTheme.obsidianElevated
         droneToggleButton.layer.cornerRadius = AvsTheme.cornerRadiusMd
@@ -237,7 +239,7 @@ public final class AuralVocalSessionVC: UIViewController, PitchDetectorEngineDel
             controlBarStack.topAnchor.constraint(equalTo: statusReadoutLabel.bottomAnchor, constant: 10),
             controlBarStack.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 16),
             controlBarStack.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -16),
-            controlBarStack.heightAnchor.constraint(equalToConstant: 42),
+            controlBarStack.heightAnchor.constraint(equalToConstant: AvsTheme.minTouchTargetHeight),
             
             matrixContainerStack.topAnchor.constraint(equalTo: controlBarStack.bottomAnchor, constant: 12),
             matrixContainerStack.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 16),
@@ -723,24 +725,20 @@ public final class AuralVocalSessionVC: UIViewController, PitchDetectorEngineDel
             // Melody Mode: Echo Mode with visual metronome guidance
             startVisualMetronome(bpm: metronomeBPM)
             pianoKeysStack.alpha = 0.4
-            
-            statusReadoutLabel.text = "Playing pitch cue... Sing Target: \(targetTelemetry)"
-            statusReadoutLabel.textColor = AvsTheme.auralPhosphor
-            
-            pitchEngine.playReferenceSequence(midiNotes: [firstNote], noteDuration: 0.45) { [weak self] in
-                guard let self = self else { return }
-                self.pitchEngine.startVocalPitchCapture()
-                self.statusReadoutLabel.text = "Listening... Sing Target: \(targetTelemetry)"
-            }
+            playPromptPitchCueAndStartCapture(firstNote: firstNote, targetTelemetry: targetTelemetry)
         } else {
-            statusReadoutLabel.text = "Playing pitch cue... Sing Target: \(targetTelemetry)"
-            statusReadoutLabel.textColor = AvsTheme.auralPhosphor
-            
-            pitchEngine.playReferenceSequence(midiNotes: [firstNote], noteDuration: 0.45) { [weak self] in
-                guard let self = self else { return }
-                self.pitchEngine.startVocalPitchCapture()
-                self.statusReadoutLabel.text = "Listening... Sing Target: \(targetTelemetry)"
-            }
+            playPromptPitchCueAndStartCapture(firstNote: firstNote, targetTelemetry: targetTelemetry)
+        }
+    }
+    
+    private func playPromptPitchCueAndStartCapture(firstNote: Int, targetTelemetry: String) {
+        statusReadoutLabel.text = "Playing pitch cue... Sing Target: \(targetTelemetry)"
+        statusReadoutLabel.textColor = AvsTheme.auralPhosphor
+        
+        pitchEngine.playReferenceSequence(midiNotes: [firstNote], noteDuration: 0.45) { [weak self] in
+            guard let self = self else { return }
+            self.pitchEngine.startVocalPitchCapture()
+            self.statusReadoutLabel.text = "Listening... Sing Target: \(targetTelemetry)"
         }
     }
     
@@ -765,7 +763,6 @@ public final class AuralVocalSessionVC: UIViewController, PitchDetectorEngineDel
         pitchCanvasView.appendDetectedMidiFloat(exactMidiFloat)
         
         let isPitchMatched = (snap.midiNote == targetMidi) && (abs(snap.centsDeviation) <= 35.0)
-        centsGaugeView.updateCents(snap.centsDeviation, isMatched: isPitchMatched)
         
         if isPitchMatched {
             let now = Date()
@@ -783,13 +780,9 @@ public final class AuralVocalSessionVC: UIViewController, PitchDetectorEngineDel
             let progress = min(1.0, max(frameProgress, timeProgress))
             let percent = min(100, Int(progress * 100.0))
             
-            statusReadoutLabel.text = String(
-                format: "🎯 Target Locked: %@ (%.1f Hz) | Error: %+.0fc (Hold: %d%%)",
-                targetName, targetFreq, snap.centsDeviation, percent
-            )
-            statusReadoutLabel.textColor = AvsTheme.pitchLockEmerald
-            
             if isFramesReached || isDurationReached {
+                centsGaugeView.updateCents(snap.centsDeviation, isMatched: true)
+                statusReadoutLabel.textColor = AvsTheme.pitchLockEmerald
                 UINotificationFeedbackGenerator().notificationOccurred(.success)
                 vocalNoteStepIndex += 1
                 vocalHoldFrames = 0
@@ -818,8 +811,16 @@ public final class AuralVocalSessionVC: UIViewController, PitchDetectorEngineDel
                         nextTarget, nextFreq
                     )
                 }
+            } else {
+                centsGaugeView.updateCents(snap.centsDeviation, isMatched: false)
+                statusReadoutLabel.text = String(
+                    format: "🎯 Target Acquired: %@ | Error: %+.0fc (Hold: %d%%)",
+                    targetName, snap.centsDeviation, percent
+                )
+                statusReadoutLabel.textColor = AvsTheme.auralPhosphor
             }
         } else {
+            centsGaugeView.updateCents(snap.centsDeviation, isMatched: false)
             vocalFirstTrySuccess = false
             vocalHoldFrames = 0
             pitchLockStartTime = nil
