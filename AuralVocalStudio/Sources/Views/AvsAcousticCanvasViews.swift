@@ -24,29 +24,35 @@ public final class AvsCentsGaugeBarView: UIView {
     }
     
     private func setupGaugeHierarchy() {
-        backgroundColor = AvsTheme.rackChassisSurface
-        layer.cornerRadius = 10
-        layer.borderWidth = 1.0
-        layer.borderColor = AvsTheme.bezelBorderStroke.cgColor
+        backgroundColor = AvsTheme.obsidianSurface
+        layer.cornerRadius = AvsTheme.cornerRadiusMd
+        layer.cornerCurve = .continuous
+        layer.borderWidth = 0.5
+        layer.borderColor = AvsTheme.borderInnerGlow.cgColor
+        clipsToBounds = false
         
         [trackView, safeZoneView, centerTickView, needleIndicator, leftLabel, centerLabel, rightLabel].forEach {
             $0.translatesAutoresizingMaskIntoConstraints = false
             addSubview($0)
         }
         
-        trackView.backgroundColor = AvsTheme.rackElevatedControl
-        trackView.layer.cornerRadius = 3
+        trackView.backgroundColor = AvsTheme.obsidianVoid
+        trackView.layer.cornerRadius = 4
         
         // Initial dimmed safe-zone state (±35 cents)
-        safeZoneView.backgroundColor = AvsTheme.pitchLockedEmerald.withAlphaComponent(0.20)
-        safeZoneView.layer.cornerRadius = 3
+        safeZoneView.backgroundColor = AvsTheme.pitchLockEmerald.withAlphaComponent(0.20)
+        safeZoneView.layer.cornerRadius = 4
         safeZoneView.layer.shadowOffset = .zero
         safeZoneView.layer.shadowOpacity = 0.0
         
         centerTickView.backgroundColor = AvsTheme.textSecondary
+        centerTickView.layer.cornerRadius = 1
         
         needleIndicator.backgroundColor = AvsTheme.textMuted
         needleIndicator.layer.cornerRadius = 6
+        needleIndicator.layer.shadowOffset = .zero
+        needleIndicator.layer.shadowRadius = 4
+        needleIndicator.layer.shadowOpacity = 0.0
         
         leftLabel.text = "-50c FLAT"
         centerLabel.text = "0c Pitch Center"
@@ -98,21 +104,25 @@ public final class AvsCentsGaugeBarView: UIView {
             isWithinSafeZone = false
             needleCenterXConstraint.constant = 0
             needleIndicator.backgroundColor = AvsTheme.textMuted
+            needleIndicator.layer.shadowOpacity = 0.0
             centerLabel.text = "0c Pitch Center"
-            safeZoneView.backgroundColor = AvsTheme.pitchLockedEmerald.withAlphaComponent(0.20)
+            safeZoneView.backgroundColor = AvsTheme.pitchLockEmerald.withAlphaComponent(0.20)
             safeZoneView.layer.shadowOpacity = 0.0
+            UIView.animate(withDuration: 0.20, delay: 0, usingSpringWithDamping: 0.70, initialSpringVelocity: 0.50, options: [.beginFromCurrentState, .curveEaseOut], animations: {
+                self.layoutIfNeeded()
+            }, completion: nil)
             return
         }
         
-        // Within ±35 cents illuminates brightly in pitchLockedEmerald; dims outside
+        // Within ±35 cents illuminates in pitchLockEmerald; dims outside
         isWithinSafeZone = abs(c) <= 35.0
         if isWithinSafeZone {
-            safeZoneView.backgroundColor = AvsTheme.pitchLockedEmerald.withAlphaComponent(0.85)
-            safeZoneView.layer.shadowColor = AvsTheme.pitchLockedEmerald.cgColor
-            safeZoneView.layer.shadowRadius = 4
+            safeZoneView.backgroundColor = AvsTheme.pitchLockEmerald.withAlphaComponent(0.85)
+            safeZoneView.layer.shadowColor = AvsTheme.pitchLockEmerald.cgColor
+            safeZoneView.layer.shadowRadius = 6
             safeZoneView.layer.shadowOpacity = 0.85
         } else {
-            safeZoneView.backgroundColor = AvsTheme.pitchLockedEmerald.withAlphaComponent(0.20)
+            safeZoneView.backgroundColor = AvsTheme.pitchLockEmerald.withAlphaComponent(0.20)
             safeZoneView.layer.shadowOpacity = 0.0
         }
         
@@ -125,12 +135,23 @@ public final class AvsCentsGaugeBarView: UIView {
         let clamped = max(-50.0, min(50.0, CGFloat(c)))
         needleCenterXConstraint.constant = (clamped / 50.0) * maxOffset
         
-        needleIndicator.backgroundColor = isMatched ? AvsTheme.pitchLockedEmerald : AvsTheme.vocalCoral
-        centerLabel.text = isMatched ? String(format: "%+.0fc LOCKED ✓", c) : String(format: "%+.0fc ADJUSTING", c)
-        
-        UIView.animate(withDuration: 0.05) {
-            self.layoutIfNeeded()
+        if isMatched {
+            needleIndicator.backgroundColor = AvsTheme.pitchLockEmerald
+            needleIndicator.layer.shadowColor = AvsTheme.pitchLockEmerald.cgColor
+            needleIndicator.layer.shadowRadius = 5
+            needleIndicator.layer.shadowOpacity = 0.85
+            centerLabel.text = String(format: "%+.0fc LOCKED ✓", c)
+        } else {
+            needleIndicator.backgroundColor = AvsTheme.vocalWarmth
+            needleIndicator.layer.shadowColor = AvsTheme.vocalWarmth.cgColor
+            needleIndicator.layer.shadowRadius = 4
+            needleIndicator.layer.shadowOpacity = 0.60
+            centerLabel.text = String(format: "%+.0fc ADJUSTING", c)
         }
+        
+        UIView.animate(withDuration: 0.20, delay: 0, usingSpringWithDamping: 0.70, initialSpringVelocity: 0.50, options: [.beginFromCurrentState, .curveEaseOut], animations: {
+            self.layoutIfNeeded()
+        }, completion: nil)
     }
 }
 
@@ -141,6 +162,7 @@ public final class RealTimePitchCanvasView: UIView {
     public private(set) var activeTrackLayer = CAShapeLayer()
     public private(set) var pendingTrackLayer = CAShapeLayer()
     public private(set) var vocalTraceLayer = CAShapeLayer()
+    public private(set) var leadingParticleLayer = CAShapeLayer()
     public private(set) var noteAxisLabels: [UILabel] = []
     
     public private(set) var targetNotes: [Int] = [60, 64]
@@ -187,9 +209,10 @@ public final class RealTimePitchCanvasView: UIView {
     public override init(frame: CGRect) {
         super.init(frame: frame)
         backgroundColor = AvsTheme.oscilloscopeWellBg
-        layer.cornerRadius = 14
-        layer.borderWidth = 1.0
-        layer.borderColor = AvsTheme.bezelBorderStroke.cgColor
+        layer.cornerRadius = AvsTheme.cardCornerRadius
+        layer.cornerCurve = .continuous
+        layer.borderWidth = 0.5
+        layer.borderColor = AvsTheme.borderInnerGlow.cgColor
         clipsToBounds = true
         
         gridLayer.strokeColor = UIColor(white: 1.0, alpha: 0.08).cgColor
@@ -197,15 +220,15 @@ public final class RealTimePitchCanvasView: UIView {
         gridLayer.lineDashPattern = [4, 4]
         layer.addSublayer(gridLayer)
         
-        // Completed locked target blocks (Emerald)
-        completedTrackLayer.fillColor = AvsTheme.pitchLockedEmerald.withAlphaComponent(0.38).cgColor
-        completedTrackLayer.strokeColor = AvsTheme.pitchLockedEmerald.withAlphaComponent(0.95).cgColor
+        // Completed locked target blocks (Pitch Lock Emerald)
+        completedTrackLayer.fillColor = AvsTheme.pitchLockEmerald.withAlphaComponent(0.35).cgColor
+        completedTrackLayer.strokeColor = AvsTheme.pitchLockEmerald.withAlphaComponent(0.95).cgColor
         completedTrackLayer.lineWidth = 2.0
         layer.addSublayer(completedTrackLayer)
         
-        // Currently active target block (Cyan)
-        activeTrackLayer.fillColor = AvsTheme.auralCyan.withAlphaComponent(0.22).cgColor
-        activeTrackLayer.strokeColor = AvsTheme.auralCyan.cgColor
+        // Currently active target block (Aural Phosphor)
+        activeTrackLayer.fillColor = AvsTheme.auralPhosphor.withAlphaComponent(0.22).cgColor
+        activeTrackLayer.strokeColor = AvsTheme.auralPhosphor.cgColor
         activeTrackLayer.lineWidth = 2.5
         layer.addSublayer(activeTrackLayer)
         
@@ -215,17 +238,28 @@ public final class RealTimePitchCanvasView: UIView {
         pendingTrackLayer.lineWidth = 1.2
         layer.addSublayer(pendingTrackLayer)
         
-        // 60FPS Vocal fundamental frequency curve (Coral)
+        // 60FPS Vocal fundamental frequency curve (Vocal Warmth coral)
         vocalTraceLayer.fillColor = UIColor.clear.cgColor
-        vocalTraceLayer.strokeColor = AvsTheme.vocalCoral.cgColor
+        vocalTraceLayer.strokeColor = AvsTheme.vocalWarmth.cgColor
         vocalTraceLayer.lineWidth = 3.0
         vocalTraceLayer.lineCap = .round
         vocalTraceLayer.lineJoin = .round
-        vocalTraceLayer.shadowColor = AvsTheme.vocalCoral.cgColor
-        vocalTraceLayer.shadowRadius = 5.0
-        vocalTraceLayer.shadowOpacity = 0.8
+        vocalTraceLayer.shadowColor = AvsTheme.vocalWarmth.cgColor
+        vocalTraceLayer.shadowRadius = 6.0
+        vocalTraceLayer.shadowOpacity = 0.85
         vocalTraceLayer.shadowOffset = .zero
         layer.addSublayer(vocalTraceLayer)
+        
+        // Glowing leading particle at current pitch position
+        leadingParticleLayer.fillColor = AvsTheme.vocalWarmth.cgColor
+        leadingParticleLayer.strokeColor = UIColor.white.withAlphaComponent(0.85).cgColor
+        leadingParticleLayer.lineWidth = 1.0
+        leadingParticleLayer.shadowColor = AvsTheme.vocalWarmth.cgColor
+        leadingParticleLayer.shadowRadius = 8.0
+        leadingParticleLayer.shadowOpacity = 0.95
+        leadingParticleLayer.shadowOffset = .zero
+        leadingParticleLayer.isHidden = true
+        layer.addSublayer(leadingParticleLayer)
     }
     
     public required init?(coder: NSCoder) {
@@ -246,7 +280,7 @@ public final class RealTimePitchCanvasView: UIView {
         for midi in uniqueMidis {
             let lbl = UILabel()
             lbl.text = AcousticMath.noteName(forMidi: midi)
-            lbl.font = AvsTheme.moduleHeaderFont
+            lbl.font = AvsTheme.telemetryMicroMonoFont
             lbl.textColor = AvsTheme.textSecondary
             addSubview(lbl)
             noteAxisLabels.append(lbl)
@@ -264,6 +298,8 @@ public final class RealTimePitchCanvasView: UIView {
     public func resetTrace() {
         pitchHistory.removeAll()
         vocalTraceLayer.path = nil
+        leadingParticleLayer.path = nil
+        leadingParticleLayer.isHidden = true
         redrawCanvas()
     }
     
@@ -325,33 +361,68 @@ public final class RealTimePitchCanvasView: UIView {
         
         guard pitchHistory.count > 1 else {
             vocalTraceLayer.path = nil
+            leadingParticleLayer.path = nil
+            leadingParticleLayer.isHidden = true
             return
         }
         
         let linePath = UIBezierPath()
         let xStep = plotWidth / CGFloat(maxHistoryPoints)
         var hasDrawnSegment = false
-        var currentSubpathPointCount = 0
+        var currentSegment: [CGPoint] = []
+        var lastValidPoint: CGPoint? = nil
+        
+        func renderSegment() {
+            guard currentSegment.count > 0 else { return }
+            if currentSegment.count == 1 {
+                // single point
+            } else if currentSegment.count == 2 {
+                linePath.move(to: currentSegment[0])
+                linePath.addLine(to: currentSegment[1])
+                hasDrawnSegment = true
+            } else {
+                hasDrawnSegment = true
+                linePath.move(to: currentSegment[0])
+                for i in 0..<(currentSegment.count - 1) {
+                    let p0 = currentSegment[i]
+                    let p1 = currentSegment[i + 1]
+                    let mid = CGPoint(x: (p0.x + p1.x) / 2.0, y: (p0.y + p1.y) / 2.0)
+                    if i == 0 {
+                        linePath.addLine(to: mid)
+                    } else {
+                        linePath.addQuadCurve(to: mid, controlPoint: p0)
+                    }
+                }
+                linePath.addLine(to: currentSegment.last!)
+            }
+            currentSegment.removeAll()
+        }
         
         for (idx, pitchOpt) in pitchHistory.enumerated() {
             guard let pitchVal = pitchOpt else {
-                currentSubpathPointCount = 0
+                renderSegment()
                 continue
             }
             let normalizedY = 1.0 - ((pitchVal - minMidi) / midiSpan)
             let clampedY = max(0, min(currentHeight, normalizedY * currentHeight))
             let x = leftAxisPadding + CGFloat(idx) * xStep
             let pt = CGPoint(x: x, y: clampedY)
-            
-            if currentSubpathPointCount == 0 {
-                linePath.move(to: pt)
-            } else {
-                linePath.addLine(to: pt)
-                hasDrawnSegment = true
-            }
-            currentSubpathPointCount += 1
+            currentSegment.append(pt)
+            lastValidPoint = pt
         }
+        renderSegment()
+        
         vocalTraceLayer.path = hasDrawnSegment ? linePath.cgPath : nil
+        
+        if let head = lastValidPoint {
+            let radius: CGFloat = 4.5
+            let particleRect = CGRect(x: head.x - radius, y: head.y - radius, width: radius * 2, height: radius * 2)
+            leadingParticleLayer.path = UIBezierPath(ovalIn: particleRect).cgPath
+            leadingParticleLayer.isHidden = false
+        } else {
+            leadingParticleLayer.path = nil
+            leadingParticleLayer.isHidden = true
+        }
     }
 }
 

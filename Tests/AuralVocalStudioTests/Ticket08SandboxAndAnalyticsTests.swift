@@ -135,8 +135,9 @@ final class Ticket08SandboxAndAnalyticsTests: XCTestCase {
         let sandboxVC = VocalPitchSandboxVC(persistenceStore: testStore)
         _ = sandboxVC.view
         
-        XCTAssertEqual(sandboxVC.title, "VOCAL GYM SANDBOX")
-        XCTAssertEqual(sandboxVC.view.backgroundColor, AvsTheme.studioVoidBg)
+        XCTAssertEqual(sandboxVC.title, "Vocal Gym")
+        XCTAssertEqual(sandboxVC.navigationItem.title, "Vocal Gym")
+        XCTAssertEqual(sandboxVC.view.backgroundColor, AvsTheme.obsidianVoid)
     }
     
     func testSandbox_patternSelector_hasThreePatternsWithCorrectScaleOffsets() {
@@ -206,7 +207,8 @@ final class Ticket08SandboxAndAnalyticsTests: XCTestCase {
         // Turn on
         sandboxVC.toggleMicButton.sendActions(for: .touchUpInside)
         XCTAssertTrue(sandboxVC.isRunningMic)
-        XCTAssertTrue(sandboxVC.toggleMicButton.title(for: .normal)?.contains("Stop") == true)
+        XCTAssertTrue(sandboxVC.toggleMicButton.title(for: .normal)?.contains("Pause") == true ||
+                      sandboxVC.toggleMicButton.title(for: .normal)?.contains("Microphone Active") == true)
         
         // Turn off
         sandboxVC.toggleMicButton.sendActions(for: .touchUpInside)

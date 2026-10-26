@@ -10,18 +10,18 @@ public class VocalPitchSandboxVC: UIViewController, PitchDetectorEngineDelegate 
     public private(set) var isRunningMic = false
     
     // MARK: - UI Components
-    public let patternRackView = AvsRackPanelView()
+    public let patternRackView = AvsObsidianCardView()
     public let patternSegment = UISegmentedControl(items: ["5-Tone Scale", "Octave Arpeggio", "Sustain Hold"])
-    public let transposeDownButton = UIButton(type: .system)
-    public let transposeUpButton = UIButton(type: .system)
+    public let transposeDownButton = AvsTactilePadButton(style: .standardTactile)
+    public let transposeUpButton = AvsTactilePadButton(style: .standardTactile)
     public let keyCenterLabel = UILabel()
     
     public let canvasView = RealTimePitchCanvasView()
     public let gaugeView = AvsCentsGaugeBarView()
     public let telemetryReadoutLabel = UILabel()
     
-    public let playGuideButton = UIButton(type: .system)
-    public let toggleMicButton = UIButton(type: .system)
+    public let playGuideButton = AvsTactilePadButton(style: .standardTactile)
+    public let toggleMicButton = AvsTactilePadButton(style: .primaryWorkout)
     
     // MARK: - Pattern Offsets
     public var activePatternOffsets: [Int] {
@@ -63,8 +63,9 @@ public class VocalPitchSandboxVC: UIViewController, PitchDetectorEngineDelegate 
     // MARK: - Lifecycle
     public override func viewDidLoad() {
         super.viewDidLoad()
-        title = "VOCAL GYM SANDBOX"
-        view.backgroundColor = AvsTheme.studioVoidBg
+        title = "Vocal Gym"
+        navigationItem.title = "Vocal Gym"
+        view.backgroundColor = AvsTheme.obsidianVoid
         pitchEngine.delegate = self
         
         setupUI()
@@ -81,8 +82,7 @@ public class VocalPitchSandboxVC: UIViewController, PitchDetectorEngineDelegate 
         if isRunningMic {
             pitchEngine.stopVocalPitchCapture()
             isRunningMic = false
-            toggleMicButton.setTitle("🎙️ Start Live Vocal Pitch Monitor", for: .normal)
-            toggleMicButton.backgroundColor = AvsTheme.vocalCoral
+            updateMicButtonAppearance()
         }
         pitchEngine.stopReferencePlayback()
         canvasView.resetTrace()
@@ -99,72 +99,65 @@ public class VocalPitchSandboxVC: UIViewController, PitchDetectorEngineDelegate 
     
     private func setupPatternAndTransposeRack() {
         patternRackView.translatesAutoresizingMaskIntoConstraints = false
-        patternRackView.showsCornerScrews = true
         view.addSubview(patternRackView)
         
         // Pattern Segment
         patternSegment.selectedSegmentIndex = 0
-        patternSegment.selectedSegmentTintColor = AvsTheme.auralCyan
+        patternSegment.selectedSegmentTintColor = AvsTheme.auralPhosphor
         patternSegment.setTitleTextAttributes([
-            .foregroundColor: UIColor.black,
-            .font: UIFont.systemFont(ofSize: 11, weight: .bold)
+            .foregroundColor: AvsTheme.obsidianVoid,
+            .font: UIFont.systemFont(ofSize: 12, weight: .bold)
         ], for: .selected)
         patternSegment.setTitleTextAttributes([
             .foregroundColor: AvsTheme.textSecondary,
-            .font: UIFont.systemFont(ofSize: 11, weight: .medium)
+            .font: UIFont.systemFont(ofSize: 12, weight: .medium)
         ], for: .normal)
         patternSegment.addTarget(self, action: #selector(patternSegmentChanged), for: .valueChanged)
         patternSegment.translatesAutoresizingMaskIntoConstraints = false
         
-        // Transpose Controls
-        transposeDownButton.setTitle("◀ Semitone (b)", for: .normal)
-        transposeDownButton.setTitleColor(AvsTheme.textPrimary, for: .normal)
-        transposeDownButton.titleLabel?.font = UIFont.monospacedSystemFont(ofSize: 12, weight: .semibold)
-        transposeDownButton.backgroundColor = AvsTheme.rackElevatedControl
-        transposeDownButton.layer.cornerRadius = 8
-        transposeDownButton.layer.borderWidth = 1.0
-        transposeDownButton.layer.borderColor = AvsTheme.bezelBorderStroke.cgColor
+        // Transpose Controls (50pt height)
+        transposeDownButton.configure(title: "◀ Flat (-1)")
         transposeDownButton.addTarget(self, action: #selector(transposeDown), for: .touchUpInside)
         transposeDownButton.translatesAutoresizingMaskIntoConstraints = false
         
-        transposeUpButton.setTitle("Semitone (#) ▶", for: .normal)
-        transposeUpButton.setTitleColor(AvsTheme.textPrimary, for: .normal)
-        transposeUpButton.titleLabel?.font = UIFont.monospacedSystemFont(ofSize: 12, weight: .semibold)
-        transposeUpButton.backgroundColor = AvsTheme.rackElevatedControl
-        transposeUpButton.layer.cornerRadius = 8
-        transposeUpButton.layer.borderWidth = 1.0
-        transposeUpButton.layer.borderColor = AvsTheme.bezelBorderStroke.cgColor
+        transposeUpButton.configure(title: "Sharp (+1) ▶")
         transposeUpButton.addTarget(self, action: #selector(transposeUp), for: .touchUpInside)
         transposeUpButton.translatesAutoresizingMaskIntoConstraints = false
         
         keyCenterLabel.font = AvsTheme.telemetryMonoFont
-        keyCenterLabel.textColor = AvsTheme.auralCyan
+        keyCenterLabel.textColor = AvsTheme.auralPhosphor
         keyCenterLabel.textAlignment = .center
         keyCenterLabel.translatesAutoresizingMaskIntoConstraints = false
         
         let transposeBar = UIStackView(arrangedSubviews: [transposeDownButton, keyCenterLabel, transposeUpButton])
         transposeBar.axis = .horizontal
-        transposeBar.spacing = 8
+        transposeBar.spacing = 10
         transposeBar.distribution = .fillEqually
+        transposeBar.alignment = .center
         transposeBar.translatesAutoresizingMaskIntoConstraints = false
         
         let rackStack = UIStackView(arrangedSubviews: [patternSegment, transposeBar])
         rackStack.axis = .vertical
         rackStack.spacing = 10
-        rackStack.distribution = .fillEqually
+        rackStack.distribution = .fill
+        rackStack.alignment = .fill
         rackStack.translatesAutoresizingMaskIntoConstraints = false
-        patternRackView.addSubview(rackStack)
+        patternRackView.contentView.addSubview(rackStack)
         
         NSLayoutConstraint.activate([
             patternRackView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 10),
             patternRackView.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 16),
             patternRackView.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -16),
-            patternRackView.heightAnchor.constraint(equalToConstant: 92),
+            patternRackView.heightAnchor.constraint(equalToConstant: 120),
             
-            rackStack.topAnchor.constraint(equalTo: patternRackView.topAnchor, constant: 10),
-            rackStack.leadingAnchor.constraint(equalTo: patternRackView.leadingAnchor, constant: 12),
-            rackStack.trailingAnchor.constraint(equalTo: patternRackView.trailingAnchor, constant: -12),
-            rackStack.bottomAnchor.constraint(equalTo: patternRackView.bottomAnchor, constant: -10)
+            patternSegment.heightAnchor.constraint(equalToConstant: 36),
+            transposeDownButton.heightAnchor.constraint(equalToConstant: AvsTheme.minTouchTargetHeight),
+            transposeUpButton.heightAnchor.constraint(equalToConstant: AvsTheme.minTouchTargetHeight),
+            
+            rackStack.topAnchor.constraint(equalTo: patternRackView.contentView.topAnchor, constant: 12),
+            rackStack.leadingAnchor.constraint(equalTo: patternRackView.contentView.leadingAnchor, constant: 12),
+            rackStack.trailingAnchor.constraint(equalTo: patternRackView.contentView.trailingAnchor, constant: -12),
+            rackStack.bottomAnchor.constraint(equalTo: patternRackView.contentView.bottomAnchor, constant: -12)
         ])
     }
     
@@ -190,28 +183,18 @@ public class VocalPitchSandboxVC: UIViewController, PitchDetectorEngineDelegate 
     
     private func setupTelemetryAndActionButtons() {
         telemetryReadoutLabel.font = AvsTheme.telemetryMonoFont
-        telemetryReadoutLabel.textColor = AvsTheme.textPrimary
+        telemetryReadoutLabel.textColor = AvsTheme.textSecondary
         telemetryReadoutLabel.textAlignment = .center
         telemetryReadoutLabel.text = "LIVE F0: -- Hz (--)  |  LEVEL: -- dB  |  STABILITY: --%"
         telemetryReadoutLabel.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(telemetryReadoutLabel)
         
-        playGuideButton.setTitle("🎹 Play Piano Guide Track", for: .normal)
-        playGuideButton.setTitleColor(AvsTheme.textPrimary, for: .normal)
-        playGuideButton.titleLabel?.font = UIFont.systemFont(ofSize: 15, weight: .bold)
-        playGuideButton.backgroundColor = AvsTheme.rackElevatedControl
-        playGuideButton.layer.cornerRadius = 12
-        playGuideButton.layer.borderWidth = 1.0
-        playGuideButton.layer.borderColor = AvsTheme.bezelBorderStroke.cgColor
+        playGuideButton.configure(title: "🎹 Play Piano Guide Track")
         playGuideButton.addTarget(self, action: #selector(playGuideScale), for: .touchUpInside)
         playGuideButton.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(playGuideButton)
         
-        toggleMicButton.setTitle("🎙️ Start Live Vocal Pitch Monitor", for: .normal)
-        toggleMicButton.setTitleColor(.black, for: .normal)
-        toggleMicButton.titleLabel?.font = UIFont.systemFont(ofSize: 16, weight: .bold)
-        toggleMicButton.backgroundColor = AvsTheme.vocalCoral
-        toggleMicButton.layer.cornerRadius = 14
+        updateMicButtonAppearance()
         toggleMicButton.addTarget(self, action: #selector(toggleSandboxMic), for: .touchUpInside)
         toggleMicButton.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(toggleMicButton)
@@ -224,19 +207,19 @@ public class VocalPitchSandboxVC: UIViewController, PitchDetectorEngineDelegate 
             playGuideButton.bottomAnchor.constraint(equalTo: toggleMicButton.topAnchor, constant: -12),
             playGuideButton.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 16),
             playGuideButton.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -16),
-            playGuideButton.heightAnchor.constraint(equalToConstant: 46),
+            playGuideButton.heightAnchor.constraint(equalToConstant: AvsTheme.minTouchTargetHeight),
             
             toggleMicButton.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -16),
             toggleMicButton.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 16),
             toggleMicButton.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -16),
-            toggleMicButton.heightAnchor.constraint(equalToConstant: 52)
+            toggleMicButton.heightAnchor.constraint(equalToConstant: AvsTheme.primaryCtaHeight)
         ])
     }
     
     // MARK: - Pattern & Transpose Logic
     private func updatePatternScale() {
         let note = AcousticMath.noteName(forMidi: baseMidi)
-        keyCenterLabel.text = "KEY CENTER: \(note)"
+        keyCenterLabel.text = "Key Center: \(note)"
         canvasView.resetTrace()
         canvasView.configureTargets(midiSequence: currentPatternMidis, currentStepIndex: 0)
     }
@@ -263,19 +246,28 @@ public class VocalPitchSandboxVC: UIViewController, PitchDetectorEngineDelegate 
         )
     }
     
+    private func updateMicButtonAppearance() {
+        if isRunningMic {
+            toggleMicButton.configure(title: "Microphone Active (Tap to Pause)")
+            toggleMicButton.backgroundColor = AvsTheme.vocalWarmth
+            toggleMicButton.layer.shadowColor = AvsTheme.vocalWarmth.cgColor
+            toggleMicButton.setTitleColor(.white, for: .normal)
+        } else {
+            toggleMicButton.configure(title: "Start Live Vocal Pitch Monitor")
+            toggleMicButton.backgroundColor = AvsTheme.auralPhosphor
+            toggleMicButton.layer.shadowColor = AvsTheme.auralPhosphor.cgColor
+            toggleMicButton.setTitleColor(AvsTheme.obsidianVoid, for: .normal)
+        }
+    }
+    
     @objc private func toggleSandboxMic() {
         isRunningMic.toggle()
         if isRunningMic {
             pitchEngine.startVocalPitchCapture()
-            toggleMicButton.setTitle("⏹ Stop Microphone Capture", for: .normal)
-            toggleMicButton.backgroundColor = AvsTheme.crimsonError
-            toggleMicButton.setTitleColor(.white, for: .normal)
         } else {
             pitchEngine.stopVocalPitchCapture()
-            toggleMicButton.setTitle("🎙️ Start Live Vocal Pitch Monitor", for: .normal)
-            toggleMicButton.backgroundColor = AvsTheme.vocalCoral
-            toggleMicButton.setTitleColor(.black, for: .normal)
         }
+        updateMicButtonAppearance()
     }
     
     // MARK: - PitchDetectorEngineDelegate
